@@ -2,8 +2,6 @@
 import { cookies } from 'next/headers'
 import { jwtVerify } from 'jose'
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'your-secret-key')
-
 // Get auth token from cookies
 export async function getAuthToken() {
   const cookieStore = await cookies()
@@ -12,8 +10,11 @@ export async function getAuthToken() {
 
 // Verify JWT token
 export async function verifyAuth(token: string) {
+  const secret = process.env.JWT_SECRET
+  if (!secret || secret.length < 32) return null
+
   try {
-    const verified = await jwtVerify(token, secret)
+    const verified = await jwtVerify(token, new TextEncoder().encode(secret))
     return verified.payload
   } catch (error) {
     return null

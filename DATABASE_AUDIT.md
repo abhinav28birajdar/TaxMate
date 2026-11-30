@@ -1,0 +1,20 @@
+# Database audit
+
+## Local repository evidence
+
+- Supabase source files exist under `supabase/`, including `complete_schema.sql`, four migrations, and Edge Function source directories.
+- Migrations present:
+  - `20261005_align_conversation_schema.sql`
+  - `20261005_secure_ca_ratings.sql`
+  - `20261018_production_schema_and_clients.sql`
+  - `20261111_complete_production_alignment.sql`
+- The latest migration describes enum extensions, authorization helpers, schema alignment, and RLS/storage policy work. This description is not an independent verification of the SQL or hosted database.
+- No `supabase/config.toml` or local `.env.local` was present. No project reference was established.
+
+## Hosted state
+
+**Not inspected.** This checkout has no visible local Supabase link or configured Supabase credentials. Hosted schemas, actual migration history, grants, policies, Storage buckets, Realtime publications, Auth settings, function deployments, backups, logs, and advisor findings are unknown.
+
+## Safety
+
+No production connection or taxpayer data was accessed. No SQL was applied. Do not infer that the latest repository migration has been applied to any hosted database. Before any hosted change, identify and confirm the existing project, review remote migration history and recovery options, and validate a non-destructive migration plan.

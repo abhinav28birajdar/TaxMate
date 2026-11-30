@@ -17,7 +17,9 @@ export interface AuthPayload {
  */
 export function verifyToken(token: string): AuthPayload | null {
   try {
-    const secret = process.env.JWT_SECRET || 'your-secret-key';
+    const secret = process.env.JWT_SECRET;
+    if (!secret || secret.length < 32) return null;
+
     const payload = jwt.verify(token, secret) as AuthPayload;
     return payload;
   } catch (error) {

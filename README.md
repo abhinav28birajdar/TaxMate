@@ -1,5 +1,11 @@
 # TaxMate
 
+## Database changes and deployment
+
+Supabase migrations are maintained in `supabase/migrations/`. Review the remote project identity and migration history before applying any migration; never reset or replace the existing production project. Deployment and verification status is tracked in `IMPLEMENTATION_STATUS.md`, `DATABASE_AUDIT.md`, and `DEPLOYMENT.md`.
+
+Copy `.env.example` to `.env.local` and supply required values using the provider dashboards. Do not commit credentials or paste them into issues or chat. Server-side Storage and custom JWT verification fail closed when their required credentials are absent.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/supabase/supabase/master/packages/common/assets/images/supabase-logo-icon.png" alt="Supabase" width="55"/>
   &nbsp;&nbsp;&nbsp;

@@ -1,15 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
-let _supabase: any = null;
+let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
   if (typeof window !== 'undefined') {
     throw new Error('Server storage helper cannot be used in browser runtime.');
   }
   if (!_supabase) {
-    _supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-      process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder'
-    );
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error(
+        'Server storage requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+      );
+    }
+
+    _supabase = createClient(supabaseUrl, serviceRoleKey);
   }
   return _supabase;
 }
@@ -78,7 +83,7 @@ export async function validateAndUploadDocument(
     const path = `${caId}/${clientId || 'general'}/${type}/${fileName}`;
 
     await uploadFile(BUCKETS.DOCUMENTS, path, file, { contentType: file.type });
-    const fileUrl = await getSignedUrl(BUCKETS.DOCUMENTS, path, 365 * 24 * 3600);
+    const fileUrl = await getSignedUrl(BUCKETS.DOCUMENTS, path);
 
     return { fileUrl, fileKey: path, fileName: file.name, fileSize: file.size, mimeType: file.type };
 }
