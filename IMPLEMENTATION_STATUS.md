@@ -5,7 +5,7 @@ Status is limited to checks actually performed in this checkout. "Present" means
 ## Verified in this pass
 
 - Repository: `abhinav28birajdar/TaxMate`, Next.js 14.2.35 / React 18, npm lockfile, existing API routes and Supabase assets.
-- Branch: `abhinav28birajdar-taxmate-production-upgrade`.
+- Destination branch: `master`; the temporary upgrade-named remote branch was removed after the fast-forward.
 - Supabase assets: `supabase/complete_schema.sql`, four checked-in migrations, and Edge Function source directories.
 - Environment safety: no `.env` or `.env.local` file was present, and no Supabase, Gemini, or Vercel credential was present in the process environment. Secret values were not read or recorded.
 - Local project links: neither `.vercel/project.json` nor `supabase/config.toml` was present.
@@ -44,6 +44,6 @@ No hosted data was read or modified, no payment was initiated, and no deployment
 | 15. UI/UX and performance | Pending | Not comprehensively measured. |
 | 16. Automated/security testing | In progress | TypeScript, unit tests, and lint run; build, security, database, and E2E verification remain. |
 | 17. Hosted Supabase migration | Blocked | No confirmed project access; no SQL was applied. |
-| 18. GitHub update | Implemented | Changes are committed and pushed to `abhinav28birajdar-taxmate-production-upgrade`. |
+| 18. GitHub update | Implemented | Changes are committed and pushed to `master`; the temporary remote feature branch was removed. |
 | 19. Existing-project preview | Blocked | No Vercel project link or credentials. |
 | 20. Production deploy and verification | Blocked | No Vercel/Supabase access; no deployment attempted. |
