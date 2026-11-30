@@ -44,6 +44,6 @@ No hosted data was read or modified, no payment was initiated, and no deployment
 | 15. UI/UX and performance | Pending | Not comprehensively measured. |
 | 16. Automated/security testing | In progress | TypeScript, unit tests, and lint run; build, security, database, and E2E verification remain. |
 | 17. Hosted Supabase migration | Blocked | No confirmed project access; no SQL was applied. |
-| 18. GitHub update | In progress | Local changes are on the feature branch; not committed or pushed. |
+| 18. GitHub update | Implemented | Changes are committed and pushed to `abhinav28birajdar-taxmate-production-upgrade`. |
 | 19. Existing-project preview | Blocked | No Vercel project link or credentials. |
 | 20. Production deploy and verification | Blocked | No Vercel/Supabase access; no deployment attempted. |
