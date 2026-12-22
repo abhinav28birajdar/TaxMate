@@ -16,7 +16,8 @@ export function normalizeRole(role?: string | null): AppRole {
     return value;
   }
 
-  if (value === 'ADMIN' || value === 'FIRM_ADMIN') {
+  if (value === 'FIRM_ADMIN') return 'CA';
+  if (value === 'ADMIN' || value === 'SUPERADMIN') {
     return 'SUPER_ADMIN';
   }
 
@@ -85,6 +86,7 @@ export const PUBLIC_ROUTES = [
   '/how-it-works',
   '/features',
   '/find-ca',
+  '/book',
   '/find-ca/directory',
   '/testimonials',
   '/faq',

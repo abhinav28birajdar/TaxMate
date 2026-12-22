@@ -160,25 +160,23 @@ export async function POST(request: NextRequest) {
       try {
         const systemContext = [
           `You are TaxMate AI, an expert Indian Chartered Accountancy, GST, Income Tax (ITR), TDS, and ROC compliance assistant.`,
-          `User Role: ${auth.role}.`,
-          `Live User Workspace Context: Open tasks=${stats.openTasks}, Pending tax filings=${stats.pendingFilings}, Unpaid invoices=${stats.unpaidInvoices}.`,
-          `Upcoming deadlines: ${JSON.stringify(stats.upcomingDeadlines)}.`,
           `Give concise, accurate Indian tax guidance. Remind the user to confirm final statutory filings with their practicing CA before submission when appropriate.`,
         ].join(' ');
 
         const contents = [
-          ...history.map((turn) => ({
-            role: turn.role === 'assistant' ? 'model' : 'user',
+          ...history.filter(turn => turn?.role === 'user' && typeof turn.content === 'string').map((turn) => ({
+            role: 'user',
             parts: [{ text: turn.content }],
           })),
           { role: 'user', parts: [{ text: message }] },
         ];
 
         const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
+            signal: AbortSignal.timeout(20000),
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemContext }] },
               contents,
@@ -200,8 +198,8 @@ export async function POST(request: NextRequest) {
             });
           }
         }
-      } catch (aiErr) {
-        console.warn('Gemini call fell back to structured workspace advisor:', aiErr);
+      } catch {
+        console.warn('Gemini unavailable, using workspace summary');
       }
     }
 
@@ -215,7 +213,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('AI chat error:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to process AI request' },
+      { error: 'Failed to process AI request' },
       { status: 500 }
     );
   }

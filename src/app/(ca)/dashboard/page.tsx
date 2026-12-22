@@ -30,8 +30,8 @@ export default function CADashboardPage() {
           <CardDescription>TaxMate keeps financial and compliance metrics empty until they come from your firm-scoped records.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Link href="/firm/setup"><Button>Finish firm setup <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-          <Link href="/firm/team/invite"><Button variant="outline">Invite your team</Button></Link>
+          <Link href="/ca/onboarding"><Button>Finish firm setup <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+          <Link href="/ca/settings"><Button variant="outline">Practice settings</Button></Link>
         </CardContent>
       </Card>
 

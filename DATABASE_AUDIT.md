@@ -1,3 +1,9 @@
+## Portal and database readiness
+
+Signed-out route tests cover CA, client and admin paths, plus legacy link redirects. Run `node scripts/test-routes.mjs https://taxmateone.vercel.app` against a released build. The script checks public HTML and refuses a successful response for signed-out dashboard routes or POSTs to the billing and AI endpoints.
+
+The TaxMate session pooler is confirmed in the Supabase dashboard. The URL template omits the password. Hosted migrations remain pending until a recoverable backup and a catalog comparison are complete. The separate upgrade must stay in preview until that check and authenticated portal testing pass.
+
 Supabase Auth and the users and payments tables responded successfully. The existing project lacks the clients, payment methods, accounting, GST reconciliation and assistant tables. An invoice column check also failed. A database backup connection is required before schema changes. No hosted migrations were applied.
 
 ---

@@ -7,7 +7,7 @@ describe('Auth Routing & Role Normalization', () => {
     expect(normalizeRole('staff')).toBe('STAFF');
     expect(normalizeRole('super_admin')).toBe('SUPER_ADMIN');
     expect(normalizeRole('admin')).toBe('SUPER_ADMIN');
-    expect(normalizeRole('firm_admin')).toBe('SUPER_ADMIN');
+    expect(normalizeRole('firm_admin')).toBe('CA');
     expect(normalizeRole(null)).toBeNull();
     expect(normalizeRole(undefined)).toBeNull();
     expect(normalizeRole('unknown_role')).toBeNull();

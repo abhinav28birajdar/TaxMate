@@ -18,7 +18,7 @@ export function normalizeCanonicalRole(rawRole?: string | null): CanonicalRole {
   if (upper === 'SUPER_ADMIN' || upper === 'SUPERADMIN') return 'SUPER_ADMIN';
   if (upper === 'ADMIN') return 'ADMIN';
   if (upper === 'STAFF') return 'STAFF';
-  if (upper === 'CA') return 'CA';
+  if (upper === 'CA' || upper === 'FIRM_ADMIN') return 'CA';
   return 'CLIENT';
 }
 
