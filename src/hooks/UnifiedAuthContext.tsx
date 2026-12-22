@@ -112,8 +112,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const supabase = useMemo(() => createClient(), []);
 
+  const profileRevision = React.useRef(0);
   const syncProfile = useCallback(
     async (authUser: Session['user']) => {
+      const revision = ++profileRevision.current;
       let { data: profileData } = await supabase
         .from('profiles')
         .select('*')
@@ -138,6 +140,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       }
 
+      if (revision !== profileRevision.current) return;
       const profile = buildUserProfile(authUser.id, authUser.email ?? '', profileData as ProfileRecord | null);
       setUser(profile);
       setRole(profile.role);
@@ -185,21 +188,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     initializeAuth();
 
-    // Set up auth state change listener
+    // Release the Auth lock before starting a query that reads the session.
+    let pendingProfile: ReturnType<typeof setTimeout> | undefined;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, newSession: Session | null) => {
+    } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, newSession: Session | null) => {
       if (event === 'SIGNED_OUT') {
+        clearTimeout(pendingProfile);
+        ++profileRevision.current;
         setUser(null);
         setSession(null);
         setRole(null);
       } else if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && newSession) {
         setSession(newSession);
-        await syncProfile(newSession.user);
+        clearTimeout(pendingProfile);
+        pendingProfile = setTimeout(() => {
+          void syncProfile(newSession.user).catch(() => toast.error('Unable to refresh your profile.'));
+        }, 0);
       }
     });
 
     return () => {
+      clearTimeout(pendingProfile);
+      ++profileRevision.current;
       subscription?.unsubscribe();
     };
   }, [supabase, syncProfile]);
@@ -258,7 +269,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             .select('role')
             .eq('id', data.user.id)
             .maybeSingle();
-          const targetRole = prof?.role || data.user?.app_metadata?.role || data.user?.user_metadata?.role || role;
+          const targetRole = prof?.role || data.user?.app_metadata?.role || role;
           const safeRedirect =
             redirectTo &&
             redirectTo.startsWith('/') &&
