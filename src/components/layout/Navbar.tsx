@@ -1,51 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Brand } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
-import { ArrowRight } from "lucide-react";
+
+const links = [
+  ["/about", "About"],
+  ["/pricing", "Pricing & Plans"],
+  ["/client/dashboard", "Customer Portal"],
+  ["/ca/dashboard", "CA Portal"],
+  ["/faq", "FAQ"],
+];
 
 export function Navbar() {
-  return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur-xl">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="font-display font-extrabold text-xl tracking-tight flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-sm font-black shadow-[0_0_15px_rgba(5,150,105,0.4)]">
-            T
-          </span>
-          <span className="text-white font-bold">Tax<span className="text-emerald-500">Mate</span></span>
-        </Link>
-        
-        <div className="hidden lg:flex gap-6 items-center">
-          <Link href="/pricing" className="text-xs font-semibold text-gray-300 hover:text-emerald-400 transition-colors">
-            Pricing &amp; Plans
-          </Link>
-          <Link href="/client/dashboard" className="text-xs font-semibold text-gray-300 hover:text-emerald-400 transition-colors">
-            Customer Portal
-          </Link>
-          <Link href="/ca/dashboard" className="text-xs font-semibold text-gray-300 hover:text-emerald-400 transition-colors">
-            CA Portal
-          </Link>
-          <Link href="/admin/dashboard" className="text-xs font-semibold text-gray-300 hover:text-emerald-400 transition-colors">
-            Admin Panel
-          </Link>
-          <Link href="/faq" className="text-xs font-semibold text-gray-300 hover:text-emerald-400 transition-colors">
-            FAQ &amp; Docs
-          </Link>
-        </div>
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
 
-        <div className="flex items-center gap-2.5">
+  return (
+    <nav aria-label="Main" className="sticky top-0 z-50 border-b border-white/10 bg-[#0A0A0A]/95 backdrop-blur-xl"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && expanded) {
+          setExpanded(false);
+          toggle.current?.focus();
+        }
+      }}
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) setExpanded(false);
+      }}>
+      <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-3 sm:px-6">
+        <Brand />
+        <div id="main-links" className={`${expanded ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-white/10 bg-[#0A0A0A] p-4 shadow-xl lg:static lg:flex lg:flex-row lg:gap-5 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}>
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+              className="rounded-lg px-2 py-3 text-sm font-medium text-gray-300 hover:text-emerald-400 aria-[current=page]:text-emerald-400 lg:px-0">
+              {label}
+            </Link>
+          ))}
+          <Link href="/register" className="rounded-lg bg-emerald-600 p-3 text-center text-sm font-bold text-white sm:hidden">Start Free Trial</Link>
+        </div>
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login">
-            <Button variant="ghost" size="sm" className="text-xs font-semibold text-gray-300 hover:text-white hover:bg-white/5">
-              Log in
-            </Button>
-          </Link>
-          <Link href="/register">
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.3)] transition-all hover:shadow-[0_0_30px_rgba(5,150,105,0.5)]">
-              Start Free Trial <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </Link>
+          <Link href="/login" className="px-1 py-2 text-sm font-semibold text-gray-200 hover:text-emerald-400">Log in</Link>
+          <Link href="/register" className="hidden rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 sm:block">Start Free Trial</Link>
+          <button type="button" ref={toggle} aria-label={expanded ? "Close navigation" : "Open navigation"} aria-controls="main-links" aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)} className="rounded-lg p-2 text-white hover:bg-white/10 lg:hidden">
+            {expanded ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
     </nav>

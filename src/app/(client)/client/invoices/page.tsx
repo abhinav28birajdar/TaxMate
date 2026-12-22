@@ -1,5 +1,6 @@
 'use client';
 
+import { escapeHtml, invoiceBreakdown } from '@/lib/invoice-display';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -12,7 +13,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PaymentButton } from '@/components/invoices/PaymentButton';
+import { PaymentMethods } from '@/components/payments/PaymentMethods';
 import { useRealtimeInvoices } from '@/hooks/use-realtime';
 import { useAuth } from '@/hooks/UnifiedAuthContext';
 import { toast } from 'sonner';
@@ -26,6 +27,7 @@ interface Invoice {
   service?: string;
   amount: number;
   total_amount?: number;
+  tax_amount: number;
   status: string;
   due_date?: string;
   created_at: string;
@@ -35,22 +37,21 @@ interface Invoice {
 
 function downloadInvoiceHtmlReceipt(inv: Invoice, userName: string, userEmail: string) {
   const total = Number(inv.total_amount ?? inv.amount ?? 0);
-  const taxable = (total / 1.18).toFixed(2);
-  const tax = (total - total / 1.18).toFixed(2);
+  const { subtotal, taxAmount } = invoiceBreakdown(total, inv.tax_amount);
   const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>${inv.invoice_number}</title>
+<html><head><meta charset="utf-8"><title>${escapeHtml(inv.invoice_number)}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#111}
 .top{display:flex;justify-content:space-between;border-bottom:2px solid #10b981;padding-bottom:14px;margin-bottom:20px}
 table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left}
 .right{text-align:right}.total{font-weight:700;font-size:16px}</style></head>
 <body>
 <div class="top"><div><strong>TaxMate CA Billing</strong><h1>Invoice Receipt</h1></div>
-<div class="right"><div><strong>${inv.invoice_number}</strong></div><div>Status: ${String(inv.status).toUpperCase()}</div><div>Date: ${new Date(inv.created_at).toLocaleDateString('en-IN')}</div></div></div>
-<p><strong>Client:</strong> ${userName} (${userEmail})</p>
+<div class="right"><div><strong>${escapeHtml(inv.invoice_number)}</strong></div><div>Status: ${escapeHtml(String(inv.status).toUpperCase())}</div><div>Date: ${new Date(inv.created_at).toLocaleDateString('en-IN')}</div></div></div>
+<p><strong>Client:</strong> ${escapeHtml(userName)} (${escapeHtml(userEmail)})</p>
 <table><thead><tr><th>Description</th><th class="right">Amount (INR)</th></tr></thead>
 <tbody>
-<tr><td>${inv.description || inv.service || 'Tax Consultation & Filing'}</td><td class="right">Rs. ${taxable}</td></tr>
-<tr><td>GST (18%)</td><td class="right">Rs. ${tax}</td></tr>
+<tr><td>${escapeHtml(inv.description || inv.service || 'Tax Consultation & Filing')}</td><td class="right">Rs. ${subtotal.toFixed(2)}</td></tr>
+<tr><td>Recorded tax</td><td class="right">Rs. ${taxAmount.toFixed(2)}</td></tr>
 <tr class="total"><td>Total</td><td class="right">Rs. ${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td></tr>
 </tbody></table></body></html>`;
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -95,6 +96,7 @@ export default function ClientInvoicesPage() {
         client_id: inv.clientId,
         description: inv.description,
         amount: Number(inv.amount || 0),
+        tax_amount: Number(inv.taxAmount ?? 0),
         total_amount: Number(inv.totalAmount ?? inv.amount ?? 0),
         status: inv.status || 'PENDING',
         due_date: inv.dueDate,
@@ -140,11 +142,6 @@ export default function ClientInvoicesPage() {
     }
   );
 
-  const handlePaymentSuccess = (paymentId: string) => {
-    toast.success(`Payment verified! ID: ${paymentId}`);
-    fetchInvoices();
-  };
-
   const formatCurrency = (amt: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
@@ -161,7 +158,7 @@ export default function ClientInvoicesPage() {
             Invoices & Payments
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Review billings from your CA firm and make secure online payments via Razorpay / UPI.
+            Review invoices from your CA firm and download receipts.
           </p>
         </div>
         <Button
@@ -199,7 +196,7 @@ export default function ClientInvoicesPage() {
                 <Receipt className="w-10 h-10 mx-auto text-slate-600 mb-2" />
                 <p className="text-base font-semibold text-slate-300">No invoices issued yet</p>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  When your Chartered Accountant issues an invoice for compliance, audit, or tax filing, it will appear here for online payment.
+                  When your Chartered Accountant issues an invoice for compliance, audit, or tax filing, it will appear here.
                 </p>
               </div>
             ) : (
@@ -300,15 +297,7 @@ export default function ClientInvoicesPage() {
 
               <div className="space-y-2">
                 {selectedInvoice.status?.toLowerCase() !== 'paid' ? (
-                  <PaymentButton
-                    invoiceId={selectedInvoice.id}
-                    invoiceNumber={selectedInvoice.invoice_number}
-                    amount={selectedInvoice.total_amount || selectedInvoice.amount || 0}
-                    clientName={userName}
-                    clientEmail={userEmail}
-                    onPaymentSuccess={handlePaymentSuccess}
-                    className="w-full"
-                  />
+                  <PaymentMethods />
                 ) : (
                   <Button
                     variant="outline"

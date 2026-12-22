@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
 
       if (!['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
         const clientIds = await getResolvedClientIdsForUser(user.sub);
-        query = query.or(`ca_id.eq.${user.sub},created_by.eq.${user.sub},client_id.in.(${clientIds.join(',')})`);
+        query = query.or(`ca_id.eq.${user.sub},client_id.in.(${clientIds.join(',')})`);
       }
 
       if (status) {
@@ -109,7 +109,8 @@ export async function GET(request: NextRequest) {
         paymentsQuery = paymentsQuery.or(`ca_id.eq.${user.sub},client_id.in.(${clientIds.join(',')})`);
       }
 
-      const { data: paymentRows } = await paymentsQuery;
+      const { data: paymentRows, error: paymentError } = await paymentsQuery;
+      if (paymentError) throw paymentError;
 
       const invoices = (data || []).map((item) => ({
         id: item.id,
@@ -119,6 +120,7 @@ export async function GET(request: NextRequest) {
         description: item.description,
         amount: item.amount,
         totalAmount: item.total_amount ?? item.amount,
+        balanceDue: Math.max(0, Math.round((Number(item.total_amount ?? item.amount) - Number(item.paid_amount ?? 0)) * 100) / 100),
         taxAmount: item.tax_amount ?? item.metadata?.taxAmount ?? 0,
         status: item.status,
         dueDate: item.due_date,

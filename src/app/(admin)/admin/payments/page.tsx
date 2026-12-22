@@ -1,5 +1,6 @@
 'use client';
 
+import { StripeSandbox } from '@/components/payments/StripeSandbox';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CreditCard, Loader2, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -68,7 +69,7 @@ export default function AdminPaymentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-lime-500" /> Platform Payments &amp; Escrow Ledger
+            <CreditCard className="w-6 h-6 text-lime-500" /> Platform Payments
           </h1>
           <p className="text-sm text-slate-400">Settled Volume: ₹{totalVolume.toLocaleString('en-IN')}</p>
         </div>
@@ -76,6 +77,8 @@ export default function AdminPaymentsPage() {
           <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </Button>
       </div>
+
+      <StripeSandbox />
 
       <Card className="bg-slate-900 border-slate-800 p-6">
         <div className="rounded-xl border border-slate-800 overflow-x-auto">

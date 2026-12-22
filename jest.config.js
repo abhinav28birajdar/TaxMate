@@ -3,6 +3,7 @@ const path = require('path');
 /** @type {import('jest').Config} */
 const config = {
   testEnvironment: 'node',
+  roots: ['<rootDir>/src'],
   transform: {
     '^.+\\.(js|jsx|ts|tsx)$': ['next/dist/build/swc/jest-transformer'],
   },
@@ -11,8 +12,8 @@ const config = {
     '^@lib/(.*)$': '<rootDir>/lib/$1',
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
-  testMatch: ['<rootDir>/src/**/__tests__/**/*.test.[jt]s?(x)'],
-  testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/.next/'],
+  testRegex: '[/\\\\]src[/\\\\]__tests__[/\\\\].+\\.test\\.[jt]sx?$',
+  testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/.next/', '<rootDir>/.tmp/'],
 };
 
 module.exports = config;

@@ -6,7 +6,7 @@ import { ArrowLeft, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PaymentButton } from '@/components/invoices/PaymentButton';
+import { PaymentMethods } from '@/components/payments/PaymentMethods';
 import { toast } from 'sonner';
 
 interface LineItem {
@@ -231,18 +231,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1p
             <Download className="w-4 h-4 text-lime-500" /> Download Invoice
           </Button>
           {!isPaid && (
-            <PaymentButton
-              invoiceId={invoice.id}
-              invoiceNumber={invoice.invoice_number}
-              amount={total}
-              clientName={invoice.client_name}
-              clientEmail={invoice.client_email}
-              onPaymentSuccess={() => {
-                toast.success('Payment verified! Invoice marked as paid.');
-                loadInvoice();
-              }}
-              onPaymentError={(msg) => toast.error(msg)}
-            />
+            <PaymentMethods />
           )}
         </div>
       </Card>

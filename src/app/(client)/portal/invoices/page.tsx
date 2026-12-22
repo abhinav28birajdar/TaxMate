@@ -1,5 +1,7 @@
 'use client';
 
+import { PaymentMethods } from "@/components/payments/PaymentMethods";
+import { escapeHtml, invoiceBreakdown } from '@/lib/invoice-display';
 import React, { useCallback, useEffect, useState, Suspense } from 'react';
 import { useAuth } from '@/hooks/UnifiedAuthContext';
 import { useSearchParams } from 'next/navigation';
@@ -16,8 +18,6 @@ import {
   FileText,
   Download,
   CreditCard,
-  Check,
-  Info,
   RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,35 +32,6 @@ interface PortalInvoice {
   tax_amount: number;
   total_amount: number;
   notes?: string;
-}
-
-function loadRazorpaySdk(): Promise<boolean> {
-  if (typeof window !== 'undefined' && (window as any).Razorpay) {
-    return Promise.resolve(true);
-  }
-  return new Promise((resolve) => {
-    const existing = document.querySelector(
-      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-    ) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener('load', () => resolve(true));
-      existing.addEventListener('error', () => resolve(false));
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
-function escapeHtml(value: string): string {
-  return String(value || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 function downloadGstStatement(inv: PortalInvoice, customerName: string, customerEmail: string) {
@@ -81,7 +52,6 @@ function downloadGstStatement(inv: PortalInvoice, customerName: string, customer
     <div>
       <div class="badge">TaxMate Financial &amp; CA Services</div>
       <h1>Tax Invoice</h1>
-      <p>SAC: 998231 (Accounting &amp; Tax Consulting)</p>
     </div>
     <div class="right">
       <p><strong>Invoice No:</strong> ${escapeHtml(inv.invoice_number)}</p>
@@ -95,7 +65,7 @@ function downloadGstStatement(inv: PortalInvoice, customerName: string, customer
     <thead><tr><th>Description</th><th class="right">Amount (INR)</th></tr></thead>
     <tbody>
       <tr><td>${escapeHtml(inv.notes || 'Professional Tax Consultancy Services')}</td><td class="right">Rs. ${inv.subtotal.toFixed(2)}</td></tr>
-      <tr><td>GST (18%)</td><td class="right">Rs. ${inv.tax_amount.toFixed(2)}</td></tr>
+      <tr><td>Recorded tax</td><td class="right">Rs. ${inv.tax_amount.toFixed(2)}</td></tr>
       <tr class="total"><td>Total Amount</td><td class="right">Rs. ${inv.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td></tr>
     </tbody>
   </table>
@@ -110,7 +80,7 @@ function downloadGstStatement(inv: PortalInvoice, customerName: string, customer
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast.success(`Downloaded GST invoice statement for ${inv.invoice_number}`);
+  toast.success(`Downloaded invoice statement for ${inv.invoice_number}`);
 }
 
 function InvoicesContent() {
@@ -121,10 +91,7 @@ function InvoicesContent() {
   const [activeTab, setActiveTab] = useState<'all' | 'unpaid' | 'paid'>('all');
 
   const [selectedInvoice, setSelectedInvoice] = useState<PortalInvoice | null>(null);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [verifiedPaymentId, setVerifiedPaymentId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const loadInvoices = useCallback(async () => {
     try {
@@ -139,8 +106,7 @@ function InvoicesContent() {
       const mapped: PortalInvoice[] = rawInvoices.map((inv) => {
         const total = Number(inv.totalAmount ?? inv.amount ?? 0);
         const explicitTax = Number(inv.taxAmount ?? inv.metadata?.taxAmount ?? 0);
-        const subtotal = explicitTax > 0 ? total - explicitTax : Number((total / 1.18).toFixed(2));
-        const taxAmount = explicitTax > 0 ? explicitTax : Number((total - subtotal).toFixed(2));
+        const { subtotal, taxAmount } = invoiceBreakdown(total, explicitTax);
 
         return {
           id: inv.id,
@@ -178,113 +144,16 @@ function InvoicesContent() {
       const match = invoices.find((i) => i.id === payId);
       if (match && match.status !== 'paid') {
         setSelectedInvoice(match);
-        setPaymentSuccess(false);
-        setVerifiedPaymentId(null);
-        setCheckoutOpen(true);
+        setDetailsOpen(true);
       }
     }
   }, [searchParams, invoices]);
 
-  const handlePayClick = (invoice: PortalInvoice) => {
+  const showInvoiceDetails = (invoice: PortalInvoice) => {
     setSelectedInvoice(invoice);
-    setCheckoutOpen(true);
-    setPaymentSuccess(false);
-    setVerifiedPaymentId(null);
+    setDetailsOpen(true);
   };
 
-  const runRazorpayCheckout = async () => {
-    if (!selectedInvoice) return;
-    setPaymentProcessing(true);
-
-    try {
-      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
-      if (!keyId || keyId.includes('placeholder')) {
-        throw new Error(
-          'Razorpay is not configured in this environment (NEXT_PUBLIC_RAZORPAY_KEY_ID missing).'
-        );
-      }
-
-      const sdkLoaded = await loadRazorpaySdk();
-      if (!sdkLoaded || typeof (window as any).Razorpay !== 'function') {
-        throw new Error('Could not load Razorpay checkout SDK. Check network connection.');
-      }
-
-      const orderRes = await fetch('/api/payments/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          invoiceId: selectedInvoice.id,
-          amount: Math.round(selectedInvoice.total_amount * 100),
-          currency: 'INR',
-          serviceName: selectedInvoice.notes || selectedInvoice.invoice_number,
-          clientName: user?.name || user?.email || 'TaxMate Client',
-          clientEmail: user?.email || '',
-        }),
-      });
-
-      const orderJson = await orderRes.json();
-      if (!orderRes.ok) {
-        throw new Error(orderJson.error || 'Failed to create payment order');
-      }
-
-      const rzp = new (window as any).Razorpay({
-        key: keyId,
-        amount: orderJson.amount,
-        currency: orderJson.currency || 'INR',
-        name: 'TaxMate',
-        description: `Invoice ${selectedInvoice.invoice_number}`,
-        order_id: orderJson.orderId,
-        prefill: {
-          name: user?.name || '',
-          email: user?.email || '',
-        },
-        theme: { color: '#65a30d' },
-        modal: {
-          ondismiss: () => setPaymentProcessing(false),
-        },
-        handler: async (response: any) => {
-          try {
-            const verifyRes = await fetch('/api/payments/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id || orderJson.orderId,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                invoiceId: selectedInvoice.id,
-              }),
-            });
-
-            const verifyJson = await verifyRes.json();
-            if (!verifyRes.ok || !verifyJson.success) {
-              throw new Error(verifyJson.error || 'Payment verification failed');
-            }
-
-            setVerifiedPaymentId(response.razorpay_payment_id || orderJson.orderId);
-            setPaymentSuccess(true);
-            toast.success('Razorpay payment verified and invoice settled.');
-            await loadInvoices();
-          } catch (verifyErr: any) {
-            toast.error(verifyErr.message || 'Payment verification failed');
-          } finally {
-            setPaymentProcessing(false);
-          }
-        },
-      });
-
-      rzp.on('payment.failed', (resp: any) => {
-        toast.error(resp?.error?.description || 'Payment failed at gateway.');
-        setPaymentProcessing(false);
-      });
-
-      rzp.open();
-    } catch (err: any) {
-      toast.error(err.message || 'Payment initialization failed.');
-      setPaymentProcessing(false);
-    }
-  };
 
   const getStatusStyle = (status: string) => {
     switch (status.toLowerCase()) {
@@ -319,10 +188,10 @@ function InvoicesContent() {
             Billing Console
           </span>
           <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
-            Invoices & Checkout
+            Invoices & Billing
           </h1>
           <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
-            REVIEW ACCOUNT BILLING AND INITIATE SECURE RAZORPAY SETTLEMENTS
+            Review invoices and download statements
           </p>
         </div>
         <Button
@@ -425,7 +294,7 @@ function InvoicesContent() {
                             user?.email || ''
                           )
                         }
-                        title="Download GST Invoice Statement"
+                        title="Download invoice statement"
                       >
                         <Download className="w-3.5 h-3.5" />
                       </Button>
@@ -434,10 +303,10 @@ function InvoicesContent() {
                         <Button
                           size="sm"
                           className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-1.5"
-                          onClick={() => handlePayClick(inv)}
+                          onClick={() => showInvoiceDetails(inv)}
                         >
                           <CreditCard className="w-3.5 h-3.5" />
-                          Checkout
+                          View details
                         </Button>
                       )}
                     </div>
@@ -449,21 +318,19 @@ function InvoicesContent() {
         </CardContent>
       </Card>
 
-      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-        <DialogContent className="bg-slate-900 border border-slate-800 text-white rounded-none max-w-md">
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="bg-slate-900 border border-slate-800 text-white rounded-none max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader className="border-b border-slate-800 pb-4">
             <DialogTitle className="text-xs font-black uppercase tracking-[0.2em] italic text-lime-500">
-              Razorpay Payment Gateway
+              Invoice details
             </DialogTitle>
             <DialogDescription className="text-[9px] uppercase tracking-wider text-slate-500">
-              Secure encrypted checkout interface
+              Review your invoice and payment options
             </DialogDescription>
           </DialogHeader>
 
           {selectedInvoice && (
             <div className="py-6 space-y-6">
-              {!paymentSuccess ? (
-                <>
                   <div className="p-4 bg-black border border-slate-800 space-y-4">
                     <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-400">
                       <span>Invoice Reference</span>
@@ -478,7 +345,7 @@ function InvoicesContent() {
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span>GST (18%)</span>
+                        <span>Recorded tax</span>
                         <span className="font-mono text-white">
                           ₹{Number(selectedInvoice.tax_amount).toFixed(2)}
                         </span>
@@ -486,72 +353,13 @@ function InvoicesContent() {
                     </div>
                     <div className="h-px bg-slate-800" />
                     <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-white">
-                      <span>Total Due Payment</span>
+                      <span>Invoice total</span>
                       <span className="font-mono text-lime-500 text-sm">
                         ₹{Number(selectedInvoice.total_amount).toFixed(2)}
                       </span>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 p-3 bg-slate-950 border border-slate-800/80">
-                    <Info className="w-4 h-4 text-lime-500 flex-shrink-0" />
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-normal">
-                      Payments are initialized securely and cryptographically verified on TaxMate servers before marking your invoice as paid.
-                    </p>
-                  </div>
-
-                  <Button
-                    onClick={runRazorpayCheckout}
-                    disabled={paymentProcessing}
-                    className="w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2"
-                  >
-                    {paymentProcessing ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-t-black border-black/20 rounded-full animate-spin" />
-                        INITIALIZING CHECKOUT...
-                      </>
-                    ) : (
-                      <>PAY ₹{Number(selectedInvoice.total_amount).toLocaleString('en-IN')} NOW</>
-                    )}
-                  </Button>
-                </>
-              ) : (
-                <div className="text-center py-6 space-y-4">
-                  <div className="w-12 h-12 bg-lime-600/10 border border-lime-600/30 rounded-full flex items-center justify-center mx-auto text-lime-500">
-                    <Check className="w-6 h-6" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-black uppercase tracking-widest text-white">
-                      Transaction Verified
-                    </p>
-                    <p className="text-[10px] text-slate-400 uppercase tracking-wider">
-                      Payment signature verified & ledger updated
-                    </p>
-                  </div>
-                  <div className="p-4 bg-black border border-slate-800 space-y-2 max-w-xs mx-auto text-left font-mono text-[9px] uppercase tracking-wide">
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Payment ID:</span>
-                      <span className="truncate max-w-[160px]">{verifiedPaymentId || 'VERIFIED'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Amount:</span>
-                      <span className="text-lime-500">
-                        ₹{Number(selectedInvoice.total_amount).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Status:</span>
-                      <span className="text-lime-500">PAID</span>
-                    </div>
-                  </div>
-                  <Button
-                    onClick={() => setCheckoutOpen(false)}
-                    className="bg-slate-800 hover:bg-slate-700 text-white font-black uppercase tracking-widest text-[9px] h-9 rounded-none px-6"
-                  >
-                    Close Portal
-                  </Button>
-                </div>
-              )}
+              </div>
+              <PaymentMethods />
             </div>
           )}
         </DialogContent>

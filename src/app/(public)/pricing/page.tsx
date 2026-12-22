@@ -35,7 +35,7 @@ export default function PricingPage() {
         '5 Partner / Staff User Seats',
         'GSTR-9 Annual Return & 2B Matching',
         'ITR-1 to ITR-7 Corporate Audit Suite',
-        'Razorpay & Stripe Fee Gateways',
+        'Invoice and payment history',
         'Kanban Audit Task & SLA Manager',
         'Gemini AI Tax Assistant & Notice Drafting',
         'Custom Domain White-labeling (`tax.firm.in`)',

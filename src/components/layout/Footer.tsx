@@ -1,66 +1,45 @@
-"use client";
-
 import Link from "next/link";
-import { Github, ShieldCheck } from "lucide-react";
+import { Github } from "lucide-react";
+import { Brand } from "./Brand";
+
+const sections = [
+  { title: "Platform Navigation", links: [
+    ["/about", "About Us"], ["/pricing", "Pricing & Plans"],
+    ["/faq", "Frequently Asked Questions"], ["/talk-sales", "Talk to Sales"],
+  ] },
+  { title: "Legal & Compliance", links: [
+    ["/privacy-policy", "Privacy Policy"], ["/terms-of-service", "Terms of Service"],
+    ["/refund-policy", "Refund Policy"],
+  ] },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-12 text-slate-600 dark:text-slate-400">
-      <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div className="space-y-3">
-          <Link href="/" className="font-display font-extrabold text-xl tracking-tight flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-lime-600 flex items-center justify-center text-white text-sm font-black shadow-md shadow-lime-600/30">
-              T
-            </span>
-            <span className="text-slate-900 dark:text-white">Tax<span className="text-lime-600 dark:text-lime-500">Mate</span></span>
-          </Link>
-          <p className="text-xs leading-relaxed">
-            Enterprise-grade Chartered Accountant & Client Tax Management SaaS Platform. ICAI Compliant & 256-bit AES Encrypted.
-          </p>
-          <div className="flex items-center gap-1.5 text-xs text-lime-600 font-semibold">
-            <ShieldCheck className="w-4 h-4" /> ICAI Verified Partner Network
+    <footer className="border-t border-white/10 bg-[#0A0A0A] text-sm text-gray-400">
+      <div className="container mx-auto px-5 sm:px-6">
+        <div className="grid gap-9 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Brand />
+            <p className="mt-4 max-w-xs leading-6">A shared workspace for chartered accountants and their clients to manage invoices, documents and tax filings.</p>
+          </div>
+          {sections.map(({ title, links }) => (
+            <div key={title}>
+              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white">{title}</h2>
+              <ul className="space-y-3">
+                {links.map(([href, label]) => (
+                  <li key={href}><Link href={href} className="hover:text-emerald-400">{label}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white">Project</h2>
+            <a href="https://github.com/abhinav28birajdar" className="inline-flex items-center gap-2 hover:text-emerald-400">
+              <Github size={16} aria-hidden /> @abhinav28birajdar
+            </a>
           </div>
         </div>
-        
-        <div>
-          <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">Platform Navigation</h4>
-          <ul className="space-y-2 text-xs">
-            <li><Link href="/about" className="hover:text-lime-600 dark:hover:text-lime-400">About Us</Link></li>
-            <li><Link href="/pricing" className="hover:text-lime-600 dark:hover:text-lime-400">Pricing & Plans</Link></li>
-            <li><Link href="/faq" className="hover:text-lime-600 dark:hover:text-lime-400">Frequently Asked Questions</Link></li>
-            <li><Link href="/talk-sales" className="hover:text-lime-600 dark:hover:text-lime-400">Talk to Sales</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">Legal & Compliance</h4>
-          <ul className="space-y-2 text-xs">
-            <li><Link href="/privacy-policy" className="hover:text-lime-600 dark:hover:text-lime-400">Privacy Policy</Link></li>
-            <li><Link href="/terms-of-service" className="hover:text-lime-600 dark:hover:text-lime-400">Terms of Service</Link></li>
-            <li><Link href="/refund-policy" className="hover:text-lime-600 dark:hover:text-lime-400">Refund Policy</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">Project</h4>
-          <a
-            href="https://github.com/abhinav28birajdar"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 text-xs hover:text-lime-600 dark:hover:text-lime-400"
-          >
-            <Github className="w-4 h-4" /> @abhinav28birajdar
-          </a>
-        </div>
-      </div>
-
-      <div className="container mx-auto px-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-        <div>&copy; {new Date().getFullYear()} TaxMate. Built by Abhinav.</div>
-        <div className="flex gap-4">
-          <Link href="/privacy-policy" className="hover:underline">Privacy</Link>
-          <Link href="/terms-of-service" className="hover:underline">Terms</Link>
-          <Link href="/faq" className="hover:underline">FAQ</Link>
-        </div>
+        <p className="border-t border-white/10 py-6 text-xs">© {new Date().getFullYear()} TaxMate. Built by Abhinav.</p>
       </div>
     </footer>
   );

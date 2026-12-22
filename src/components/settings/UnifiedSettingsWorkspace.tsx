@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentMethods } from "@/components/payments/PaymentMethods";
 import React, { useEffect, useState } from "react";
 import {
   Settings,
@@ -19,7 +20,6 @@ import {
   Save,
   MessageSquare,
   Loader2,
-  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -80,8 +80,6 @@ export function UnifiedSettingsWorkspace() {
 
   // Payment methods
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
-  const [newUpi, setNewUpi] = useState("");
-  const [newMethodLabel, setNewMethodLabel] = useState("");
   const [exportingData, setExportingData] = useState(false);
 
   useEffect(() => {
@@ -232,37 +230,6 @@ export function UnifiedSettingsWorkspace() {
       toast.success("Session revoked.");
     } catch (err: any) {
       toast.error(err.message || "Could not revoke session");
-    }
-  };
-
-  const handleAddUpiMethod = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newUpi.includes("@") || !newMethodLabel.trim()) {
-      toast.error("Enter a valid UPI VPA (e.g. name@bank) and label.");
-      return;
-    }
-    setSaving(true);
-    try {
-      const res = await fetch("/api/payments/methods", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          methodType: "upi",
-          label: newMethodLabel.trim(),
-          upiId: newUpi.trim(),
-          isDefault: paymentMethods.length === 0,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Failed to add payment method");
-      setPaymentMethods((prev) => [json.method, ...prev]);
-      setNewUpi("");
-      setNewMethodLabel("");
-      toast.success("Payment method saved.");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save payment method");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -709,27 +676,10 @@ export function UnifiedSettingsWorkspace() {
               </div>
             )}
 
-            <form onSubmit={handleAddUpiMethod} className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-              <input
-                type="text"
-                placeholder="UPI ID (e.g. name@okhdfcbank)"
-                value={newUpi}
-                onChange={(e) => setNewUpi(e.target.value)}
-                className="bg-[#181818] border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
-              />
-              <input
-                type="text"
-                placeholder="Label (e.g. Business UPI)"
-                value={newMethodLabel}
-                onChange={(e) => setNewMethodLabel(e.target.value)}
-                className="bg-[#181818] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-              />
-              <Button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-xl">
-                <Plus className="w-3.5 h-3.5 mr-1" /> Save UPI Method
-              </Button>
-            </form>
           </div>
         )}
+
+        {activeTab === "payments" && <PaymentMethods />}
 
         {activeTab === "preferences" && (
           <div className="space-y-4 text-xs">

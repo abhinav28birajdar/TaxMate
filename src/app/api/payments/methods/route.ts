@@ -1,3 +1,4 @@
+import { paymentDisplayOnly } from '@/lib/backend/payment-mode';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServiceClient } from '@/lib/backend/supabase';
@@ -40,7 +41,8 @@ export async function GET(request: NextRequest) {
           .order('created_at', { ascending: false }),
       ]);
 
-    if (methodsError) throw methodsError;
+    // Some existing projects predate saved methods. Keep subscription reads available.
+    if (methodsError && !['PGRST205', '42P01'].includes(methodsError.code)) throw methodsError;
     if (subError) throw subError;
 
     return NextResponse.json({
@@ -63,6 +65,7 @@ export async function POST(request: NextRequest) {
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (paymentDisplayOnly()) return NextResponse.json({ error: "Online checkout is unavailable" }, { status: 403 });
 
     const body = await request.json();
     const parsed = createPaymentMethodSchema.safeParse(body);
@@ -151,4 +154,3 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
-

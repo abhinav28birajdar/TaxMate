@@ -1,20 +1,17 @@
 "use client";
 
+import { PaymentMethods } from "./PaymentMethods";
+import { escapeHtml } from '@/lib/invoice-display';
 import React, { useCallback, useEffect, useState } from "react";
 import {
   CreditCard,
   Download,
   CheckCircle2,
-  AlertCircle,
-  Plus,
   ShieldCheck,
-  IndianRupee,
   Receipt,
   RefreshCw,
   X,
   Zap,
-  Smartphone,
-  Building,
   Check,
   Trash2,
 } from "lucide-react";
@@ -63,41 +60,11 @@ interface UserSubscription {
   next_billing_date?: string | null;
 }
 
-function loadRazorpaySdk(): Promise<boolean> {
-  if (typeof window !== "undefined" && (window as any).Razorpay) {
-    return Promise.resolve(true);
-  }
-  return new Promise((resolve) => {
-    const existing = document.querySelector(
-      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-    ) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener("load", () => resolve(true));
-      existing.addEventListener("error", () => resolve(false));
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function downloadGstInvoiceHtml(tx: Transaction, taxpayerName: string, taxpayerEmail: string) {
-  const taxable = (tx.amount / 1.18).toFixed(2);
-  const igst = (tx.amount - tx.amount / 1.18).toFixed(2);
+function downloadTransaction(tx: Transaction, taxpayerName: string, taxpayerEmail: string) {
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Tax Invoice ${escapeHtml(tx.invoiceNumber)}</title>
+<head><meta charset="utf-8"><title>Transaction ${escapeHtml(tx.invoiceNumber)}</title>
 <style>
   body { font-family: system-ui, sans-serif; color: #111; max-width: 720px; margin: 40px auto; padding: 24px; }
   .header { display: flex; justify-content: space-between; border-bottom: 2px solid #059669; padding-bottom: 16px; margin-bottom: 24px; }
@@ -111,8 +78,7 @@ function downloadGstInvoiceHtml(tx: Transaction, taxpayerName: string, taxpayerE
   <div class="header">
     <div>
       <div class="badge">TaxMate Financial &amp; CA Services</div>
-      <h1>Tax Invoice</h1>
-      <p>SAC: 998231 (Accounting &amp; Tax Consulting)</p>
+      <h1>Transaction</h1>
     </div>
     <div class="right">
       <p><strong>Invoice No:</strong> ${escapeHtml(tx.invoiceNumber)}</p>
@@ -121,14 +87,12 @@ function downloadGstInvoiceHtml(tx: Transaction, taxpayerName: string, taxpayerE
       <p><strong>Status:</strong> ${escapeHtml(tx.status)}</p>
     </div>
   </div>
-  <p><strong>Billed To:</strong> ${escapeHtml(taxpayerName)} (${escapeHtml(taxpayerEmail)})</p>
+  <p><strong>Account:</strong> ${escapeHtml(taxpayerName)} (${escapeHtml(taxpayerEmail)})</p>
   <p><strong>Payment Method:</strong> ${escapeHtml(tx.method)}</p>
   <table>
     <thead><tr><th>Description</th><th class="right">Amount (INR)</th></tr></thead>
     <tbody>
-      <tr><td>${escapeHtml(tx.service)}</td><td class="right">Rs. ${taxable}</td></tr>
-      <tr><td>IGST @ 18%</td><td class="right">Rs. ${igst}</td></tr>
-      <tr class="total"><td>Total Paid</td><td class="right">Rs. ${tx.amount.toLocaleString("en-IN")}</td></tr>
+      <tr><td>${escapeHtml(tx.service)}</td><td class="right">Rs. ${tx.amount.toFixed(2)}</td></tr>
     </tbody>
   </table>
 </body></html>`;
@@ -147,6 +111,7 @@ function downloadGstInvoiceHtml(tx: Transaction, taxpayerName: string, taxpayerE
 export function UnifiedPaymentsBilling() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"overview" | "plans" | "refunds">("overview");
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [unpaidInvoices, setUnpaidInvoices] = useState<UnpaidInvoice[]>([]);
@@ -157,27 +122,7 @@ export function UnifiedPaymentsBilling() {
     email: "",
   });
 
-  // Checkout Modal State
-  const [showCheckout, setShowCheckout] = useState(false);
-  const [checkoutStep, setCheckoutStep] = useState<
-    "select" | "processing" | "success" | "failed"
-  >("select");
-  const [checkoutError, setCheckoutError] = useState("");
-  const [activeInvoiceId, setActiveInvoiceId] = useState<string | null>(null);
-  const [selectedService, setSelectedService] = useState({
-    name: "ITR-2 Filing & Advisory Package",
-    price: 2999,
-  });
-  const [selectedMethod, setSelectedMethod] = useState<"upi" | "card" | "netbanking">("upi");
-  const [lastCompletedTx, setLastCompletedTx] = useState<Transaction | null>(null);
-
   const [selectedInvoice, setSelectedInvoice] = useState<Transaction | null>(null);
-  const [showAddMethod, setShowAddMethod] = useState(false);
-  const [newMethodType, setNewMethodType] = useState<"upi" | "card" | "netbanking">("upi");
-  const [newUpiId, setNewUpiId] = useState("");
-  const [newLabel, setNewLabel] = useState("");
-  const [savingMethod, setSavingMethod] = useState(false);
-  const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
 
   const loadBillingData = useCallback(async () => {
     try {
@@ -188,7 +133,9 @@ export function UnifiedPaymentsBilling() {
         fetch("/api/v1/profile", { credentials: "include" }),
       ]);
 
-      if (payRes.ok) {
+      if (!payRes.ok) throw new Error("Could not load invoices and payments");
+      setLoadError(false);
+      {
         const payJson = await payRes.json();
         const rawInvoices: any[] = payJson.data?.invoices || [];
         const rawPayments: any[] = payJson.data?.payments || [];
@@ -222,7 +169,7 @@ export function UnifiedPaymentsBilling() {
               month: "short",
               year: "numeric",
             }),
-            method: (p.paymentMethod || p.gateway || "RAZORPAY").toUpperCase(),
+            method: (p.paymentMethod || p.gateway || "Unspecified").toUpperCase(),
             status: uiStatus,
             invoiceNumber:
               linkedInv?.invoiceNumber ||
@@ -234,13 +181,13 @@ export function UnifiedPaymentsBilling() {
         const openInvList: UnpaidInvoice[] = rawInvoices
           .filter(
             (inv) =>
-              !["PAID", "CANCELLED", "REFUNDED"].includes(String(inv.status || "").toUpperCase())
+              !["DRAFT", "VOID", "PAID", "CANCELLED", "REFUNDED"].includes(String(inv.status || "").toUpperCase())
           )
           .map((inv) => ({
             id: inv.id,
             invoiceNumber: inv.invoiceNumber || `INV-${String(inv.id).slice(0, 8).toUpperCase()}`,
             description: inv.description || "CA Professional Retainer",
-            amount: Number(inv.totalAmount ?? inv.amount ?? 0),
+            amount: Number(inv.balanceDue ?? inv.totalAmount ?? inv.amount ?? 0),
             status: inv.status,
             dueDate: inv.dueDate,
           }));
@@ -249,7 +196,11 @@ export function UnifiedPaymentsBilling() {
         setUnpaidInvoices(openInvList);
       }
 
-      if (methodsRes.ok) {
+      if (!methodsRes.ok) {
+        setMethods([]);
+        setSubscription(null);
+        toast.error("Saved methods and subscription details are unavailable");
+      } else {
         const mJson = await methodsRes.json();
         setMethods(mJson.methods || []);
         setSubscription(mJson.subscriptions?.[0] || null);
@@ -265,6 +216,7 @@ export function UnifiedPaymentsBilling() {
         }
       }
     } catch (err: any) {
+      setLoadError(true);
       toast.error(err.message || "Failed to load billing information");
     } finally {
       setLoading(false);
@@ -292,187 +244,6 @@ export function UnifiedPaymentsBilling() {
     Boolean(user?.id)
   );
 
-  const handleStartCheckout = async () => {
-    setCheckoutError("");
-    setCheckoutStep("processing");
-
-    try {
-      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-      if (!keyId || keyId.includes("placeholder")) {
-        throw new Error(
-          "Payment gateway is not configured in this environment (NEXT_PUBLIC_RAZORPAY_KEY_ID missing)."
-        );
-      }
-
-      const sdkLoaded = await loadRazorpaySdk();
-      if (!sdkLoaded || typeof (window as any).Razorpay !== "function") {
-        throw new Error("Could not load Razorpay checkout SDK. Check network access.");
-      }
-
-      const totalPayableRupees = activeInvoiceId
-        ? selectedService.price
-        : Number((selectedService.price * 1.18).toFixed(2));
-
-      const orderRes = await fetch("/api/payments/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          ...(activeInvoiceId ? { invoiceId: activeInvoiceId } : {}),
-          amount: Math.round(totalPayableRupees * 100),
-          currency: "INR",
-          serviceName: selectedService.name,
-          paymentMethod: selectedMethod,
-          clientName: profile.fullName,
-          clientEmail: profile.email,
-        }),
-      });
-
-      const orderJson = await orderRes.json();
-      if (!orderRes.ok) {
-        throw new Error(orderJson.error || "Failed to initialize payment order");
-      }
-
-      const rzp = new (window as any).Razorpay({
-        key: keyId,
-        amount: orderJson.amount,
-        currency: orderJson.currency || "INR",
-        name: "TaxMate",
-        description: selectedService.name,
-        order_id: orderJson.orderId,
-        prefill: {
-          name: profile.fullName,
-          email: profile.email,
-        },
-        theme: { color: "#059669" },
-        modal: {
-          ondismiss: () => {
-            setCheckoutStep("select");
-          },
-        },
-        handler: async (response: any) => {
-          try {
-            const verifyRes = await fetch("/api/payments/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id || orderJson.orderId,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                invoiceId: activeInvoiceId || undefined,
-              }),
-            });
-
-            const verifyJson = await verifyRes.json();
-            if (!verifyRes.ok || !verifyJson.success) {
-              throw new Error(verifyJson.error || "Signature verification failed");
-            }
-
-            const completedTx: Transaction = {
-              id: orderJson.paymentId || response.razorpay_payment_id,
-              invoiceId: activeInvoiceId,
-              ref: response.razorpay_payment_id || orderJson.orderId,
-              service: selectedService.name,
-              amount: totalPayableRupees,
-              date: new Date().toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              }),
-              method: selectedMethod.toUpperCase(),
-              status: "Completed",
-              invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
-            };
-
-            setLastCompletedTx(completedTx);
-            setCheckoutStep("success");
-            toast.success("Payment verified and recorded!");
-            await loadBillingData();
-          } catch (verifyErr: any) {
-            setCheckoutError(verifyErr.message || "Payment verification failed");
-            setCheckoutStep("failed");
-            toast.error(verifyErr.message || "Payment verification failed");
-          }
-        },
-      });
-
-      rzp.on("payment.failed", (resp: any) => {
-        const reason = resp?.error?.description || "Payment declined by bank/UPI app.";
-        setCheckoutError(reason);
-        setCheckoutStep("failed");
-        toast.error(reason);
-      });
-
-      rzp.open();
-    } catch (err: any) {
-      setCheckoutError(err.message || "Payment could not be completed");
-      setCheckoutStep("failed");
-      toast.error(err.message || "Payment initialization failed");
-    }
-  };
-
-  const handleSubscribePlan = async (planKey: "basic" | "pro" | "enterprise", label: string) => {
-    try {
-      setUpgradingPlan(planKey);
-      const res = await fetch("/api/payments/create-subscription", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ planType: planKey, interval: "annual" }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Failed to update subscription");
-      }
-      toast.success(`Subscription switched to ${label}.`);
-      await loadBillingData();
-    } catch (err: any) {
-      toast.error(err.message || "Plan update failed");
-    } finally {
-      setUpgradingPlan(null);
-    }
-  };
-
-  const handleSavePaymentMethod = async () => {
-    if (!newLabel.trim()) {
-      toast.error("Please enter a nickname/label for this payment method.");
-      return;
-    }
-    if (newMethodType === "upi" && (!newUpiId.trim() || !newUpiId.includes("@"))) {
-      toast.error("Please enter a valid UPI ID (e.g. name@okhdfcbank).");
-      return;
-    }
-
-    try {
-      setSavingMethod(true);
-      const res = await fetch("/api/payments/methods", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          methodType: newMethodType,
-          label: newLabel.trim(),
-          upiId: newMethodType === "upi" ? newUpiId.trim() : null,
-          isDefault: methods.length === 0,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Could not save payment method");
-      }
-      toast.success("Payment method saved.");
-      setShowAddMethod(false);
-      setNewUpiId("");
-      setNewLabel("");
-      await loadBillingData();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save payment method");
-    } finally {
-      setSavingMethod(false);
-    }
-  };
-
   const handleDeleteMethod = async (id: string) => {
     try {
       const res = await fetch(`/api/payments/methods?id=${encodeURIComponent(id)}`, {
@@ -490,11 +261,19 @@ export function UnifiedPaymentsBilling() {
     }
   };
 
+  if (loadError) return (
+    <div className="space-y-4">
+      <PaymentMethods />
+      <p role="alert">Billing records could not be loaded.</p>
+      <Button onClick={loadBillingData} disabled={loading}>Retry</Button>
+    </div>
+  );
+
   const totalPaid = transactions
     .filter((t) => t.status === "Completed")
     .reduce((sum, t) => sum + t.amount, 0);
   const pendingDuesTotal = unpaidInvoices.reduce((sum, inv) => sum + inv.amount, 0);
-  const activePlanUpper = String(subscription?.plan || "FREE").toUpperCase();
+  const activePlanUpper = String(subscription?.plan || "—").toUpperCase();
   const refundedTransactions = transactions.filter((t) => t.status === "Refunded");
 
   const plans = [
@@ -565,36 +344,15 @@ export function UnifiedPaymentsBilling() {
             Payments, Invoices &amp; Subscriptions
           </h1>
           <p className="text-sm text-gray-400 mt-1">
-            Manage CA retainers, tax filing packages, saved payment methods, and GST tax invoices.
+            Review invoices, payment history and subscription plans.
           </p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={() => setShowAddMethod(true)}
-            variant="outline"
-            className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
-          >
-            <Plus className="w-3.5 h-3.5 mr-1.5" /> Payment Method
-          </Button>
-          <Button
-            onClick={() => {
-              setActiveInvoiceId(null);
-              setSelectedService({ name: "ITR-2 Filing & Advisory Package", price: 2999 });
-              setCheckoutStep("select");
-              setShowCheckout(true);
-            }}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.3)]"
-          >
-            <IndianRupee className="w-3.5 h-3.5 mr-1" /> Make Payment / Buy Service
-          </Button>
-        </div>
       </div>
-
+      <PaymentMethods />
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 shadow-sm">
-          <span className="text-xs text-gray-400 font-medium">Total Settled</span>
+          <span className="text-xs text-gray-400 font-medium">Settled in recent transactions</span>
           <div className="text-2xl font-bold text-white mt-1">
             ₹{totalPaid.toLocaleString("en-IN")}
           </div>
@@ -607,7 +365,7 @@ export function UnifiedPaymentsBilling() {
           <span className="text-xs text-gray-400 font-medium">Current Subscription</span>
           <div className="text-2xl font-bold text-white mt-1">{activePlanUpper}</div>
           <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-2 font-medium">
-            <Zap className="w-3.5 h-3.5" /> {subscription?.status || "ACTIVE"}
+            <Zap className="w-3.5 h-3.5" /> {subscription?.status || "No active subscription"}
           </div>
         </div>
 
@@ -623,7 +381,7 @@ export function UnifiedPaymentsBilling() {
         </div>
 
         <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 shadow-sm">
-          <span className="text-xs text-gray-400 font-medium">Pending Dues</span>
+          <span className="text-xs text-gray-400 font-medium">Dues on recent invoices</span>
           <div
             className={`text-2xl font-bold mt-1 ${
               pendingDuesTotal > 0 ? "text-amber-400" : "text-emerald-400"
@@ -693,18 +451,7 @@ export function UnifiedPaymentsBilling() {
                       <span className="font-mono font-bold text-white text-sm">
                         ₹{inv.amount.toLocaleString("en-IN")}
                       </span>
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setActiveInvoiceId(inv.id);
-                          setSelectedService({ name: inv.description, price: inv.amount });
-                          setCheckoutStep("select");
-                          setShowCheckout(true);
-                        }}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-xl"
-                      >
-                        Pay Invoice
-                      </Button>
+                      <span className="text-amber-400">{inv.status}</span>
                     </div>
                   </div>
                 ))}
@@ -747,10 +494,10 @@ export function UnifiedPaymentsBilling() {
             <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#161616]">
               <div>
                 <h3 className="text-base font-semibold text-white">
-                  Payment History &amp; Tax Invoices
+                  Payment History &amp; Transactions
                 </h3>
                 <p className="text-xs text-gray-400">
-                  Download GST tax invoice breakdowns (SAC 998231).
+                  Download a statement for each transaction.
                 </p>
               </div>
               <div className="text-xs text-gray-400 font-mono">
@@ -825,13 +572,13 @@ export function UnifiedPaymentsBilling() {
                           </Button>
                           <Button
                             onClick={() => {
-                              downloadGstInvoiceHtml(tx, profile.fullName, profile.email);
-                              toast.success(`Downloaded GST Invoice ${tx.invoiceNumber}`);
+                              downloadTransaction(tx, profile.fullName, profile.email);
+                              toast.success(`Downloaded transaction ${tx.invoiceNumber}`);
                             }}
                             size="sm"
                             className="h-8 text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20"
                           >
-                            <Download className="w-3.5 h-3.5 mr-1" /> Invoice
+                            <Download className="w-3.5 h-3.5 mr-1" /> Statement
                           </Button>
                         </td>
                       </tr>
@@ -880,19 +627,7 @@ export function UnifiedPaymentsBilling() {
                 </div>
               </div>
 
-              <div className="pt-6">
-                <Button
-                  disabled={p.current || upgradingPlan === p.key}
-                  onClick={() => handleSubscribePlan(p.key, p.name)}
-                  className={`w-full rounded-xl text-xs font-semibold py-2.5 ${
-                    p.current
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default"
-                      : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  }`}
-                >
-                  {upgradingPlan === p.key ? "Updating..." : p.cta}
-                </Button>
-              </div>
+              <p className="pt-6 text-xs text-gray-400">{p.current ? "Current plan" : "Plan changes are unavailable"}</p>
             </div>
           ))}
         </div>
@@ -934,202 +669,6 @@ export function UnifiedPaymentsBilling() {
         </div>
       )}
 
-      {/* Checkout Modal */}
-      {showCheckout && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-[#141414] border border-white/10 rounded-2xl max-w-lg w-full p-6 space-y-6 shadow-2xl relative"
-          >
-            <button
-              onClick={() => setShowCheckout(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {checkoutStep === "select" && (
-              <div className="space-y-5">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    Razorpay Secure Gateway
-                  </span>
-                  <h3 className="text-xl font-bold text-white mt-2">
-                    {activeInvoiceId ? "Settle Invoice" : "Checkout & CA Service Booking"}
-                  </h3>
-                  <p className="text-xs text-gray-400 mt-1">
-                    Authoritative server-verified order creation &amp; GST invoice generation
-                  </p>
-                </div>
-
-                {!activeInvoiceId && (
-                  <div className="space-y-2">
-                    <label className="text-xs text-gray-300 font-medium">Select Service</label>
-                    <select
-                      value={selectedService.name}
-                      onChange={(e) => {
-                        const name = e.target.value;
-                        let price = 2999;
-                        if (name.includes("Corporate")) price = 14999;
-                        if (name.includes("Notice")) price = 4999;
-                        if (name.includes("Consultation")) price = 1499;
-                        setSelectedService({ name, price });
-                      }}
-                      className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                    >
-                      <option value="ITR-2 Filing & Advisory Package">
-                        ITR-2 Filing &amp; Advisory Package (₹2,999)
-                      </option>
-                      <option value="CBDT Notice 148A Advisory">
-                        CBDT Notice 148A Advisory (₹4,999)
-                      </option>
-                      <option value="Hourly CA Video Consultation">
-                        Hourly CA Video Consultation (₹1,499)
-                      </option>
-                      <option value="Corporate Annual Audit Retainer">
-                        Corporate Annual Audit Retainer (₹14,999)
-                      </option>
-                    </select>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <label className="text-xs text-gray-300 font-medium">Preferred Mode</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        { id: "upi", label: "Instant UPI", sub: "GPay, PhonePe", icon: Smartphone },
-                        { id: "card", label: "Card", sub: "Visa, Mastercard", icon: CreditCard },
-                        { id: "netbanking", label: "NetBanking", sub: "All Banks", icon: Building },
-                      ] as const
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        onClick={() => setSelectedMethod(m.id)}
-                        className={`p-3 rounded-xl border text-center transition-all ${
-                          selectedMethod === m.id
-                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400"
-                            : "bg-[#1A1A1A] border-white/10 text-gray-400 hover:text-white"
-                        }`}
-                      >
-                        <m.icon className="w-5 h-5 mx-auto mb-1 text-emerald-400" />
-                        <span className="text-xs font-semibold block">{m.label}</span>
-                        <span className="text-[10px] text-gray-400">{m.sub}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-[#1A1A1A] p-4 rounded-xl border border-white/10 space-y-2 text-xs">
-                  <div className="flex justify-between text-gray-400">
-                    <span>{activeInvoiceId ? "Invoice Amount" : "Service Fee"}</span>
-                    <span>₹{selectedService.price.toLocaleString("en-IN")}</span>
-                  </div>
-                  {!activeInvoiceId && (
-                    <div className="flex justify-between text-gray-400">
-                      <span>GST (18% SAC 998231)</span>
-                      <span>₹{(selectedService.price * 0.18).toFixed(2)}</span>
-                    </div>
-                  )}
-                  <div className="border-t border-white/10 pt-2 flex justify-between font-bold text-white text-sm">
-                    <span>Total Amount Payable</span>
-                    <span className="text-emerald-400">
-                      ₹
-                      {(activeInvoiceId
-                        ? selectedService.price
-                        : selectedService.price * 1.18
-                      ).toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleStartCheckout}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-3 rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.4)]"
-                >
-                  Proceed to Razorpay Checkout
-                </Button>
-              </div>
-            )}
-
-            {checkoutStep === "processing" && (
-              <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mx-auto" />
-                <h4 className="text-lg font-bold text-white">Initializing Secure Gateway...</h4>
-                <p className="text-xs text-gray-400 max-w-xs mx-auto">
-                  Connecting with Razorpay order API. Complete payment in the checkout window.
-                </p>
-              </div>
-            )}
-
-            {checkoutStep === "success" && (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h4 className="text-xl font-bold text-white">Payment Verified!</h4>
-                <p className="text-xs text-gray-300 max-w-sm mx-auto">
-                  Payment for <strong className="text-white">{selectedService.name}</strong> has
-                  been verified via HMAC signature and saved to your ledger.
-                </p>
-                <div className="flex justify-center gap-3 pt-2">
-                  <Button
-                    onClick={() => setShowCheckout(false)}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 rounded-xl"
-                  >
-                    Done
-                  </Button>
-                  {lastCompletedTx && (
-                    <Button
-                      onClick={() => {
-                        downloadGstInvoiceHtml(
-                          lastCompletedTx,
-                          profile.fullName,
-                          profile.email
-                        );
-                        setShowCheckout(false);
-                      }}
-                      variant="outline"
-                      className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
-                    >
-                      <Download className="w-3.5 h-3.5 mr-1" /> Download Invoice
-                    </Button>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {checkoutStep === "failed" && (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center mx-auto">
-                  <AlertCircle className="w-8 h-8" />
-                </div>
-                <h4 className="text-xl font-bold text-white">Payment Failed</h4>
-                <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                  {checkoutError || "The payment could not be verified."}
-                </p>
-                <div className="flex justify-center gap-3 pt-2">
-                  <Button
-                    onClick={() => setCheckoutStep("select")}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 rounded-xl"
-                  >
-                    Try Again
-                  </Button>
-                  <Button
-                    onClick={() => setShowCheckout(false)}
-                    variant="outline"
-                    className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </div>
-      )}
-
       {/* Invoice Details Modal */}
       {selectedInvoice && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1146,7 +685,7 @@ export function UnifiedPaymentsBilling() {
             </button>
 
             <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
-              <Receipt className="w-4 h-4" /> Tax Invoice Summary
+              <Receipt className="w-4 h-4" /> Transaction Summary
             </div>
 
             <div className="border-b border-white/10 pb-3">
@@ -1161,22 +700,6 @@ export function UnifiedPaymentsBilling() {
                 <span className="text-gray-400">Service:</span>
                 <span className="text-white font-medium text-right max-w-[200px]">
                   {selectedInvoice.service}
-                </span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-gray-400">SAC Code:</span>
-                <span className="text-white font-mono">998231 (Legal &amp; Accounting)</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-gray-400">Taxable Value:</span>
-                <span className="text-white font-mono">
-                  ₹{(selectedInvoice.amount / 1.18).toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-gray-400">IGST (18%):</span>
-                <span className="text-white font-mono">
-                  ₹{(selectedInvoice.amount - selectedInvoice.amount / 1.18).toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 font-bold text-sm text-emerald-400">
@@ -1195,90 +718,16 @@ export function UnifiedPaymentsBilling() {
               </Button>
               <Button
                 onClick={() => {
-                  downloadGstInvoiceHtml(selectedInvoice, profile.fullName, profile.email);
+                  downloadTransaction(selectedInvoice, profile.fullName, profile.email);
                   toast.success(`Downloaded ${selectedInvoice.invoiceNumber}`);
                   setSelectedInvoice(null);
                 }}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-xl"
               >
-                <Download className="w-3.5 h-3.5 mr-1" /> Download Invoice
+                <Download className="w-3.5 h-3.5 mr-1" /> Download statement
               </Button>
             </div>
           </motion.div>
-        </div>
-      )}
-
-      {/* Add Payment Method Modal */}
-      {showAddMethod && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141414] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button
-              onClick={() => setShowAddMethod(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-emerald-400" /> Add Payment Method
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="text-gray-300 font-medium">Method Type</label>
-                <select
-                  value={newMethodType}
-                  onChange={(e) => setNewMethodType(e.target.value as any)}
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl px-3 py-2 text-white mt-1"
-                >
-                  <option value="upi">UPI ID / VPA</option>
-                  <option value="card">Debit / Credit Card</option>
-                  <option value="netbanking">NetBanking Account</option>
-                </select>
-              </div>
-
-              {newMethodType === "upi" && (
-                <div>
-                  <label className="text-gray-300 font-medium">UPI ID / VPA</label>
-                  <input
-                    type="text"
-                    value={newUpiId}
-                    onChange={(e) => setNewUpiId(e.target.value)}
-                    placeholder="e.g. yourname@okhdfcbank"
-                    className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl px-3 py-2 text-white mt-1 focus:outline-none focus:border-emerald-500 font-mono"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="text-gray-300 font-medium">Account Nickname</label>
-                <input
-                  type="text"
-                  value={newLabel}
-                  onChange={(e) => setNewLabel(e.target.value)}
-                  placeholder="e.g. Primary Bank UPI"
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl px-3 py-2 text-white mt-1 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="ghost"
-                onClick={() => setShowAddMethod(false)}
-                className="text-xs text-gray-400 hover:text-white"
-              >
-                Cancel
-              </Button>
-              <Button
-                disabled={savingMethod}
-                onClick={handleSavePaymentMethod}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-xl"
-              >
-                {savingMethod ? "Saving..." : "Save Method"}
-              </Button>
-            </div>
-          </div>
         </div>
       )}
     </div>

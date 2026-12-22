@@ -1,3 +1,13 @@
+## Current release verification
+
+The Vercel CLI confirmed the TaxMate project, GitHub repository and master production branch. Public navigation and billing changes can be released independently of the pending database upgrade. Check the production alias after deployment. Client payments are display-only. Admin Stripe tests require a server-only STRIPE_TEST_SECRET_KEY and reject live keys. No Stripe credentials belong in the repository.
+
+
+
+---
+
+## Earlier audit record
+
 # Implementation status
 
 Status is limited to checks actually performed in this checkout. "Present" means code or configuration exists; it does not mean end-to-end behavior or hosted configuration was verified.
