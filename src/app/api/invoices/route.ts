@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
     }
 
     const status = request.nextUrl.searchParams.get('status');
+    const clientId = request.nextUrl.searchParams.get('clientId');
     const skip = Math.max(0, parseInt(request.nextUrl.searchParams.get('skip') || '0') || 0);
     const take = Math.min(100, Math.max(1, parseInt(request.nextUrl.searchParams.get('take') || '20') || 20));
 
@@ -41,6 +42,12 @@ export async function GET(request: NextRequest) {
 
     if (status && status !== 'all') {
       query = query.eq('status', status.toUpperCase());
+    }
+    if (clientId) {
+      if (!(await canAccessClientRecord(auth, clientId))) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+      query = query.eq('client_id', clientId);
     }
 
     const { data: invoices, error, count } = await query

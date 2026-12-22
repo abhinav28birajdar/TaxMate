@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Wrench, ShieldCheck, Mail, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Wrench, Clock, CheckCircle2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +11,36 @@ import { Badge } from '@/components/ui/badge';
 export default function PublicMaintenancePage() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState<{ title?: string; message?: string; estimatedEnd?: string; appVersion?: string }>({});
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/maintenance-check', { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((config) => { if (config) setNotice(config); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    setSaving(true);
+    setError('');
+    try {
+      const response = await fetch('/api/maintenance-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to save your email.');
       setSubscribed(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save your email.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -44,17 +69,17 @@ export default function PublicMaintenancePage() {
             <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 mx-auto mb-2">
               Scheduled System Upgrades
             </Badge>
-            <CardTitle className="text-2xl font-bold text-slate-100">We will be right back!</CardTitle>
+            <CardTitle className="text-2xl font-bold text-slate-100">{notice.title || 'We will be right back!'}</CardTitle>
             <CardDescription className="text-slate-400 text-sm max-w-md mx-auto mt-2 leading-relaxed">
-              TaxMate is currently undergoing planned system maintenance and database enhancements to improve security and filing speed.
+              {notice.message || 'TaxMate is undergoing scheduled maintenance.'}
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-6 pb-8">
-            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-center gap-3 text-xs text-slate-300">
+            {notice.estimatedEnd && <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-center gap-3 text-xs text-slate-300">
               <Clock className="w-4 h-4 text-lime-400" />
-              <span>Estimated Completion: <strong>2 Hours</strong></span>
-            </div>
+              <span>Estimated Completion: <strong>{notice.estimatedEnd}</strong></span>
+            </div>}
 
             {/* Subscribe Form */}
             {!subscribed ? (
@@ -69,21 +94,22 @@ export default function PublicMaintenancePage() {
                     required
                     className="bg-slate-950 border-slate-800 text-slate-200"
                   />
-                  <Button type="submit" className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold shrink-0">
-                    Notify Me
+                  <Button type="submit" disabled={saving} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold shrink-0">
+                    {saving ? 'Saving…' : 'Notify Me'}
                   </Button>
                 </div>
+                {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
               </form>
             ) : (
               <div className="p-4 rounded-xl bg-lime-500/10 border border-lime-500/30 text-lime-400 text-sm font-semibold flex items-center justify-center gap-2">
-                <CheckCircle2 className="w-5 h-5" /> You will be notified when maintenance completes!
+                <CheckCircle2 className="w-5 h-5" /> Your email has been added to the notification list.
               </div>
             )}
 
             <div className="pt-4 border-t border-slate-800 text-xs text-slate-500 flex items-center justify-between">
-              <span>TaxMate Platform v1.0.0</span>
-              <Link href="/login?bypass=taxmate-secret-bypass-2026" className="text-slate-400 hover:text-lime-400 transition-colors">
-                Admin Bypass Login
+              <span>TaxMate Platform{notice.appVersion ? ` v${notice.appVersion}` : ''}</span>
+              <Link href="/admin/login" className="text-slate-400 hover:text-lime-400 transition-colors">
+                Admin Login
               </Link>
             </div>
           </CardContent>

@@ -117,22 +117,24 @@ export async function POST(request: NextRequest) {
     }
 
     const serviceClient = getServiceClient();
-    const filePath = body.fileKey || body.file_key || body.filePath || body.file_path || null;
-    const rawFileUrl = body.fileUrl || body.file_url || filePath || '';
+    const filePath = body.fileKey || body.file_key || body.filePath || body.file_path;
+    if (typeof filePath !== 'string' || !filePath.startsWith(`${auth.userId}/`) || /(^|\/)\.\.?($|\/)|[\\%?#]/.test(filePath)) {
+      return NextResponse.json({ error: 'Upload the file to your document vault first' }, { status: 400 });
+    }
 
     const { data: document, error } = await serviceClient
       .from('documents')
       .insert({
         user_id: auth.userId,
         uploaded_by: auth.userId,
-        ca_id: auth.isCAOrStaff ? auth.userId : body.caId || body.ca_id || null,
+        ca_id: auth.isCAOrStaff ? auth.userId : null,
         client_id: targetClientId,
         case_id: body.caseId || body.case_id || null,
         file_name: fileName,
         file_type: body.type || body.fileType || body.mimeType || 'other',
         file_size: Number(body.fileSize || body.file_size || 0),
         file_path: filePath,
-        file_url: rawFileUrl,
+        file_url: filePath,
         document_type: body.documentType || body.document_type || body.type || 'other',
         financial_year: body.financialYear || body.financial_year || null,
         status: 'active',

@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
           user_id: notifyRecipient,
           title: 'Consultation Scheduled',
           message: `${validation.data.title} scheduled for ${startTime.toLocaleString('en-IN')}`,
-          type: 'APPOINTMENT_SCHEDULED',
+          type: 'APPOINTMENT_BOOKED',
           read: false,
           is_read: false,
         });
@@ -224,8 +224,9 @@ export async function GET(request: NextRequest) {
           title: item.title,
           description: item.description,
           category: item.metadata?.category || item.appointment_type || 'Tax Planning',
-          fee:
-            item.metadata?.fee ||
+          fee: typeof item.metadata?.fee === 'number'
+            ? (item.metadata.fee > 0 ? `₹${item.metadata.fee.toLocaleString('en-IN')}` : 'Free')
+            : item.metadata?.fee ||
             (caProfile?.consultation_fee
               ? `₹${Number(caProfile.consultation_fee).toLocaleString('en-IN')}`
               : 'Retainer'),

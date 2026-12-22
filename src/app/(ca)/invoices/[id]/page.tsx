@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import InvoicePreview from '@/components/invoices/InvoicePreview';
 import { toast } from 'sonner';
+import { downloadInvoice } from '@/lib/download-invoice';
 
 export default function InvoiceDetailPage() {
   const params = useParams<{ id: string }>();
@@ -43,33 +44,13 @@ export default function InvoiceDetailPage() {
     loadInvoice();
   }, [loadInvoice]);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!invoice) return;
-    const total = Number(invoice.total_amount ?? invoice.amount ?? 0);
-    const tax = Number(invoice.tax_amount ?? invoice.metadata?.taxAmount ?? 0);
-    const sub = Number(invoice.subtotal ?? total - tax);
-    const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>${invoice.invoice_number}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#111}
-table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left}
-.right{text-align:right}</style></head>
-<body>
-<h1>Tax Invoice ${invoice.invoice_number}</h1>
-<p><strong>Client:</strong> ${invoice.client_name} (${invoice.client_email || ''})</p>
-<p><strong>Status:</strong> ${String(invoice.status).toUpperCase()}</p>
-<table><thead><tr><th>Description</th><th class="right">Amount (INR)</th></tr></thead><tbody>
-<tr><td>${invoice.description || 'Chartered Accountancy Services'}</td><td class="right">Rs. ${sub.toFixed(2)}</td></tr>
-<tr><td>GST</td><td class="right">Rs. ${tax.toFixed(2)}</td></tr>
-<tr><td><strong>Total</strong></td><td class="right"><strong>Rs. ${total.toLocaleString('en-IN')}</strong></td></tr>
-</tbody></table></body></html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${invoice.invoice_number}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(`Downloaded ${invoice.invoice_number}`);
+    try {
+      await downloadInvoice(invoice.id, invoice.invoice_number);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to download invoice.');
+    }
   };
 
   const handleSendEmail = async () => {

@@ -15,10 +15,8 @@ const VALID_APPOINTMENT_STATUSES = new Set([
   'NO_SHOW',
 ]);
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {
@@ -40,7 +38,7 @@ export async function GET(
       auth.isAdmin ||
       appointment.ca_id === auth.userId ||
       appointment.created_by === auth.userId ||
-      (appointment.client_id ? await canAccessClientRecord(auth, appointment.client_id) : false);
+      (!appointment.metadata?.public_booking && appointment.client_id ? await canAccessClientRecord(auth, appointment.client_id) : false);
 
     if (!authorized) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -56,10 +54,8 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {
@@ -81,13 +77,15 @@ export async function PATCH(
       auth.isAdmin ||
       existing.ca_id === auth.userId ||
       existing.created_by === auth.userId ||
-      (existing.client_id ? await canAccessClientRecord(auth, existing.client_id) : false);
+      (!existing.metadata?.public_booking && existing.client_id ? await canAccessClientRecord(auth, existing.client_id) : false);
 
     if (!authorized) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid appointment update' }, { status: 400 });
+    const publicBooking = existing.metadata?.public_booking === true;
     const updatePayload: Record<string, any> = {
       updated_at: new Date().toISOString(),
     };
@@ -97,6 +95,15 @@ export async function PATCH(
       if (!VALID_APPOINTMENT_STATUSES.has(normalized)) {
         return NextResponse.json({ error: 'Invalid appointment status' }, { status: 400 });
       }
+      if (publicBooking && normalized !== existing.status) {
+        const canConfirm = auth.isAdmin || existing.ca_id === auth.userId;
+        const canCancel = ['PENDING', 'CONFIRMED'].includes(existing.status) && normalized === 'CANCELLED';
+        const canAdvance = canConfirm && (
+          (existing.status === 'PENDING' && normalized === 'CONFIRMED' && Date.parse(existing.start_time) > Date.now()) ||
+          (existing.status === 'CONFIRMED' && ['COMPLETED', 'NO_SHOW'].includes(normalized))
+        );
+        if (!canCancel && !canAdvance) return NextResponse.json({ error: 'This appointment status cannot be changed' }, { status: 409 });
+      }
       updatePayload.status = normalized;
     }
 
@@ -104,10 +111,13 @@ export async function PATCH(
       updatePayload.notes = body.notes.slice(0, 5000);
     }
 
-    if (typeof body.meetingLink === 'string') {
+    if (typeof body.meetingLink === 'string' && (auth.isAdmin || existing.ca_id === auth.userId)) {
       updatePayload.meeting_link = body.meetingLink.slice(0, 500);
     }
 
+    if (publicBooking && (body.startTime !== undefined || body.endTime !== undefined)) {
+      return NextResponse.json({ error: 'Cancel this booking and select a new public slot to reschedule' }, { status: 409 });
+    }
     if (typeof body.startTime === 'string') {
       const parsedStart = new Date(body.startTime);
       if (Number.isNaN(parsedStart.getTime())) {
@@ -124,10 +134,12 @@ export async function PATCH(
       updatePayload.end_time = parsedEnd.toISOString();
     }
 
-    if (body.metadata && typeof body.metadata === 'object') {
+    if (!publicBooking && body.metadata && typeof body.metadata === 'object') {
+      const metadata = { ...body.metadata };
+      delete metadata.public_booking;
       updatePayload.metadata = {
         ...(existing.metadata && typeof existing.metadata === 'object' ? existing.metadata : {}),
-        ...body.metadata,
+        ...metadata,
       };
     }
 
@@ -135,10 +147,13 @@ export async function PATCH(
       .from('appointments')
       .update(updatePayload)
       .eq('id', params.id)
+      .eq('updated_at', existing.updated_at)
       .select()
-      .single();
+      .maybeSingle();
 
+    if (updateError?.code === '23P01') return NextResponse.json({ error: 'This consultation slot is unavailable' }, { status: 409 });
     if (updateError) throw updateError;
+    if (!updated) return NextResponse.json({ error: 'The appointment changed. Reload and try again.' }, { status: 409 });
 
     return NextResponse.json({ success: true, appointment: updated });
   } catch (error: any) {
@@ -150,10 +165,8 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {
@@ -175,7 +188,7 @@ export async function DELETE(
       auth.isAdmin ||
       existing.ca_id === auth.userId ||
       existing.created_by === auth.userId ||
-      (existing.client_id ? await canAccessClientRecord(auth, existing.client_id) : false);
+      (!existing.metadata?.public_booking && existing.client_id ? await canAccessClientRecord(auth, existing.client_id) : false);
 
     if (!authorized) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -185,10 +198,12 @@ export async function DELETE(
       .from('appointments')
       .update({ status: 'CANCELLED', updated_at: new Date().toISOString() })
       .eq('id', params.id)
+      .in('status', ['PENDING', 'CONFIRMED', 'CANCELLED'])
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
+    if (!cancelled) return NextResponse.json({ error: 'This appointment can no longer be cancelled.' }, { status: 409 });
 
     return NextResponse.json({ success: true, appointment: cancelled });
   } catch (error: any) {

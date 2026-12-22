@@ -1,165 +1,63 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
-import { getServiceClient } from '@/lib/backend/supabase';
 import { canAccessClientRecord, getSessionUser } from '@/lib/api/server-auth';
+import { razorpayCredentials, settleRazorpayOrder, validRazorpaySignature } from '@/lib/backend/razorpay';
+import { getServiceClient } from '@/lib/backend/supabase';
 
 export const dynamic = 'force-dynamic';
-
-function timingSafeHexCompare(expectedHex: string, receivedHex: string): boolean {
-  const expected = new Uint8Array(Buffer.from(expectedHex, 'hex'));
-  const received = new Uint8Array(Buffer.from(receivedHex, 'hex'));
-  if (expected.length === 0 || expected.length !== received.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(expected, received);
-}
 
 export async function POST(request: NextRequest) {
   try {
     const auth = await getSessionUser(request);
-    if (!auth) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      );
+    if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await request.json().catch(() => null);
+    const orderId = body?.razorpay_order_id || body?.razorpayOrderId || body?.orderId;
+    const paymentId = body?.razorpay_payment_id || body?.razorpayPaymentId || body?.paymentId;
+    const signature = body?.razorpay_signature || body?.razorpaySignature || body?.signature;
+    const invoiceId = body?.invoiceId || body?.invoice_id;
+
+    if (typeof orderId !== 'string' || !/^order_[a-zA-Z0-9]+$/.test(orderId)
+      || typeof paymentId !== 'string' || !/^pay_[a-zA-Z0-9]+$/.test(paymentId)) {
+      return NextResponse.json({ error: 'Invalid Razorpay verification details' }, { status: 400 });
     }
 
-    const supabase = getServiceClient();
-    const body = await request.json();
-
-    const orderId = body.razorpay_order_id || body.razorpayOrderId || body.orderId;
-    const paymentId = body.razorpay_payment_id || body.razorpayPaymentId || body.paymentId;
-    const signature = body.razorpay_signature || body.razorpaySignature || body.signature;
-    const invoiceId = body.invoiceId || body.invoice_id;
-
-    if (!orderId || !paymentId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing payment verification details (orderId or paymentId)' },
-        { status: 400 }
-      );
+    const credentials = razorpayCredentials();
+    if (!credentials) return NextResponse.json({ error: 'Razorpay is unavailable' }, { status: 503 });
+    if (!validRazorpaySignature(`${orderId}|${paymentId}`, signature, credentials.secret)) {
+      return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 });
     }
 
-    const { data: payment } = await supabase
-      .from('payments')
-      .select('*')
-      .or(`gateway_order_id.eq.${orderId},razorpay_order_id.eq.${orderId},id.eq.${orderId}`)
-      .maybeSingle();
-
-    const targetInvoiceId = invoiceId || payment?.invoice_id;
-
-    if (payment) {
-      const canVerifyPayment =
-        auth.isAdmin ||
-        payment.ca_id === auth.userId ||
-        (payment.client_id && (await canAccessClientRecord(auth, payment.client_id)));
-      if (!canVerifyPayment) {
-        return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
-      }
-    } else if (targetInvoiceId) {
-      const { data: invoice } = await supabase
-        .from('invoices')
-        .select('id, client_id, ca_id')
-        .eq('id', targetInvoiceId)
-        .maybeSingle();
-      if (!invoice) {
-        return NextResponse.json({ success: false, error: 'Invoice not found' }, { status: 404 });
-      }
-      const canVerifyInv =
-        auth.isAdmin ||
-        invoice.ca_id === auth.userId ||
-        (invoice.client_id && (await canAccessClientRecord(auth, invoice.client_id)));
-      if (!canVerifyInv) {
-        return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
-      }
-    } else {
-      return NextResponse.json(
-        { success: false, error: 'Payment order record not found' },
-        { status: 404 }
-      );
+    const { data: order, error } = await getServiceClient().from('payments')
+      .select('invoice_id, ca_id, client_id, status, razorpay_payment_id')
+      .eq('razorpay_order_id', orderId).eq('gateway', 'RAZORPAY').maybeSingle();
+    if (error) throw error;
+    if (!order) return NextResponse.json({ error: 'Payment order not found' }, { status: 404 });
+    if (!(auth.isAdmin || order.ca_id === auth.userId ||
+        (order.client_id && await canAccessClientRecord(auth, order.client_id)))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    if (invoiceId && invoiceId !== order.invoice_id) {
+      return NextResponse.json({ error: 'The payment order is linked to another invoice' }, { status: 400 });
+    }
+    if (['SUCCESS', 'COMPLETED'].includes(order.status) && order.razorpay_payment_id === paymentId) {
+      return NextResponse.json({ success: true, paymentId, orderId });
     }
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    const hasConfiguredSecret = Boolean(keySecret && !keySecret.includes('placeholder'));
-
-    if (hasConfiguredSecret) {
-      if (!signature || typeof signature !== 'string') {
-        return NextResponse.json(
-          { success: false, error: 'Signature is required for verification' },
-          { status: 400 }
-        );
-      }
-
-      const generatedSignature = crypto
-        .createHmac('sha256', keySecret!)
-        .update(`${orderId}|${paymentId}`)
-        .digest('hex');
-
-      if (!timingSafeHexCompare(generatedSignature, signature)) {
-        return NextResponse.json(
-          { success: false, error: 'Invalid payment signature' },
-          { status: 400 }
-        );
-      }
-    } else if (process.env.NODE_ENV === 'production' || !process.env.ALLOW_SANDBOX_PAYMENTS) {
-      return NextResponse.json(
-        { success: false, error: 'Payment gateway secret not configured on server' },
-        { status: 500 }
-      );
-    }
-
-    const now = new Date().toISOString();
-    const paymentUpdate = {
-      status: 'SUCCESS',
-      gateway_payment_id: paymentId,
-      razorpay_payment_id: paymentId,
-      razorpay_signature: signature || null,
-      paid_at: now,
-      updated_at: now,
-    };
-
-    if (payment) {
-      await supabase
-        .from('payments')
-        .update(paymentUpdate)
-        .eq('id', payment.id);
-    }
-
-    if (targetInvoiceId) {
-      await supabase
-        .from('invoices')
-        .update({
-          status: 'PAID',
-          paid_at: now,
-          updated_at: now,
-        })
-        .eq('id', targetInvoiceId);
-
-      if (payment?.ca_id) {
-        await supabase.from('notifications').insert([
-          {
-            user_id: payment.ca_id,
-            title: 'Payment Received',
-            message: `Payment of ₹${payment.amount || ''} successfully received for invoice #${targetInvoiceId}.`,
-            type: 'PAYMENT_RECEIVED',
-            read: false,
-            is_read: false,
-            created_at: now,
-          },
-        ]);
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Payment verified and recorded successfully',
-      paymentId,
-      orderId,
+    const response = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {
+      headers: { Authorization: credentials.authorization },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
     });
-  } catch (error: any) {
-    console.error('Payment verification error:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Payment verification failed' },
-      { status: 500 }
-    );
+    if (!response.ok) return NextResponse.json({ error: 'Unable to confirm payment with Razorpay' }, { status: 502 });
+    const payment = await response.json();
+    if (payment.id !== paymentId || payment.order_id !== orderId || payment.status !== 'captured') {
+      return NextResponse.json({ error: 'Razorpay has not confirmed capture yet. Check your invoice status shortly.' }, { status: 409 });
+    }
+
+    await settleRazorpayOrder(payment);
+    return NextResponse.json({ success: true, paymentId, orderId });
+  } catch (error) {
+    console.error('Payment verification failed:', error);
+    return NextResponse.json({ error: 'Unable to verify payment' }, { status: 500 });
   }
 }

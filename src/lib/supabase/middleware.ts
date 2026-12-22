@@ -1,17 +1,57 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getDashboardPathForRole, normalizeRole, isPublicPath, isCaProtectedPath } from '@/lib/auth-routing';
+import { parseMaintenanceSetting } from '@/lib/maintenance';
+
+let maintenanceCache: { enabled: boolean; expires: number } | undefined;
+
+async function maintenanceEnabled(url: string, key: string) {
+  if (process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true') return true;
+  if (maintenanceCache && maintenanceCache.expires > Date.now()) return maintenanceCache.enabled;
+
+  let enabled = maintenanceCache?.enabled ?? false;
+  try {
+    const response = await fetch(`${url}/rest/v1/system_settings?select=value&key=eq.maintenance_mode`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(1500),
+    });
+    if (response.ok) {
+      const rows = await response.json();
+      enabled = parseMaintenanceSetting(rows[0]?.value).enabled;
+    }
+  } catch {
+    // Keep the most recent known state when the database is temporarily unavailable.
+  }
+  maintenanceCache = { enabled, expires: Date.now() + 10_000 };
+  return enabled;
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
 
+  const path = request.nextUrl.pathname;
+  const inSection = (root: string) => path === root || path.startsWith(`${root}/`);
+  const isCaPracticeOs = isCaProtectedPath(path);
+  const isClientPortal = inSection('/client') || (inSection('/portal') && path !== '/portal/login');
+  const isAdminConsole = inSection('/admin') && path !== '/admin/login';
+  const isProtectedRoute = isAdminConsole || isCaPracticeOs || isClientPortal;
+  const loginPath = isAdminConsole ? '/admin/login' : inSection('/portal') ? '/portal/login' : '/login';
+  const redirect = (pathname: string, returnTo?: string) => {
+    const url = new URL(pathname, request.url);
+    if (returnTo) url.searchParams.set('redirectTo', returnTo);
+    const response = NextResponse.redirect(url);
+    for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie);
+    return response;
+  };
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
-    return supabaseResponse;
+    return isProtectedRoute ? redirect(loginPath, path) : supabaseResponse;
   }
 
   const supabase = createServerClient(
@@ -23,7 +63,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value));
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({
             request,
           });
@@ -47,53 +87,44 @@ export async function updateSession(request: NextRequest) {
     console.debug('Middleware auth check skipped/failed:', err);
   }
 
-  // Basic route protection
-  const path = request.nextUrl.pathname;
+  const isAdminRoute = inSection('/admin') || path === '/admin-login';
+  const skipMaintenance = isAdminRoute || inSection('/api') || inSection('/auth') || path === '/maintenance';
 
-  // CA Practice OS internal modules (including legacy top-level CA routes)
-  const isCaPracticeOs = isCaProtectedPath(path);
-  const isClientPortal = (path.startsWith('/client') || (path.startsWith('/portal') && path !== '/portal/login'));
-  const isAdminConsole = path.startsWith('/admin') && path !== '/admin/login';
-
-  const isProtectedRoute = isAdminConsole || isCaPracticeOs || isClientPortal;
+  if (!skipMaintenance && await maintenanceEnabled(supabaseUrl, supabaseKey)) {
+    return redirect('/maintenance');
+  }
 
   if (isProtectedRoute && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = isAdminConsole ? '/admin/login' : path.startsWith('/portal') ? '/portal/login' : '/login';
-    url.searchParams.set('redirectTo', path);
-    return NextResponse.redirect(url);
+    return redirect(loginPath, path);
   }
 
   if (user) {
-    const rawRole = user.app_metadata?.role || user.app_metadata?.user_role || user.user_metadata?.role || null;
-    const role = normalizeRole(rawRole);
+    const rawRole = user.app_metadata?.role || user.app_metadata?.user_role;
+    const shouldResolveRole = isProtectedRoute || path === '/login' || inSection('/register') || path === '/portal/login' || path === '/admin/login';
+    const userRow = !rawRole && shouldResolveRole
+      ? (await supabase.from('users').select('role').eq('id', user.id).maybeSingle()).data
+      : null;
+    const role = normalizeRole(rawRole || userRow?.role) ?? 'CLIENT';
     const dashboardPath = getDashboardPathForRole(role);
     const isPublicRoute = isPublicPath(path);
 
-    if (isPublicRoute && (path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/forgot-password') || path.startsWith('/reset-password') || path.startsWith('/verify-email') || path === '/portal/login' || path === '/admin/login')) {
-      const url = request.nextUrl.clone();
-      url.pathname = dashboardPath;
-      return NextResponse.redirect(url);
+    if (isPublicRoute && (path === '/login' || inSection('/register') || path === '/portal/login' || path === '/admin/login')) {
+      if (path !== '/admin/login' || role === 'SUPER_ADMIN' || !(await maintenanceEnabled(supabaseUrl, supabaseKey))) {
+        return redirect(dashboardPath);
+      }
+      return redirect('/maintenance');
     }
 
     if (role === 'CLIENT' && isCaPracticeOs) {
-      const url = request.nextUrl.clone();
-      url.pathname = dashboardPath;
-      return NextResponse.redirect(url);
+      return redirect(dashboardPath);
     }
 
-    if ((role === 'CA' || role === 'STAFF') && (path.startsWith('/client') || path.startsWith('/portal'))) {
-      const url = request.nextUrl.clone();
-      url.pathname = dashboardPath;
-      return NextResponse.redirect(url);
+    if (role !== 'CLIENT' && isClientPortal) {
+      return redirect(dashboardPath);
     }
 
-    // Strict check: ADMIN privileges must be enforced via app_metadata or verified profile, never self-assigned
-    const adminMetadataRole = normalizeRole(user.app_metadata?.role || user.app_metadata?.user_role || null);
-    if (adminMetadataRole !== 'SUPER_ADMIN' && isAdminConsole) {
-      const url = request.nextUrl.clone();
-      url.pathname = dashboardPath;
-      return NextResponse.redirect(url);
+    if (role !== 'SUPER_ADMIN' && isAdminConsole) {
+      return redirect(dashboardPath);
     }
   }
 

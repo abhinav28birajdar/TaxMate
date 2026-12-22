@@ -1,261 +1,229 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { FileText, ArrowLeft, Plus, CheckCircle2, Trash2, Loader2, RefreshCw } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeft, FileText, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { toast } from 'sonner';
+import { accountingFetch, useAccountingBalances } from '@/lib/accounting/client';
+import { formatInr } from '@/lib/accounting/balances';
+import { indiaDate } from '@/lib/accounting/schema';
 
-interface JournalEntry {
+interface Voucher {
   id: string;
   voucherNumber: string;
   date: string;
   description: string;
   debitAccount: string;
   creditAccount: string;
-  amount: number;
+  amount: string;
   status: 'draft' | 'posted';
 }
 
+interface JournalResponse {
+  entries: Voucher[];
+  entry?: Voucher;
+  total: number;
+  pageSize: number;
+}
+
 export default function CAJournalPage() {
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  return (
+    <Suspense fallback={<p className="p-6 text-muted-foreground">Loading journal entries…</p>}>
+      <Journal />
+    </Suspense>
+  );
+}
+
+function Journal() {
+  const accountId = useSearchParams()?.get('account');
+  const { accounts, error: accountError, loading: loadingAccounts } = useAccountingBalances();
+  const [journal, setJournal] = useState<JournalResponse>({ entries: [], total: 0, pageSize: 100 });
+  const [page, setPage] = useState(1);
+  const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [description, setDescription] = useState('');
-  const [debitAccount, setDebitAccount] = useState('Accounts Receivable');
-  const [creditAccount, setCreditAccount] = useState('Consultancy Revenue');
-  const [amount, setAmount] = useState('');
-  const [status, setStatus] = useState<'draft' | 'posted'>('posted');
-
-  const loadEntries = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch('/api/accounting/journal', { credentials: 'include' });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Failed to load journal entries');
-      }
-      setEntries(Array.isArray(json.entries) ? json.entries : []);
-    } catch (err: any) {
-      toast.error(err?.message || 'Unable to load journal entries');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [pending, setPending] = useState(false);
+  const requestId = useRef('');
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
-    loadEntries();
-  }, [loadEntries]);
+    const abort = new AbortController();
+    const search = new URLSearchParams({ page: String(page) });
+    if (accountId) search.set('account', accountId);
+    setLoadError('');
+    setLoading(true);
+    accountingFetch<JournalResponse>('/api/accounting/journal?' + search, { signal: abort.signal })
+      .then(data => {
+        if (abort.signal.aborted) return;
+        const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
+        if (page > lastPage) setPage(lastPage);
+        else setJournal(data);
+      })
+      .catch(error => { if (!abort.signal.aborted) setLoadError(error.message); })
+      .finally(() => { if (!abort.signal.aborted) setLoading(false); });
+    return () => abort.abort();
+  }, [accountId, page, version]);
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const numericAmount = Number(amount);
-    if (!description.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      toast.error('Provide a description and valid amount greater than ₹0.');
+  async function createVoucher(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (values.debitAccount === values.creditAccount) {
+      setFormError('Select different debit and credit accounts.');
       return;
     }
-
-    setSubmitting(true);
+    setPending(true);
+    setFormError('');
     try {
-      const res = await fetch('/api/accounting/journal', {
+      const { entry } = await accountingFetch<JournalResponse>('/api/accounting/journal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          date,
-          description: description.trim(),
-          debitAccount: debitAccount.trim(),
-          creditAccount: creditAccount.trim(),
-          amount: numericAmount,
-          status,
-        }),
+        body: JSON.stringify({ ...values, requestId: requestId.current }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Failed to save journal entry');
-      }
-      setEntries(json.entries || []);
-      setDescription('');
-      setAmount('');
       setShowForm(false);
-      toast.success(`Created voucher ${json.entry?.voucherNumber || ''}`);
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to create entry');
+      setPage(1);
+      setVersion(current => current + 1);
+      toast.success(entry ? 'Created ' + entry.voucherNumber : 'Voucher saved');
+    } catch (error) {
+      setFormError((error as Error).message);
     } finally {
-      setSubmitting(false);
+      setPending(false);
     }
-  };
+  }
 
-  const handlePost = async (id: string) => {
+  async function updateVoucher(id: string, action: 'post' | 'delete') {
+    setPending(true);
     try {
-      const res = await fetch('/api/accounting/journal', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ id, status: 'posted' }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to post voucher');
-      setEntries(json.entries || []);
-      toast.success('Journal entry posted');
-    } catch (err: any) {
-      toast.error(err?.message || 'Update failed');
+      if (action === 'post') {
+        await accountingFetch('/api/accounting/journal', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status: 'posted' }),
+        });
+      } else {
+        await accountingFetch('/api/accounting/journal?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      }
+      setVersion(current => current + 1);
+      toast.success(action === 'post' ? 'Voucher posted' : 'Draft deleted');
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setPending(false);
     }
-  };
+  }
 
-  const handleDelete = async (id: string) => {
-    try {
-      const res = await fetch(`/api/accounting/journal?id=${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || 'Delete failed');
-      setEntries(json.entries || []);
-      toast.success('Journal voucher deleted');
-    } catch (err: any) {
-      toast.error(err?.message || 'Delete failed');
-    }
-  };
+  const pageCount = Math.max(1, Math.ceil(journal.total / journal.pageSize));
+  const selectedAccount = accounts.find(account => account.id === accountId);
+  const canCreate = !accountId && !loadingAccounts && !accountError && accounts.length >= 2;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-6 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/ca/accounting">
-            <Button variant="outline" size="icon" className="border-slate-800 bg-slate-900 text-slate-300">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
+          <Button asChild variant="outline" size="icon">
+            <Link href={accountId ? '/ca/accounting/ledger' : '/ca/accounting'} aria-label="Go back"><ArrowLeft className="h-4 w-4" /></Link>
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <FileText className="w-6 h-6 text-lime-500" /> Journal Entries
+            <h1 className="flex items-center gap-2 text-2xl font-bold">
+              <FileText className="h-6 w-6 text-lime-600 dark:text-lime-400" /> {selectedAccount?.name ?? 'Journal Entries'}
             </h1>
-            <p className="text-sm text-slate-400">Post balanced debit and credit journal voucher entries</p>
+            <p className="text-sm text-muted-foreground">
+              {accountId ? 'Posted transactions' : 'Record balanced debit and credit vouchers.'}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={loadEntries} className="border-slate-800 bg-slate-900 text-slate-300">
-            <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </Button>
-          <Button onClick={() => setShowForm((prev) => !prev)} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
-            <Plus className="w-4 h-4" /> {showForm ? 'Close Form' : 'Create Journal Entry'}
-          </Button>
-        </div>
+        {canCreate && <Button disabled={pending} onClick={() => {
+          if (!showForm) {
+            requestId.current = crypto.randomUUID();
+            setFormError('');
+          }
+          setShowForm(current => !current);
+        }} className="gap-2 bg-lime-600 font-semibold text-slate-950 hover:bg-lime-500">
+          <Plus className="h-4 w-4" /> {showForm ? 'Close Form' : 'Create Journal Entry'}
+        </Button>}
       </div>
 
-      {showForm && (
-        <Card className="bg-slate-900 border-slate-800 p-6">
-          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Voucher Date</label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="bg-slate-950 border-slate-800 text-slate-100" />
-            </div>
-            <div className="md:col-span-2">
-              <label className="block text-xs text-slate-400 mb-1">Particulars / Narration *</label>
-              <Input required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Monthly retainer fee accrual" className="bg-slate-950 border-slate-800 text-slate-100" />
-            </div>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Debit Ledger</label>
-              <Input value={debitAccount} onChange={(e) => setDebitAccount(e.target.value)} className="bg-slate-950 border-slate-800 text-slate-100" />
-            </div>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Credit Ledger</label>
-              <Input value={creditAccount} onChange={(e) => setCreditAccount(e.target.value)} className="bg-slate-950 border-slate-800 text-slate-100" />
-            </div>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Balanced Amount (₹) *</label>
-              <Input required type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25000" className="bg-slate-950 border-slate-800 text-slate-100" />
-            </div>
-            <div className="md:col-span-6 flex items-center justify-between pt-2">
-              <div className="flex items-center gap-3 text-xs text-slate-300">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input type="radio" checked={status === 'posted'} onChange={() => setStatus('posted')} /> Post Immediately
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input type="radio" checked={status === 'draft'} onChange={() => setStatus('draft')} /> Save as Draft
-                </label>
-              </div>
-              <Button type="submit" disabled={submitting} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
-                {submitting ? 'Saving...' : 'Save Journal Voucher'}
-              </Button>
-            </div>
+      {accountError && <p role="alert" className="text-sm text-destructive">{accountError}</p>}
+      {!accountId && !loadingAccounts && !accountError && accounts.length < 2 && (
+        <Button asChild variant="outline"><Link href="/ca/accounting/ledger">Add two ledger accounts to create a voucher</Link></Button>
+      )}
+
+      {showForm && canCreate && (
+        <Card className="p-5">
+          <form onSubmit={createVoucher} onChange={() => { if (!pending) requestId.current = crypto.randomUUID(); }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="space-y-1 text-sm">Voucher Date<Input name="date" type="date" defaultValue={indiaDate()} required /></label>
+            <label className="space-y-1 text-sm">Narration<Input name="description" required minLength={3} maxLength={500} /></label>
+            <label className="space-y-1 text-sm">Amount (INR)<Input name="amount" inputMode="decimal" pattern="(?:0|[1-9][0-9]{0,11})(?:[.][0-9]{1,2})?" required /></label>
+            {(['debit', 'credit'] as const).map(side => (
+              <label className="flex flex-col gap-1 text-sm capitalize" key={side}>
+                {side} Account
+                <select name={side + 'Account'} required defaultValue="" className="h-10 rounded-md border border-input bg-background px-3">
+                  <option value="" disabled>Select an account</option>
+                  {accounts.map(account => <option key={account.id} value={account.name}>{account.code ? account.code + ' · ' : ''}{account.name}</option>)}
+                </select>
+              </label>
+            ))}
+            <label className="flex flex-col gap-1 text-sm">Status
+              <select name="status" className="h-10 rounded-md border border-input bg-background px-3">
+                <option value="draft">Save as draft</option><option value="posted">Post immediately</option>
+              </select>
+            </label>
+            {formError && <p role="alert" className="text-sm text-destructive sm:col-span-2 lg:col-span-3">{formError}</p>}
+            <Button type="submit" disabled={pending} className="w-fit bg-lime-600 text-slate-950 hover:bg-lime-500">
+              {pending ? 'Saving…' : 'Save Journal Voucher'}
+            </Button>
           </form>
         </Card>
       )}
 
-      <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
-        <div className="rounded-xl border border-slate-800 overflow-x-auto">
+      <Card className="overflow-hidden">
+        {loadError ? (
+          <div className="flex items-center gap-3 p-4">
+            <p role="alert" className="text-sm text-destructive">{loadError}</p>
+            <Button variant="outline" size="sm" onClick={() => setVersion(current => current + 1)}>Retry</Button>
+          </div>
+        ) : (
           <Table>
-            <TableHeader className="bg-slate-950">
-              <TableRow className="border-slate-800">
-                <TableHead className="text-slate-400">Entry Number</TableHead>
-                <TableHead className="text-slate-400">Date</TableHead>
-                <TableHead className="text-slate-400">Particulars / Ledgers</TableHead>
-                <TableHead className="text-slate-400">Debit (₹)</TableHead>
-                <TableHead className="text-slate-400">Credit (₹)</TableHead>
-                <TableHead className="text-slate-400">Status</TableHead>
-                <TableHead className="text-slate-400 text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
+            <TableHeader><TableRow>
+              <TableHead>Voucher</TableHead><TableHead>Date</TableHead><TableHead>Narration</TableHead>
+              <TableHead>Debit Account</TableHead><TableHead>Credit Account</TableHead>
+              <TableHead className="text-right">Amount</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
+            </TableRow></TableHeader>
             <TableBody>
-              {loading ? (
-                <TableRow className="border-slate-800">
-                  <TableCell colSpan={7} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading journal entries...
+              {loading || journal.entries.length === 0 ? (
+                <TableRow><TableCell colSpan={8} className="py-12 text-center text-muted-foreground">
+                  {loading ? 'Loading journal entries…' : 'No journal entries found.'}
+                </TableCell></TableRow>
+              ) : journal.entries.map(entry => (
+                <TableRow key={entry.id}>
+                  <TableCell className="whitespace-nowrap font-mono text-lime-700 dark:text-lime-400">{entry.voucherNumber}</TableCell>
+                  <TableCell className="whitespace-nowrap">{entry.date}</TableCell>
+                  <TableCell>{entry.description}</TableCell>
+                  <TableCell>{entry.debitAccount}</TableCell><TableCell>{entry.creditAccount}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right font-mono">{formatInr(entry.amount)}</TableCell>
+                  <TableCell><Badge variant={entry.status === 'posted' ? 'secondary' : 'outline'} className="capitalize">{entry.status}</Badge></TableCell>
+                  <TableCell className="space-x-1 whitespace-nowrap">
+                    {entry.status === 'draft' && <>
+                      <Button size="sm" variant="outline" disabled={pending} onClick={() => updateVoucher(entry.id, 'post')}>Post</Button>
+                      <Button size="sm" variant="ghost" disabled={pending} className="text-destructive" onClick={() => updateVoucher(entry.id, 'delete')}>Delete</Button>
+                    </>}
                   </TableCell>
                 </TableRow>
-              ) : entries.length === 0 ? (
-                <TableRow className="border-slate-800">
-                  <TableCell colSpan={7} className="py-12 text-center text-slate-400">
-                    No journal vouchers recorded yet. Click &ldquo;Create Journal Entry&rdquo; to post your first voucher.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                entries.map((j) => (
-                  <TableRow key={j.id} className="border-slate-800 hover:bg-slate-950/50">
-                    <TableCell className="font-mono text-xs text-lime-400 font-semibold">{j.voucherNumber}</TableCell>
-                    <TableCell className="text-slate-300 text-xs">{j.date}</TableCell>
-                    <TableCell>
-                      <div className="font-semibold text-slate-100 text-sm">{j.description}</div>
-                      <div className="text-[11px] text-slate-400">
-                        Dr: {j.debitAccount} → Cr: {j.creditAccount}
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-mono text-slate-200">₹{Number(j.amount).toLocaleString('en-IN')}</TableCell>
-                    <TableCell className="font-mono text-slate-200">₹{Number(j.amount).toLocaleString('en-IN')}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className={`text-xs ${
-                          j.status === 'posted' ? 'bg-lime-600/20 text-lime-400 border-lime-500/30' : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {j.status.toUpperCase()}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right space-x-2">
-                      {j.status === 'draft' && (
-                        <Button size="sm" variant="outline" onClick={() => handlePost(j.id)} className="border-slate-700 text-lime-400 h-7 text-xs">
-                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Post
-                        </Button>
-                      )}
-                      <Button size="sm" variant="ghost" onClick={() => handleDelete(j.id)} aria-label="Delete voucher" className="text-red-400 hover:bg-red-500/10 h-7">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
+              ))}
             </TableBody>
           </Table>
-        </div>
+        )}
+        {!loadError && pageCount > 1 && <div className="flex items-center justify-end gap-3 border-t p-3">
+          <Button variant="outline" size="sm" disabled={page === 1 || loading} onClick={() => setPage(page - 1)}>Previous</Button>
+          <span className="text-sm text-muted-foreground">Page {page} of {pageCount}</span>
+          <Button variant="outline" size="sm" disabled={page >= pageCount || loading} onClick={() => setPage(page + 1)}>Next</Button>
+        </div>}
       </Card>
     </div>
   );

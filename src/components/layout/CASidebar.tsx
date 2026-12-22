@@ -39,6 +39,8 @@ const navigation = [
   { name: "Appointments & Schedule", href: "/ca/appointments", icon: Calendar },
   { name: "Real-Time Messages", href: "/ca/chat", icon: MessageSquare },
   { name: "Video Consultations", href: "/ca/calls", icon: Video },
+  { name: "Accounting", href: "/ca/accounting", icon: BookOpen },
+  { name: "AI Tax Assistant", href: "/ca/ai-assistant", icon: Bot },
   { name: "Invoices & Billing", href: "/ca/invoices", icon: Receipt },
   { name: "Payments Received", href: "/ca/payments", icon: CreditCard },
   { name: "Firm Wallet & Payouts", href: "/ca/wallet", icon: Wallet },

@@ -1,15 +1,17 @@
-'use client';
+'use client';;
+import { use } from "react";
 
 import Link from 'next/link';
 import { AlertCircle, RefreshCw, Home, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function AuthErrorPage({
-  searchParams,
-}: {
-  searchParams: { error?: string; error_description?: string; error_code?: string };
-}) {
+export default function AuthErrorPage(
+  props: {
+    searchParams: Promise<{ error?: string; error_description?: string; error_code?: string }>;
+  }
+) {
+  const searchParams = use(props.searchParams);
   const errorCode = searchParams.error_code || 'unknown_error';
   const errorMessage = searchParams.error_description || searchParams.error || 'An unexpected error occurred during authentication.';
 

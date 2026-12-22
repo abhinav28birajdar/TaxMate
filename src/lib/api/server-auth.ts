@@ -18,7 +18,7 @@ export function normalizeCanonicalRole(rawRole?: string | null): CanonicalRole {
   if (upper === 'SUPER_ADMIN' || upper === 'SUPERADMIN') return 'SUPER_ADMIN';
   if (upper === 'ADMIN') return 'ADMIN';
   if (upper === 'STAFF') return 'STAFF';
-  if (upper === 'CA') return 'CA';
+  if (upper === 'CA' || upper === 'FIRM_ADMIN') return 'CA';
   return 'CLIENT';
 }
 
@@ -64,10 +64,11 @@ export async function getSessionUser(request?: NextRequest): Promise<ServerAuthC
     }
 
     const serviceClient = getServiceClient();
-    const [{ data: userRow }, { data: profileRow }] = await Promise.all([
+    const [{ data: userRow, error: userError }, { data: profileRow, error: profileError }] = await Promise.all([
       serviceClient.from('users').select('role, status').eq('id', user.id).maybeSingle(),
       serviceClient.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle(),
     ]);
+    if (userError || profileError) return null;
 
     if (userRow?.status === 'BANNED' || userRow?.status === 'SUSPENDED' || profileRow?.is_active === false) {
       return null;
@@ -75,8 +76,8 @@ export async function getSessionUser(request?: NextRequest): Promise<ServerAuthC
 
     const rawRole =
       (user.app_metadata?.role as string | undefined) ||
+      (user.app_metadata?.user_role as string | undefined) ||
       (userRow?.role as string | undefined) ||
-      (profileRow?.role as string | undefined) ||
       'CLIENT';
 
     const role = normalizeCanonicalRole(rawRole);
@@ -126,7 +127,7 @@ export async function canAccessClientRecord(
   actor: ServerAuthContext,
   targetClientOrUserId: string
 ): Promise<boolean> {
-  if (!targetClientOrUserId) return false;
+  if (typeof targetClientOrUserId !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(targetClientOrUserId)) return false;
   if (actor.isAdmin || actor.userId === targetClientOrUserId) return true;
 
   try {
@@ -166,7 +167,7 @@ export async function canAccessClientRecord(
         .select('id, status')
         .eq('ca_id', actor.userId)
         .eq('client_id', targetClientOrUserId)
-        .in('status', ['accepted', 'active', 'pending'])
+        .in('status', ['accepted', 'active'])
         .maybeSingle(),
       serviceClient
         .from('client_profiles')

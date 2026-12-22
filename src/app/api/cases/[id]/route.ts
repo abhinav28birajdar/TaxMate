@@ -9,10 +9,8 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /api/cases/[id] - Get case details
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handleApiRequest(
     request,
     async (req, user) => {
@@ -65,10 +63,8 @@ export async function GET(
 /**
  * PUT /api/cases/[id] - Update case
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handleApiRequest(
     request,
     async (req, user) => {
@@ -151,10 +147,8 @@ export const PATCH = PUT;
 /**
  * DELETE /api/cases/[id] - Delete case
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return handleApiRequest(
     request,
     async (req, user) => {

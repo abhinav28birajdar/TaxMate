@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 export default function AdminMaintenancePage() {
   const [enabled, setEnabled] = useState(false);
   const [title, setTitle] = useState('Scheduled Platform Upgrade');
   const [message, setMessage] = useState('');
   const [estimatedResumeAt, setEstimatedResumeAt] = useState('');
-  const [subscribers, setSubscribers] = useState<Array<{ id: string; email: string; subscribed_at: string }>>([]);
+  const [subscribers, setSubscribers] = useState<Array<{ id: string; email: string; subscribed_at: string; notified_at: string | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [notifying, setNotifying] = useState(false);
 
   const loadConfig = useCallback(async () => {
     try {
@@ -65,6 +67,29 @@ export default function AdminMaintenancePage() {
     }
   };
 
+  const sendNotices = async () => {
+    setNotifying(true);
+    try {
+      const response = await fetch('/api/admin/overview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ section: 'maintenance-notices' }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Delivery failed');
+      if (result.deliveredCount === 0 && result.remaining > 0) {
+        toast.error('The email provider did not accept the messages. Try again.');
+      } else {
+        toast.success(`${result.deliveredCount} restoration emails accepted. ${result.remaining} waiting.`);
+      }
+      await loadConfig();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Delivery failed');
+    } finally {
+      setNotifying(false);
+    }
+  };
+
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -75,6 +100,7 @@ export default function AdminMaintenancePage() {
           <p className="text-sm text-slate-400">Persist global maintenance mode banner and notify waitlisted subscribers</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm"><Link href="/maintenance" target="_blank">Preview Notice</Link></Button>
           <Badge className={enabled ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-lime-600/20 text-lime-400 border-lime-500/30'}>
             {enabled ? 'MAINTENANCE ACTIVE' : 'SYSTEM LIVE'}
           </Badge>
@@ -133,9 +159,14 @@ export default function AdminMaintenancePage() {
           </Card>
 
           <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
-            <h2 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
-              <Mail className="w-4 h-4 text-lime-500" /> Downtime Notification Subscribers ({subscribers.length})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
+                <Mail className="w-4 h-4 text-lime-500" /> Downtime Notification Subscribers
+              </h2>
+              <Button size="sm" onClick={sendNotices} disabled={enabled || saving || notifying || !subscribers.some((subscriber) => !subscriber.notified_at)}>
+                {notifying ? 'Sending…' : 'Send Restoration Emails'}
+              </Button>
+            </div>
             {subscribers.length === 0 ? (
               <p className="text-xs text-slate-400">No notification subscribers waiting right now.</p>
             ) : (
@@ -143,7 +174,7 @@ export default function AdminMaintenancePage() {
                 {subscribers.map((sub) => (
                   <div key={sub.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
                     <span className="text-slate-200 font-mono">{sub.email}</span>
-                    <span className="text-slate-500">{new Date(sub.subscribed_at).toLocaleString('en-IN')}</span>
+                    <span className="text-slate-400">{sub.notified_at ? 'Notified' : 'Waiting'} · {new Date(sub.subscribed_at).toLocaleString('en-IN')}</span>
                   </div>
                 ))}
               </div>

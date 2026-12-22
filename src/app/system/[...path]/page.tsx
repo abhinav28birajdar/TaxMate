@@ -1,4 +1,5 @@
-"use client";
+"use client";;
+import { use } from "react";
 
 import { UnifiedSystemPages, SystemPageState } from "@/components/system/UnifiedSystemPages";
 
@@ -24,7 +25,8 @@ function mapSlugToState(slug?: string): SystemPageState {
   return "loading";
 }
 
-export default function SystemCatchAllPage({ params }: { params: { path: string[] } }) {
+export default function SystemCatchAllPage(props: { params: Promise<{ path: string[] }> }) {
+  const params = use(props.params);
   const resolvedState = mapSlugToState(params?.path?.[0]);
   return <UnifiedSystemPages initialState={resolvedState} />;
 }

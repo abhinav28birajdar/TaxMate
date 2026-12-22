@@ -190,9 +190,7 @@ export default function ClientAppointments() {
                 <div className="space-y-4">
                   {appointments.map((appt) => {
                     const isVideo = String(appt.type || '').toUpperCase().includes('VIDEO');
-                    const isCancel = ['CANCELLED', 'COMPLETED'].includes(
-                      String(appt.status || '').toUpperCase()
-                    );
+                    const canJoin = appt.status === 'CONFIRMED';
 
                     return (
                       <div
@@ -236,7 +234,7 @@ export default function ClientAppointments() {
                           )}
                         </div>
 
-                        {isVideo && !isCancel && (
+                        {isVideo && canJoin && (
                           <Button
                             onClick={() => handleJoinMeeting(appt)}
                             className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-2 self-end sm:self-center transition-all"

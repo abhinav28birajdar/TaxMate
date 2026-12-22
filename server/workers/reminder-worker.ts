@@ -2,134 +2,187 @@ import cron from 'node-cron';
 import { getServiceClient } from '../../src/lib/backend/supabase';
 import { addDays } from 'date-fns';
 
-// Run daily at 9 AM IST
-cron.schedule('0 9 * * *', async () => {
+const IST_TIME_ZONE = 'Asia/Kolkata';
+
+function istDateString(date: Date): string {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: IST_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+}
+
+export async function sendDailyReminders(): Promise<void> {
     const today = new Date();
     const sevenDaysOut = addDays(today, 7);
     const supabase = getServiceClient();
 
-    // Upcoming filing deadlines
-    const { data: upcomingFilings } = await supabase
-        .from('tax_filings')
+    const { data: deadlines, error: deadlinesError } = await supabase
+        .from('compliance_deadlines')
         .select('*')
-        .not('status', 'in', '("COMPLETED","CANCELLED")')
-        .gte('due_date', today.toISOString().split('T')[0])
-        .lte('due_date', sevenDaysOut.toISOString().split('T')[0]);
+        .not('status', 'in', '("COMPLETED","CANCELLED","completed","cancelled")')
+        .gte('due_date', istDateString(today))
+        .lte('due_date', istDateString(sevenDaysOut));
 
-    if (upcomingFilings && upcomingFilings.length > 0) {
-        const caIds = Array.from(new Set(upcomingFilings.map(f => f.ca_id)));
-        const clientIds = Array.from(new Set(upcomingFilings.map(f => f.client_id)));
+    if (deadlinesError) {
+        console.error('[Cron] Failed to load compliance deadlines:', deadlinesError.message);
+    } else if (deadlines && deadlines.length > 0) {
+        const caIds = Array.from(new Set(deadlines.map(f => f.ca_id).filter(Boolean)));
+        const clientIds = Array.from(new Set(deadlines.map(f => f.client_id).filter(Boolean)));
         const allUserIds = Array.from(new Set([...caIds, ...clientIds]));
 
-        const { data: usersData } = await supabase
+        const { data: usersData, error: usersError } = await supabase
             .from('users')
             .select('id, email, name')
             .in('id', allUserIds);
 
+        if (usersError) {
+            console.error('[Cron] Failed to load deadline users:', usersError.message);
+        }
+
         const usersMap = new Map(usersData?.map(u => [u.id, u]) || []);
 
-        for (const filing of upcomingFilings) {
-            const dueDateObj = new Date(filing.due_date);
+        for (const deadline of deadlines) {
+            const dueDateObj = new Date(`${deadline.due_date}T00:00:00+05:30`);
             const daysLeft = Math.ceil((dueDateObj.getTime() - today.getTime()) / 86400000);
-            const clientUser = usersMap.get(filing.client_id);
+            const clientUser = usersMap.get(deadline.client_id);
 
-            await supabase.from('notifications').insert([
+            const { error: notificationError } = await supabase.from('notifications').insert([
                 {
-                    user_id: filing.ca_id,
+                    user_id: deadline.ca_id,
                     type: 'FILING_DEADLINE',
-                    title: `${filing.filing_type} deadline in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`,
+                    title: `${deadline.title || deadline.deadline_type || 'Compliance'} deadline in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`,
                     message: `${clientUser?.name || 'Client'} — Due: ${dueDateObj.toLocaleDateString('en-IN')}`,
                     related_entity_type: 'filing',
-                    related_entity_id: filing.id,
+                    related_entity_id: deadline.id,
                 },
                 {
-                    user_id: filing.client_id,
+                    user_id: deadline.client_id,
                     type: 'FILING_DEADLINE',
-                    title: `Your ${filing.filing_type} is due in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`,
-                    message: `Financial Year: ${filing.financial_year}`,
+                    title: `Compliance deadline in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`,
+                    message: deadline.title || 'Due date is approaching',
                     related_entity_type: 'filing',
-                    related_entity_id: filing.id,
-                }
+                    related_entity_id: deadline.id,
+                },
             ]);
+
+            if (notificationError) {
+                console.error('[Cron] Failed to insert deadline notifications:', notificationError.message);
+            }
         }
     }
 
-    // Update overdue invoices
-    await supabase
+    const { error: overdueError } = await supabase
         .from('invoices')
         .update({ status: 'OVERDUE' })
         .in('status', ['SENT', 'VIEWED', 'PARTIALLY_PAID'])
-        .lt('due_date', today.toISOString().split('T')[0]);
+        .lt('due_date', istDateString(today));
 
-    // Appointment reminders (24h)
+    if (overdueError) {
+        console.error('[Cron] Failed to update overdue invoices:', overdueError.message);
+    }
+
     const tomorrowStart = new Date(today);
     tomorrowStart.setDate(tomorrowStart.getDate() + 1);
     tomorrowStart.setHours(0, 0, 0, 0);
     const tomorrowEnd = new Date(tomorrowStart);
     tomorrowEnd.setHours(23, 59, 59, 999);
 
-    const { data: appointments } = await supabase
+    const { data: appointments, error: appointmentsError } = await supabase
         .from('appointments')
         .select('*')
         .eq('status', 'CONFIRMED')
-        .gte('scheduled_at', tomorrowStart.toISOString())
-        .lte('scheduled_at', tomorrowEnd.toISOString());
+        .gte('start_time', tomorrowStart.toISOString())
+        .lte('start_time', tomorrowEnd.toISOString());
 
-    const unnotifiedAppointments = (appointments || []).filter(apt => !apt.metadata?.reminderSent24h);
+    if (appointmentsError) {
+        console.error('[Cron] Failed to load appointment reminders:', appointmentsError.message);
+        return;
+    }
 
-    if (unnotifiedAppointments.length > 0) {
-        const caIds = Array.from(new Set(unnotifiedAppointments.map(a => a.ca_id)));
-        const clientIds = Array.from(new Set(unnotifiedAppointments.map(a => a.client_id)));
-        const allUserIds = Array.from(new Set([...caIds, ...clientIds]));
+    const unnotifiedAppointments = (appointments || []).filter(apt =>
+        !apt.reminder_sent && !apt.metadata?.reminderSent24h
+    );
 
-        const { data: usersData } = await supabase
-            .from('users')
-            .select('id, email, name')
-            .in('id', allUserIds);
+    if (unnotifiedAppointments.length === 0) return;
 
-        const usersMap = new Map(usersData?.map(u => [u.id, u]) || []);
+    const caIds = Array.from(new Set(unnotifiedAppointments.map(a => a.ca_id).filter(Boolean)));
+    const clientIds = Array.from(new Set(unnotifiedAppointments.map(a => a.client_id).filter(Boolean)));
+    const allUserIds = Array.from(new Set([...caIds, ...clientIds]));
 
-        for (const apt of unnotifiedAppointments) {
-            const clientUser = usersMap.get(apt.client_id);
+    const { data: usersData, error: usersError } = await supabase
+        .from('users')
+        .select('id, email, name')
+        .in('id', allUserIds);
 
-            await supabase.from('notifications').insert([
-                {
-                    user_id: apt.ca_id,
-                    type: 'APPOINTMENT_REMINDER',
-                    title: `Appointment reminder with ${clientUser?.name || 'Client'}`,
-                    message: `Tomorrow at ${new Date(apt.scheduled_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`,
-                    related_entity_type: 'appointment',
-                    related_entity_id: apt.id,
-                },
-                {
-                    user_id: apt.client_id,
-                    type: 'APPOINTMENT_REMINDER',
-                    title: `Appointment reminder with your CA`,
-                    message: `Tomorrow at ${new Date(apt.scheduled_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`,
-                    related_entity_type: 'appointment',
-                    related_entity_id: apt.id,
-                }
-            ]);
+    if (usersError) {
+        console.error('[Cron] Failed to load appointment users:', usersError.message);
+        return;
+    }
 
-            const updatedMetadata = { ...apt.metadata, reminderSent24h: true };
-            await supabase
-                .from('appointments')
-                .update({ metadata: updatedMetadata })
-                .eq('id', apt.id);
+    const usersMap = new Map(usersData?.map(u => [u.id, u]) || []);
+
+    for (const apt of unnotifiedAppointments) {
+        const clientUser = usersMap.get(apt.client_id);
+        const appointmentTime = new Date(apt.start_time).toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: IST_TIME_ZONE,
+        });
+
+        const { error: notificationError } = await supabase.from('notifications').insert([
+            {
+                user_id: apt.ca_id,
+                type: 'APPOINTMENT_REMINDER',
+                title: `Appointment reminder with ${clientUser?.name || 'Client'}`,
+                message: `Tomorrow at ${appointmentTime}`,
+                related_entity_type: 'appointment',
+                related_entity_id: apt.id,
+            },
+            {
+                user_id: apt.client_id,
+                type: 'APPOINTMENT_REMINDER',
+                title: 'Appointment reminder with your CA',
+                message: `Tomorrow at ${appointmentTime}`,
+                related_entity_type: 'appointment',
+                related_entity_id: apt.id,
+            },
+        ]);
+
+        if (notificationError) {
+            console.error('[Cron] Failed to insert appointment reminders:', notificationError.message);
+            continue;
+        }
+
+        const { error: appointmentUpdateError } = await supabase
+            .from('appointments')
+            .update({
+                metadata: { ...(apt.metadata || {}), reminderSent24h: true },
+                reminder_sent: true,
+            })
+            .eq('id', apt.id);
+
+        if (appointmentUpdateError) {
+            console.error('[Cron] Failed to mark appointment reminder:', appointmentUpdateError.message);
         }
     }
 
     console.log(`[Cron] Reminders sent at ${new Date().toISOString()}`);
-}, { timezone: 'Asia/Kolkata' });
+}
 
-// Recurring invoices — hourly
-cron.schedule('0 * * * *', async () => {
+export async function generateRecurringInvoices(): Promise<void> {
     const today = new Date();
     const supabase = getServiceClient();
 
-    const { data: allInvoices } = await supabase
+    const { data: allInvoices, error: invoicesError } = await supabase
         .from('invoices')
         .select('*');
+
+    if (invoicesError) {
+        console.error('[Cron] Failed to load recurring invoice templates:', invoicesError.message);
+        return;
+    }
 
     const templates = (allInvoices || []).filter(inv => {
         const meta = inv.metadata || {};
@@ -143,9 +196,9 @@ cron.schedule('0 * * * *', async () => {
 
     for (const template of templates) {
         const meta = template.metadata || {};
-        const nextInvoiceNum = `INV-${Date.now()}`;
+        const nextInvoiceNum = `INV-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
-        await supabase
+        const { data: generatedInvoice, error: invoiceError } = await supabase
             .from('invoices')
             .insert({
                 ca_id: template.ca_id,
@@ -158,32 +211,48 @@ cron.schedule('0 * * * *', async () => {
                 total_amount: template.total_amount || template.amount,
                 currency: template.currency || 'INR',
                 status: 'DRAFT',
-                issue_date: today.toISOString().split('T')[0],
+                issue_date: istDateString(today),
                 due_date: template.due_date || null,
                 line_items: template.line_items || [],
                 metadata: {
                     isRecurring: false,
                     recurringParentId: template.id,
-                }
-            });
+                },
+            })
+            .select('id')
+            .maybeSingle();
 
-        // Calculate next date
-        let nextDate = new Date(today);
-        switch (meta.recurringFrequency) {
-            case 'weekly': nextDate.setDate(nextDate.getDate() + 7); break;
-            case 'quarterly': nextDate.setMonth(nextDate.getMonth() + 3); break;
-            case 'yearly': nextDate.setFullYear(nextDate.getFullYear() + 1); break;
-            default: nextDate.setMonth(nextDate.getMonth() + 1); break;
+        if (invoiceError || !generatedInvoice) {
+            console.error('[Cron] Failed to generate recurring invoice:', invoiceError?.message || 'No invoice returned');
+            continue;
         }
 
-        const updatedMetadata = {
-            ...meta,
-            nextInvoiceDate: nextDate.toISOString()
-        };
+        const nextDate = new Date(today);
+        switch (meta.recurringFrequency) {
+            case 'weekly':
+                nextDate.setDate(nextDate.getDate() + 7);
+                break;
+            case 'quarterly':
+                nextDate.setMonth(nextDate.getMonth() + 3);
+                break;
+            case 'yearly':
+                nextDate.setFullYear(nextDate.getFullYear() + 1);
+                break;
+            default:
+                nextDate.setMonth(nextDate.getMonth() + 1);
+                break;
+        }
 
-        await supabase
+        const { error: updateError } = await supabase
             .from('invoices')
-            .update({ metadata: updatedMetadata })
+            .update({ metadata: { ...meta, nextInvoiceDate: nextDate.toISOString() } })
             .eq('id', template.id);
+
+        if (updateError) {
+            console.error('[Cron] Failed to advance recurring invoice template:', updateError.message);
+        }
     }
-});
+}
+
+cron.schedule('0 9 * * *', sendDailyReminders, { timezone: IST_TIME_ZONE });
+cron.schedule('0 * * * *', generateRecurringInvoices, { timezone: IST_TIME_ZONE });

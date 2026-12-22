@@ -64,7 +64,7 @@ const emailTemplates = {
     <p>Payment is due for invoice <strong>#${invoiceNumber}</strong></p>
     <p>Amount: <strong>₹${amount}</strong></p>
     <p>Due Date: <strong>${dueDate}</strong></p>
-    <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/dashboard/invoices">Pay Now</a></p>
+    <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/client/invoices">View invoices</a></p>
   `,
 };
 

@@ -247,6 +247,20 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 -- 3. CORE USER & ACCOUNT TABLES
 -- ============================================================================
 
+-- Organizations (Practice Entities)
+CREATE TABLE IF NOT EXISTS public.organizations (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  email TEXT,
+  phone TEXT,
+  address TEXT,
+  city TEXT,
+  state TEXT,
+  gstin TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Users Table
 CREATE TABLE IF NOT EXISTS public.users (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -1791,6 +1805,10 @@ DECLARE
   raw_user_role TEXT := COALESCE(NULLIF(UPPER(NEW.raw_user_meta_data->>'role'), ''), '');
   extracted_name TEXT;
   extracted_org_id UUID;
+  extracted_firm_name TEXT;
+  extracted_icai TEXT;
+  extracted_pan TEXT;
+  extracted_slug TEXT;
 BEGIN
   extracted_name := COALESCE(
     NULLIF(TRIM(NEW.raw_user_meta_data->>'name'), ''),
@@ -1800,17 +1818,28 @@ BEGIN
 
   IF raw_app_role IN ('SUPER_ADMIN', 'ADMIN') THEN
     extracted_role := 'SUPER_ADMIN'::user_role;
-  ELSIF raw_app_role = 'STAFF' OR (raw_user_role = 'STAFF' AND NEW.raw_user_meta_data->>'organization_id' IS NOT NULL) THEN
+  ELSIF raw_app_role = 'STAFF' THEN
     extracted_role := 'STAFF'::user_role;
-  ELSIF raw_app_role = 'CA' OR raw_user_role = 'CA' THEN
+  ELSIF raw_app_role IN ('CA', 'FIRM_ADMIN') OR raw_user_role IN ('CA', 'FIRM_ADMIN') THEN
     extracted_role := 'CA'::user_role;
   ELSE
     extracted_role := 'CLIENT'::user_role;
   END IF;
 
+  extracted_firm_name := COALESCE(
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'firmName'), ''),
+    extracted_name || ' Practice'
+  );
+  extracted_icai := COALESCE(
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'membershipNumber'), ''),
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'icaiNumber'), '')
+  );
+  extracted_pan := NULLIF(UPPER(TRIM(COALESCE(NEW.raw_user_meta_data->>'pan', ''))), '');
+  extracted_slug := LOWER(REGEXP_REPLACE(extracted_name, '[^a-zA-Z0-9]+', '-', 'g')) || '-' || SUBSTRING(NEW.id::text, 1, 6);
+
   BEGIN
-    IF NULLIF(NEW.raw_user_meta_data->>'organization_id', '') IS NOT NULL THEN
-      extracted_org_id := (NEW.raw_user_meta_data->>'organization_id')::UUID;
+    IF NULLIF(NEW.raw_app_meta_data->>'organization_id', '') IS NOT NULL THEN
+      extracted_org_id := (NEW.raw_app_meta_data->>'organization_id')::UUID;
     ELSIF extracted_role = 'CA'::user_role THEN
       extracted_org_id := uuid_generate_v4();
     END IF;
@@ -1821,6 +1850,12 @@ BEGIN
       extracted_org_id := NULL;
     END IF;
   END;
+
+  IF extracted_org_id IS NOT NULL THEN
+    INSERT INTO public.organizations (id, name, email)
+    VALUES (extracted_org_id, extracted_firm_name, NEW.email)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
 
   INSERT INTO public.profiles (
     id, email, full_name, role, avatar_url, is_verified, organization_id, metadata
@@ -1852,7 +1887,7 @@ BEGIN
     NEW.id,
     NEW.email,
     extracted_name,
-    NEW.raw_user_meta_data->>'phone',
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'phone'), ''),
     NEW.raw_user_meta_data->>'avatar_url',
     extracted_role,
     CASE
@@ -1883,6 +1918,24 @@ BEGIN
   VALUES (NEW.id)
   ON CONFLICT (user_id) DO NOTHING;
 
+  IF extracted_role = 'CA'::user_role THEN
+    INSERT INTO public.ca_profiles (
+      user_id, icai_membership_number, firm_name, designation, consultation_fee, hourly_rate, public_profile, slug, status
+    )
+    VALUES (
+      NEW.id, extracted_icai, extracted_firm_name, 'Chartered Accountant', 1500, 2500, TRUE, extracted_slug, 'PENDING'::ca_status
+    )
+    ON CONFLICT (user_id) DO NOTHING;
+  ELSIF extracted_role = 'CLIENT'::user_role THEN
+    INSERT INTO public.client_profiles (
+      user_id, pan_number, business_name
+    )
+    VALUES (
+      NEW.id, extracted_pan, extracted_name
+    )
+    ON CONFLICT (user_id) DO NOTHING;
+  END IF;
+
   RETURN NEW;
 END;
 $$;
@@ -1892,6 +1945,39 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_auth_user_created();
+
+CREATE OR REPLACE FUNCTION public.handle_auth_user_verified()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.email_confirmed_at IS NOT NULL AND OLD.email_confirmed_at IS NULL THEN
+    UPDATE public.users
+    SET
+      status = 'ACTIVE'::user_status,
+      email_verified = TRUE,
+      email_verified_at = NEW.email_confirmed_at,
+      updated_at = NOW()
+    WHERE id = NEW.id;
+
+    UPDATE public.profiles
+    SET
+      is_verified = TRUE,
+      is_active = TRUE,
+      updated_at = NOW()
+    WHERE id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_verified ON auth.users;
+CREATE TRIGGER on_auth_user_verified
+  AFTER UPDATE OF email_confirmed_at ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_auth_user_verified();
 
 CREATE OR REPLACE FUNCTION public.sync_time_entry_fields()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -2191,6 +2277,10 @@ ALTER TABLE public.login_attempt_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.verification_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blog_posts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
+DROP TRIGGER IF EXISTS tr_organizations_updated_at ON public.organizations;
+CREATE TRIGGER tr_organizations_updated_at BEFORE UPDATE ON public.organizations FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 ALTER TABLE public.support_tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feature_flags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
@@ -2202,16 +2292,31 @@ ALTER TABLE public.proposals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payment_methods ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS organizations_access ON public.organizations;
+CREATE POLICY organizations_access ON public.organizations FOR ALL
+  USING (auth.role() IN ('authenticated', 'service_role') OR public.is_admin_user())
+  WITH CHECK (auth.role() IN ('authenticated', 'service_role') OR public.is_admin_user());
+
+DROP POLICY IF EXISTS users_self_select ON public.users;
 CREATE POLICY users_self_select ON public.users FOR SELECT USING (auth.uid() = id OR public.is_admin_user());
+DROP POLICY IF EXISTS users_self_update ON public.users;
 CREATE POLICY users_self_update ON public.users FOR UPDATE USING (auth.uid() = id OR public.is_admin_user());
+DROP POLICY IF EXISTS users_admin_all ON public.users;
 CREATE POLICY users_admin_all ON public.users FOR ALL USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
 
+DROP POLICY IF EXISTS user_profiles_all ON public.user_profiles;
 CREATE POLICY user_profiles_all ON public.user_profiles FOR ALL USING (auth.uid() = user_id OR public.is_admin_user());
-CREATE POLICY ca_profiles_private_select ON public.ca_profiles FOR SELECT USING (auth.uid() = user_id OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_profiles_private_select ON public.ca_profiles;
+DROP POLICY IF EXISTS ca_profiles_public_read ON public.ca_profiles;
+CREATE POLICY ca_profiles_public_read ON public.ca_profiles FOR SELECT USING (public_profile = TRUE OR auth.uid() = user_id OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_profiles_self_insert ON public.ca_profiles;
 CREATE POLICY ca_profiles_self_insert ON public.ca_profiles FOR INSERT WITH CHECK (auth.uid() = user_id OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_profiles_self_update ON public.ca_profiles;
 CREATE POLICY ca_profiles_self_update ON public.ca_profiles FOR UPDATE USING (auth.uid() = user_id OR public.is_admin_user()) WITH CHECK (auth.uid() = user_id OR public.is_admin_user());
 
+DROP POLICY IF EXISTS client_profiles_self ON public.client_profiles;
 CREATE POLICY client_profiles_self ON public.client_profiles FOR ALL USING (auth.uid() = user_id OR auth.uid() = ca_id OR public.is_admin_user());
+DROP POLICY IF EXISTS clients_access ON public.clients;
 CREATE POLICY clients_access ON public.clients FOR ALL
   USING (
     auth.uid() = assigned_ca_id OR auth.uid() = portal_user_id OR public.is_admin_user()
@@ -2221,105 +2326,184 @@ CREATE POLICY clients_access ON public.clients FOR ALL
     auth.uid() = assigned_ca_id OR public.is_admin_user()
     OR EXISTS (SELECT 1 FROM public.ca_firm_members WHERE user_id = auth.uid() AND firm_id = clients.organization_id)
   );
+DROP POLICY IF EXISTS tags_access ON public.tags;
 CREATE POLICY tags_access ON public.tags FOR ALL USING (auth.role() IN ('authenticated', 'service_role') OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_deadlines_read ON public.compliance_deadlines;
 CREATE POLICY compliance_deadlines_read ON public.compliance_deadlines FOR SELECT USING (client_id IS NULL OR ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_deadlines_write ON public.compliance_deadlines;
 CREATE POLICY compliance_deadlines_write ON public.compliance_deadlines FOR ALL USING (ca_id = auth.uid() OR public.is_admin_user()) WITH CHECK (ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_firms_access ON public.ca_firms;
 CREATE POLICY ca_firms_access ON public.ca_firms FOR ALL USING (ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_firm_members_access ON public.ca_firm_members;
 CREATE POLICY ca_firm_members_access ON public.ca_firm_members FOR ALL
   USING (user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.ca_firms f WHERE f.id = ca_firm_members.firm_id AND f.ca_id = auth.uid()) OR public.is_admin_user())
   WITH CHECK (EXISTS (SELECT 1 FROM public.ca_firms f WHERE f.id = ca_firm_members.firm_id AND f.ca_id = auth.uid()) OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_client_rel_access ON public.ca_client_relationships;
 CREATE POLICY ca_client_rel_access ON public.ca_client_relationships FOR ALL USING (ca_id = auth.uid() OR client_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_services_read ON public.ca_services;
 CREATE POLICY ca_services_read ON public.ca_services FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS ca_services_write ON public.ca_services;
 CREATE POLICY ca_services_write ON public.ca_services FOR ALL USING (ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_specializations_read ON public.ca_specializations;
 CREATE POLICY ca_specializations_read ON public.ca_specializations FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS ca_specializations_write ON public.ca_specializations;
 CREATE POLICY ca_specializations_write ON public.ca_specializations FOR ALL USING (ca_id = auth.uid() OR public.is_admin_user()) WITH CHECK (ca_id = auth.uid() OR public.is_admin_user());
 
+DROP POLICY IF EXISTS tasks_access ON public.tasks;
 CREATE POLICY tasks_access ON public.tasks FOR ALL USING (ca_id = auth.uid() OR created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS task_comments_access ON public.task_comments;
 CREATE POLICY task_comments_access ON public.task_comments FOR ALL
   USING (author_id = auth.uid() OR user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_comments.task_id AND (t.ca_id = auth.uid() OR t.assigned_to = auth.uid() OR t.created_by = auth.uid() OR public.is_client_owner_or_ca(t.client_id))) OR public.is_admin_user())
   WITH CHECK (author_id = auth.uid() OR user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS cases_access ON public.cases;
 CREATE POLICY cases_access ON public.cases FOR ALL USING (ca_id = auth.uid() OR assigned_to = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS case_activities_access ON public.case_activities;
 CREATE POLICY case_activities_access ON public.case_activities FOR ALL
   USING (user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.cases c WHERE c.id = case_activities.case_id AND (c.ca_id = auth.uid() OR c.assigned_to = auth.uid() OR public.is_client_owner_or_ca(c.client_id))) OR public.is_admin_user())
   WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS time_entries_access ON public.time_entries;
 CREATE POLICY time_entries_access ON public.time_entries FOR ALL USING (user_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS documents_access ON public.documents;
 CREATE POLICY documents_access ON public.documents FOR ALL USING (user_id = auth.uid() OR uploaded_by = auth.uid() OR ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS esignature_access ON public.esignature_requests;
 CREATE POLICY esignature_access ON public.esignature_requests FOR ALL USING (requester_id = auth.uid() OR signer_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS file_uploads_access ON public.file_uploads;
 CREATE POLICY file_uploads_access ON public.file_uploads FOR ALL USING (user_id = auth.uid() OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
 
+DROP POLICY IF EXISTS invoices_access ON public.invoices;
 CREATE POLICY invoices_access ON public.invoices FOR ALL USING (ca_id = auth.uid() OR created_by = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS invoice_items_access ON public.invoice_items;
 CREATE POLICY invoice_items_access ON public.invoice_items FOR ALL USING (EXISTS (SELECT 1 FROM public.invoices i WHERE i.id = invoice_items.invoice_id AND (i.ca_id = auth.uid() OR i.created_by = auth.uid() OR public.is_client_owner_or_ca(i.client_id))) OR public.is_admin_user());
+DROP POLICY IF EXISTS invoice_line_items_access ON public.invoice_line_items;
 CREATE POLICY invoice_line_items_access ON public.invoice_line_items FOR ALL USING (EXISTS (SELECT 1 FROM public.invoices i WHERE i.id = invoice_line_items.invoice_id AND (i.ca_id = auth.uid() OR i.created_by = auth.uid() OR public.is_client_owner_or_ca(i.client_id))) OR public.is_admin_user());
+DROP POLICY IF EXISTS payments_access ON public.payments;
 CREATE POLICY payments_access ON public.payments FOR ALL USING (ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS expenses_access ON public.expenses;
 CREATE POLICY expenses_access ON public.expenses FOR ALL USING (user_id = auth.uid() OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS subscriptions_access ON public.subscriptions;
 CREATE POLICY subscriptions_access ON public.subscriptions FOR ALL USING (user_id = auth.uid() OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS tax_filings_access ON public.tax_filings;
 CREATE POLICY tax_filings_access ON public.tax_filings FOR ALL USING (ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS tax_form_templates_read ON public.tax_form_templates;
 CREATE POLICY tax_form_templates_read ON public.tax_form_templates FOR SELECT USING (auth.role() IN ('authenticated', 'service_role') OR public.is_admin_user());
+DROP POLICY IF EXISTS tax_form_templates_admin ON public.tax_form_templates;
 CREATE POLICY tax_form_templates_admin ON public.tax_form_templates FOR ALL USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS client_tax_forms_access ON public.client_tax_forms;
 CREATE POLICY client_tax_forms_access ON public.client_tax_forms FOR ALL USING (ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_items_access ON public.compliance_items;
 CREATE POLICY compliance_items_access ON public.compliance_items FOR ALL USING (ca_id = auth.uid() OR assigned_to = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_filings_access ON public.compliance_filings;
 CREATE POLICY compliance_filings_access ON public.compliance_filings FOR ALL USING (ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_calendar_read ON public.compliance_calendar;
 CREATE POLICY compliance_calendar_read ON public.compliance_calendar FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS compliance_calendar_admin ON public.compliance_calendar;
 CREATE POLICY compliance_calendar_admin ON public.compliance_calendar FOR ALL USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS compliance_records_access ON public.compliance_records;
 CREATE POLICY compliance_records_access ON public.compliance_records FOR ALL USING (ca_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
+DROP POLICY IF EXISTS compliance_automation_rules_access ON public.compliance_automation_rules;
 CREATE POLICY compliance_automation_rules_access ON public.compliance_automation_rules FOR ALL USING (ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS appointments_access ON public.appointments;
 CREATE POLICY appointments_access ON public.appointments FOR ALL USING (ca_id = auth.uid() OR created_by = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user());
 
+DROP POLICY IF EXISTS conversations_access ON public.conversations;
 CREATE POLICY conversations_access ON public.conversations FOR ALL
   USING (auth.uid() = ANY(participant_ids) OR ca_id = auth.uid() OR client_id = auth.uid() OR public.is_admin_user())
   WITH CHECK (auth.uid() = ANY(participant_ids) OR ca_id = auth.uid() OR client_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS conversation_participants_access ON public.conversation_participants;
 CREATE POLICY conversation_participants_access ON public.conversation_participants FOR ALL
   USING (user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.conversations c WHERE c.id = conversation_participants.conversation_id AND (auth.uid() = ANY(c.participant_ids) OR c.ca_id = auth.uid() OR c.client_id = auth.uid())) OR public.is_admin_user());
+DROP POLICY IF EXISTS messages_access ON public.messages;
 CREATE POLICY messages_access ON public.messages FOR ALL USING (
   sender_id = auth.uid() OR EXISTS (SELECT 1 FROM public.conversations WHERE id = messages.conversation_id AND (auth.uid() = ANY(participant_ids) OR ca_id = auth.uid() OR client_id = auth.uid())) OR public.is_admin_user()
 );
+DROP POLICY IF EXISTS message_read_receipts_access ON public.message_read_receipts;
 CREATE POLICY message_read_receipts_access ON public.message_read_receipts FOR ALL
   USING (user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.messages m JOIN public.conversations c ON c.id = m.conversation_id WHERE m.id = message_read_receipts.message_id AND (auth.uid() = ANY(c.participant_ids) OR c.ca_id = auth.uid() OR c.client_id = auth.uid())) OR public.is_admin_user())
   WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS typing_indicators_access ON public.typing_indicators;
 CREATE POLICY typing_indicators_access ON public.typing_indicators FOR ALL
   USING (user_id = auth.uid() OR EXISTS (SELECT 1 FROM public.conversations c WHERE c.id = typing_indicators.conversation_id AND (auth.uid() = ANY(c.participant_ids) OR c.ca_id = auth.uid() OR c.client_id = auth.uid())) OR public.is_admin_user())
   WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
 
+DROP POLICY IF EXISTS notifications_access ON public.notifications;
 CREATE POLICY notifications_access ON public.notifications FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS recommendation_dismissals_access ON public.recommendation_dismissals;
 CREATE POLICY recommendation_dismissals_access ON public.recommendation_dismissals FOR ALL
   USING (user_id = auth.uid() OR public.is_admin_user())
   WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS notification_prefs_access ON public.notification_preferences;
 CREATE POLICY notification_prefs_access ON public.notification_preferences FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS security_alerts_access ON public.security_alerts;
 CREATE POLICY security_alerts_access ON public.security_alerts FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS settings_access ON public.settings;
 CREATE POLICY settings_access ON public.settings FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS user_sessions_access ON public.user_sessions;
 CREATE POLICY user_sessions_access ON public.user_sessions FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS user_presence_read ON public.user_presence;
 CREATE POLICY user_presence_read ON public.user_presence FOR SELECT USING (auth.role() IN ('authenticated', 'service_role'));
+DROP POLICY IF EXISTS user_presence_write ON public.user_presence;
 CREATE POLICY user_presence_write ON public.user_presence FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS onboarding_access ON public.onboarding;
 CREATE POLICY onboarding_access ON public.onboarding FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS onboarding_data_access ON public.onboarding_data;
 CREATE POLICY onboarding_data_access ON public.onboarding_data FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS notes_access ON public.notes;
 CREATE POLICY notes_access ON public.notes FOR ALL USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS client_notes_access ON public.client_notes;
 CREATE POLICY client_notes_access ON public.client_notes FOR ALL USING (ca_id = auth.uid() OR author_id = auth.uid() OR (NOT is_private AND public.is_client_owner_or_ca(client_id)) OR public.is_admin_user()) WITH CHECK (ca_id = auth.uid() OR author_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS team_members_access ON public.team_members;
 CREATE POLICY team_members_access ON public.team_members FOR ALL USING (ca_id = auth.uid() OR member_id = auth.uid() OR public.is_admin_user()) WITH CHECK (ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS activity_logs_select ON public.activity_logs;
 CREATE POLICY activity_logs_select ON public.activity_logs FOR SELECT USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS activity_logs_insert ON public.activity_logs;
 CREATE POLICY activity_logs_insert ON public.activity_logs FOR INSERT WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS activity_feed_access ON public.activity_feed;
 CREATE POLICY activity_feed_access ON public.activity_feed FOR ALL USING (user_id = auth.uid() OR actor_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS reviews_read ON public.reviews;
 CREATE POLICY reviews_read ON public.reviews FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS reviews_write ON public.reviews;
 CREATE POLICY reviews_write ON public.reviews FOR ALL USING (client_id = auth.uid() OR public.is_admin_user()) WITH CHECK (client_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS blog_posts_read ON public.blog_posts;
 CREATE POLICY blog_posts_read ON public.blog_posts FOR SELECT USING (published = TRUE OR user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS blog_posts_write ON public.blog_posts;
 CREATE POLICY blog_posts_write ON public.blog_posts FOR ALL USING (user_id = auth.uid() OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS support_tickets_access ON public.support_tickets;
 CREATE POLICY support_tickets_access ON public.support_tickets FOR ALL USING (user_id = auth.uid() OR created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS feature_flags_read ON public.feature_flags;
 CREATE POLICY feature_flags_read ON public.feature_flags FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS feature_flags_admin ON public.feature_flags;
 CREATE POLICY feature_flags_admin ON public.feature_flags FOR ALL USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS audit_logs_read ON public.audit_logs;
 CREATE POLICY audit_logs_read ON public.audit_logs FOR SELECT USING (public.is_admin_user());
+DROP POLICY IF EXISTS audit_logs_insert ON public.audit_logs;
 CREATE POLICY audit_logs_insert ON public.audit_logs FOR INSERT WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS system_logs_read ON public.system_logs;
 CREATE POLICY system_logs_read ON public.system_logs FOR SELECT USING (public.is_admin_user());
+DROP POLICY IF EXISTS system_logs_insert ON public.system_logs;
 CREATE POLICY system_logs_insert ON public.system_logs FOR INSERT WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS system_settings_read ON public.system_settings;
 CREATE POLICY system_settings_read ON public.system_settings FOR SELECT USING (TRUE);
+DROP POLICY IF EXISTS system_settings_admin ON public.system_settings;
 CREATE POLICY system_settings_admin ON public.system_settings FOR ALL USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
+DROP POLICY IF EXISTS maintenance_subscribers_insert ON public.maintenance_subscribers;
 CREATE POLICY maintenance_subscribers_insert ON public.maintenance_subscribers FOR INSERT WITH CHECK (TRUE);
+DROP POLICY IF EXISTS verification_tokens_service ON public.verification_tokens;
 CREATE POLICY verification_tokens_service ON public.verification_tokens FOR ALL USING (public.is_admin_user());
+DROP POLICY IF EXISTS login_attempt_logs_admin ON public.login_attempt_logs;
 CREATE POLICY login_attempt_logs_admin ON public.login_attempt_logs FOR SELECT USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS password_change_logs_admin ON public.password_change_logs;
 CREATE POLICY password_change_logs_admin ON public.password_change_logs FOR SELECT USING (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS ca_engagement_requests_access ON public.ca_engagement_requests;
 CREATE POLICY ca_engagement_requests_access ON public.ca_engagement_requests FOR ALL USING (client_user_id = auth.uid() OR ca_id = auth.uid() OR public.is_admin_user()) WITH CHECK (client_user_id = auth.uid() OR ca_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS proposals_access ON public.proposals;
 CREATE POLICY proposals_access ON public.proposals FOR ALL USING (ca_id = auth.uid() OR client_user_id = auth.uid() OR public.is_client_owner_or_ca(client_id) OR public.is_admin_user()) WITH CHECK (ca_id = auth.uid() OR client_user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS payment_methods_access ON public.payment_methods;
 CREATE POLICY payment_methods_access ON public.payment_methods FOR ALL USING (user_id = auth.uid() OR public.is_admin_user()) WITH CHECK (user_id = auth.uid() OR public.is_admin_user());
+DROP POLICY IF EXISTS contact_inquiries_insert ON public.contact_inquiries;
 CREATE POLICY contact_inquiries_insert ON public.contact_inquiries FOR INSERT WITH CHECK (TRUE);
+DROP POLICY IF EXISTS contact_inquiries_admin ON public.contact_inquiries;
 CREATE POLICY contact_inquiries_admin ON public.contact_inquiries FOR SELECT USING (public.is_admin_user());
+DROP POLICY IF EXISTS contact_inquiries_admin_write ON public.contact_inquiries;
 CREATE POLICY contact_inquiries_admin_write ON public.contact_inquiries FOR UPDATE USING (public.is_admin_user()) WITH CHECK (public.is_admin_user());
 
 -- ============================================================================
@@ -2334,12 +2518,13 @@ BEGIN
     'users', 'user_profiles', 'ca_profiles', 'client_profiles', 'user_presence',
     'tasks', 'task_comments', 'cases', 'documents', 'esignature_requests',
     'notifications', 'messages', 'conversations', 'message_read_receipts',
-    'typing_indicators', 'appointments', 'invoices', 'payments',
+    'typing_indicators', 'appointments', 'invoices', 'payments', 'tax_filings',
     'compliance_items', 'compliance_records', 'compliance_deadlines',
-    'security_alerts', 'ca_firms', 'clients', 'tags',
+    'security_alerts', 'ca_firms', 'clients', 'tags', 'blog_posts',
     'proposals', 'ca_engagement_requests', 'time_entries', 'support_tickets'
   ]
   LOOP
+    EXECUTE format('ALTER TABLE public.%I REPLICA IDENTITY FULL', tbl);
     IF NOT EXISTS (
       SELECT 1
       FROM pg_publication_tables
@@ -2373,9 +2558,13 @@ ON CONFLICT (id) DO UPDATE SET
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 -- Storage Policies
+DROP POLICY IF EXISTS "Public Read Avatars" ON storage.objects;
 CREATE POLICY "Public Read Avatars" ON storage.objects FOR SELECT USING (bucket_id = 'avatars');
+DROP POLICY IF EXISTS "Authenticated Upload Avatars" ON storage.objects;
 CREATE POLICY "Authenticated Upload Avatars" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'avatars' AND auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Public Read CA Assets" ON storage.objects;
 CREATE POLICY "Public Read CA Assets" ON storage.objects FOR SELECT USING (bucket_id = 'ca-assets');
+DROP POLICY IF EXISTS "Authenticated Upload CA Assets" ON storage.objects;
 CREATE POLICY "Authenticated Upload CA Assets" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'ca-assets' AND auth.role() = 'authenticated');
 DROP POLICY IF EXISTS "Authenticated Documents Access" ON storage.objects;
 DROP POLICY IF EXISTS "Users Manage Own Documents" ON storage.objects;

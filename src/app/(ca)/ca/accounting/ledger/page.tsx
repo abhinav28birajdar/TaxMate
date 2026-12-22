@@ -1,75 +1,132 @@
-"use client";
+'use client';
 
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { BookOpen, ArrowLeft, Plus, Search, Filter } from 'lucide-react';
+import { ArrowLeft, BookOpen, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { accountingFetch, useAccountingBalances } from '@/lib/accounting/client';
+import { formatInr, normalAccountBalance } from '@/lib/accounting/balances';
+import { accountTypes, type AccountBalance } from '@/lib/accounting/schema';
 
 export default function CALedgerPage() {
-  const accounts = [
-    { code: '1001', name: 'HDFC Bank Primary A/c', type: 'Asset', opening: '₹14,50,000', current: '₹22,80,450' },
-    { code: '1002', name: 'Petty Cash Account', type: 'Asset', opening: '₹25,000', current: '₹18,200' },
-    { code: '2001', name: 'GST Payable - CGST/SGST', type: 'Liability', opening: '₹0', current: '₹1,42,000' },
-    { code: '3001', name: 'Retained Earnings Equity', type: 'Equity', opening: '₹50,000,000', current: '₹62,100,000' },
-    { code: '4001', name: 'Professional Tax Consultancy Revenue', type: 'Income', opening: '₹0', current: '₹48,90,000' },
-  ];
+  const { accounts, loading, error, refresh } = useAccountingBalances();
+  const [editing, setEditing] = useState<AccountBalance | 'new' | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    setSaving(true);
+    setSaveError('');
+    try {
+      await accountingFetch('/api/accounting/ledger', {
+        method: editing === 'new' ? 'POST' : 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editing === 'new' ? values : { ...values, id: editing.id }),
+      });
+      setEditing(null);
+      refresh();
+    } catch (error) {
+      setSaveError((error as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function openForm(account: AccountBalance | 'new') {
+    setSaveError('');
+    setEditing(account);
+  }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-7xl space-y-6 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/ca/accounting">
-            <Button variant="outline" size="icon" className="border-slate-800 bg-slate-900 text-slate-300">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
+          <Button asChild variant="outline" size="icon">
+            <Link href="/ca/accounting" aria-label="Back to accounting"><ArrowLeft className="h-4 w-4" /></Link>
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-lime-500" /> Chart of Ledger Accounts
+            <h1 className="flex items-center gap-2 text-2xl font-bold">
+              <BookOpen className="h-6 w-6 text-lime-600 dark:text-lime-400" /> Chart of Accounts
             </h1>
-            <p className="text-sm text-slate-400">Master double-entry general ledger accounts for accounting clients</p>
+            <p className="text-sm text-muted-foreground">Balances reflect posted vouchers through today.</p>
           </div>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
-          <Plus className="w-4 h-4" /> Add Ledger Account
+        <Button onClick={() => openForm('new')} className="gap-2 bg-lime-600 font-semibold text-slate-950 hover:bg-lime-500">
+          <Plus className="h-4 w-4" /> Add Ledger Account
         </Button>
       </div>
 
-      <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
-        <div className="rounded-xl border border-slate-800 overflow-hidden">
-          <Table>
-            <TableHeader className="bg-slate-950">
-              <TableRow className="border-slate-800">
-                <TableHead className="text-slate-400">Account Code</TableHead>
-                <TableHead className="text-slate-400">Account Title</TableHead>
-                <TableHead className="text-slate-400">Category Type</TableHead>
-                <TableHead className="text-slate-400">Opening Balance</TableHead>
-                <TableHead className="text-slate-400">Current Balance</TableHead>
-                <TableHead className="text-slate-400 text-right">Actions</TableHead>
+      {editing && (
+        <Card className="p-5">
+          <form key={editing === 'new' ? 'new' : editing.id} onSubmit={save} className="space-y-4">
+            <h2 className="font-semibold">{editing === 'new' ? 'Add Ledger Account' : editing.name}</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="space-y-1 text-sm">Code<Input name="code" required maxLength={24} /></label>
+              {editing === 'new' && (
+                <label className="space-y-1 text-sm">Name<Input name="name" required maxLength={160} /></label>
+              )}
+              <label className="flex flex-col gap-1 text-sm">
+                Category
+                <select name="accountType" required defaultValue={editing === 'new' ? '' : editing.account_type}
+                  className="h-10 rounded-md border border-input bg-background px-3 capitalize">
+                  <option value="" disabled>Select a category</option>
+                  {accountTypes.map(type => <option key={type} value={type}>{type}</option>)}
+                </select>
+              </label>
+            </div>
+            {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+            <div className="flex gap-2">
+              <Button type="submit" disabled={saving} className="bg-lime-600 text-slate-950 hover:bg-lime-500">
+                {saving ? 'Saving…' : 'Save Account'}
+              </Button>
+              <Button type="button" variant="outline" disabled={saving} onClick={() => setEditing(null)}>Cancel</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      <Card className="overflow-hidden">
+        {error && (
+          <div className="flex items-center gap-3 p-4">
+            <p role="alert" className="text-sm text-destructive">{error}</p>
+            <Button variant="outline" size="sm" onClick={refresh}>Retry</Button>
+          </div>
+        )}
+        {!error && <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Account Code</TableHead><TableHead>Account Title</TableHead>
+              <TableHead>Category</TableHead><TableHead className="text-right">Current Balance</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading || accounts.length === 0 ? (
+              <TableRow><TableCell colSpan={5} className="py-12 text-center text-muted-foreground">
+                {loading ? 'Loading accounts…' : 'Add an account to start posting journal entries.'}
+              </TableCell></TableRow>
+            ) : accounts.map(account => (
+              <TableRow key={account.id}>
+                <TableCell className="font-mono text-lime-700 dark:text-lime-400">{account.code ?? '—'}</TableCell>
+                <TableCell className="font-medium">{account.name}</TableCell>
+                <TableCell className="capitalize">{account.account_type}</TableCell>
+                <TableCell className="text-right font-mono">{formatInr(normalAccountBalance(account))}</TableCell>
+                <TableCell className="space-x-2 whitespace-nowrap text-right">
+                  {!account.code && <Button size="sm" variant="outline" onClick={() => openForm(account)}>Classify</Button>}
+                  <Button asChild size="sm" variant="ghost">
+                    <Link href={`/ca/accounting/journal?account=${account.id}`}>Transactions</Link>
+                  </Button>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {accounts.map(a => (
-                <TableRow key={a.code} className="border-slate-800 hover:bg-slate-950/50">
-                  <TableCell className="font-mono text-xs text-lime-400 font-semibold">{a.code}</TableCell>
-                  <TableCell className="font-semibold text-slate-100">{a.name}</TableCell>
-                  <TableCell><Badge className="bg-slate-800 text-slate-300 border-slate-700">{a.type}</Badge></TableCell>
-                  <TableCell className="text-slate-300 text-xs">{a.opening}</TableCell>
-                  <TableCell className="font-semibold text-lime-400">{a.current}</TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" className="text-lime-400 hover:text-lime-300 hover:bg-slate-800">
-                      View Transactions
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>}
       </Card>
     </div>
   );

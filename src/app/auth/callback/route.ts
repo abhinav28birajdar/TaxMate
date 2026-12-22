@@ -1,47 +1,63 @@
-import { createClient } from '@/utils/supabase/server'
-import { NextResponse } from 'next/server'
-import { getDashboardPathForRole, normalizeRole } from '@/lib/auth-routing'
+import { createClient } from '@/utils/supabase/server';
+import { NextResponse } from 'next/server';
+import { getDashboardPathForRole, normalizeRole } from '@/lib/auth-routing';
+import { ensureUserProvisioned } from '@/lib/backend/provision-user';
 
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url)
-    const code = searchParams.get('code')
-    // if "next" is in param, use it as the redirect URL
-    const next = searchParams.get('next')
+  const { searchParams, origin } = new URL(request.url);
+  const code = searchParams.get('code');
+  const next = searchParams.get('next');
 
-    if (code) {
-        const supabase = await createClient()
-        const { error } = await supabase.auth.exchangeCodeForSession(code)
-        if (!error) {
-            let redirectPath = next
+  if (code) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      let provisionedRole: string | null = null;
+      try {
+        const provisioned = await ensureUserProvisioned(data.user);
+        provisionedRole = provisioned.role;
+      } catch (syncErr) {
+        console.warn('Callback user provisioning warning:', syncErr);
+      }
 
-            if (!redirectPath) {
-                const { data } = await supabase.auth.getUser()
-                const role = normalizeRole(
-                    data.user?.app_metadata?.role ||
-                    data.user?.app_metadata?.user_role ||
-                    data.user?.user_metadata?.role ||
-                    data.user?.user_metadata?.user_role ||
-                    null
-                );
-                redirectPath = getDashboardPathForRole(role);
-            }
+      const safeNext =
+        next && next.startsWith('/') && !next.startsWith('//') ? next : null;
 
-            return NextResponse.redirect(`${origin}${redirectPath || '/landing'}`)
-        }
-        
-        // Include error details for better user communication 
-        return NextResponse.redirect(`${origin}/auth/auth-code-error?error=${encodeURIComponent(error.message)}&error_code=${error.code || 'access_denied'}`)
+      if (safeNext) {
+        return NextResponse.redirect(`${origin}${safeNext}`);
+      }
+
+      const role = normalizeRole(
+        provisionedRole ||
+          data.user.app_metadata?.role ||
+          data.user.app_metadata?.user_role ||
+          null
+      );
+      const redirectPath = getDashboardPathForRole(role);
+
+      return NextResponse.redirect(`${origin}${redirectPath || '/landing'}`);
     }
 
-    // Capture specific URL error params
-    const error = searchParams.get('error')
-    const errorDescription = searchParams.get('error_description')
-    const errorCode = searchParams.get('error_code')
+    return NextResponse.redirect(
+      `${origin}/auth/auth-code-error?error=${encodeURIComponent(
+        error?.message || 'Code exchange failed'
+      )}&error_code=${error?.code || 'access_denied'}`
+    );
+  }
 
-    if (error || errorDescription || errorCode) {
-        return NextResponse.redirect(`${origin}/auth/auth-code-error?error=${encodeURIComponent(error || '')}&error_description=${encodeURIComponent(errorDescription || '')}&error_code=${errorCode || ''}`)
-    }
+  const error = searchParams.get('error');
+  const errorDescription = searchParams.get('error_description');
+  const errorCode = searchParams.get('error_code');
 
-    // return the user to an error page with instructions
-    return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+  if (error || errorDescription || errorCode) {
+    return NextResponse.redirect(
+      `${origin}/auth/auth-code-error?error=${encodeURIComponent(
+        error || ''
+      )}&error_description=${encodeURIComponent(
+        errorDescription || ''
+      )}&error_code=${errorCode || ''}`
+    );
+  }
+
+  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
 }

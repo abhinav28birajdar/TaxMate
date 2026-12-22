@@ -1,113 +1,140 @@
 'use client';
 
-import { 
-  Users, 
-  Building2, 
-  ShieldCheck, 
-  CreditCard, 
-  Activity, 
-  TrendingUp, 
-  AlertTriangle,
-  Server
-} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Activity, Building2, CreditCard, LifeBuoy, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/UnifiedAuthContext';
+import { useRealtimeSubscription } from '@/hooks/use-realtime';
+
+type Dashboard = {
+  metrics: {
+    activeUsers: number;
+    verifiedFirms: number;
+    activeSubscriptions: number;
+    openTickets: number;
+    pendingApprovals: number;
+  };
+  approvals: Array<{ id: string; name: string; membership: string | null; createdAt: string }>;
+  audit: Array<{ id: string; actor: string; operation: string; tableName: string; createdAt: string }>;
+};
+
+const cards = [
+  { key: 'activeUsers', title: 'Total Active Users', icon: Users, href: '/admin/users' },
+  { key: 'verifiedFirms', title: 'Verified CA Firms', icon: Building2, href: '/admin/firms' },
+  { key: 'activeSubscriptions', title: 'Active Subscriptions', icon: CreditCard, href: '/admin/subscriptions' },
+  { key: 'openTickets', title: 'Open Support Tickets', icon: LifeBuoy, href: '/admin/support-tickets' },
+] as const;
+
+const formatDate = (value: string) => new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function AdminDashboardPage() {
+  const { user } = useAuth();
+  const [data, setData] = useState<Dashboard>();
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const request = useRef<AbortController | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const load = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/admin/overview?section=dashboard', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error('Unable to load platform data.');
+      setData(await response.json());
+    } catch {
+      if (!controller.signal.aborted) setError('Unable to load platform data. Try refreshing.');
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }, []);
+
+  const refreshSoon = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void load(), 250);
+  }, [load]);
+
+  useEffect(() => {
+    void load();
+    return () => {
+      request.current?.abort();
+      clearTimeout(timer.current);
+    };
+  }, [load]);
+
+  useRealtimeSubscription('support_tickets', undefined, refreshSoon, refreshSoon, refreshSoon, [], Boolean(user));
+  useRealtimeSubscription('audit_logs', undefined, refreshSoon, undefined, undefined, [], Boolean(user));
+  useRealtimeSubscription('ca_profiles', undefined, refreshSoon, refreshSoon, refreshSoon, [], Boolean(user));
+
   return (
-    <div className="space-y-6 text-slate-100">
+    <div className="space-y-6 text-slate-100" aria-busy={loading}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            Super Admin Dashboard
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">Platform management, CA firm approvals, recurring subscriptions, and system health.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Super Admin Dashboard</h1>
+          <p className="text-xs text-slate-400 mt-1">Platform activity, CA approvals, subscriptions, and support.</p>
         </div>
+        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Refresh
+        </Button>
       </div>
 
-      {/* Metrics Row */}
+      {error && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Total Active Users</span>
-            <Users className="w-4 h-4 text-lime-400" />
-          </div>
-          <div className="text-2xl font-extrabold text-white mt-2">1,482</div>
-          <span className="text-[10px] text-lime-400 font-semibold">+12.4% this month</span>
-        </div>
-
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Verified CA Firms</span>
-            <Building2 className="w-4 h-4 text-lime-400" />
-          </div>
-          <div className="text-2xl font-extrabold text-white mt-2">248</div>
-          <span className="text-[10px] text-lime-400 font-semibold">18 pending KYC</span>
-        </div>
-
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Monthly Platform MRR</span>
-            <CreditCard className="w-4 h-4 text-lime-400" />
-          </div>
-          <div className="text-2xl font-extrabold text-lime-400 mt-2">₹18,45,000</div>
-          <span className="text-[10px] text-lime-400 font-semibold">+18.5% MoM</span>
-        </div>
-
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>System Health</span>
-            <Server className="w-4 h-4 text-lime-400" />
-          </div>
-          <div className="text-2xl font-extrabold text-emerald-400 mt-2">99.98%</div>
-          <span className="text-[10px] text-slate-400">Supabase DB & Edge Active</span>
-        </div>
+        {cards.map(({ key, title, icon: Icon, href }) => (
+          <Link key={key} href={href} className="p-4 bg-slate-900 border border-slate-800 rounded-2xl hover:border-slate-600">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>{title}</span>
+              <Icon className="w-4 h-4 text-primary" />
+            </div>
+            <div className="text-2xl font-extrabold text-white mt-2">
+              {data ? data.metrics[key].toLocaleString('en-IN') : '—'}
+            </div>
+          </Link>
+        ))}
       </div>
 
-      {/* Verification Queue & Audit Logs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h2 className="text-base font-bold text-white flex items-center justify-between">
-            Pending CA Approvals & KYC
-            <span className="text-xs bg-lime-600/20 text-lime-400 px-2 py-0.5 rounded border border-lime-500/30">18 Pending</span>
+            Pending CA Approvals
+            {data && <span className="text-xs text-slate-400">{data.metrics.pendingApprovals} pending</span>}
           </h2>
-
-          <div className="space-y-3 text-xs">
-            {[
-              { name: 'CA Ramesh Shah & Co', membership: 'ICAI-148920', date: '22 Oct 2026' },
-              { name: 'Mehta Compliance Group', membership: 'ICAI-204192', date: '21 Oct 2026' },
-            ].map((ca, idx) => (
-              <div key={idx} className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-white">{ca.name}</div>
-                  <div className="text-slate-400">{ca.membership} | Received: {ca.date}</div>
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" className="bg-lime-600 hover:bg-lime-500 text-white text-xs">Approve</Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-white">System Security & Audit Logs</h2>
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between">
+          {data?.approvals.map((ca) => (
+            <div key={ca.id} className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between gap-3 text-xs">
               <div>
-                <div className="font-semibold text-white">Super Admin updated Maintenance Bypass Secret</div>
-                <div className="text-slate-400">User: admin@taxmate.in | IP: 103.22.41.12</div>
+                <div className="font-bold text-white">{ca.name}</div>
+                <div className="text-slate-400">{ca.membership || 'Membership number pending'} · {formatDate(ca.createdAt)}</div>
               </div>
-              <span className="text-[10px] text-slate-400">10 mins ago</span>
+              <Button asChild size="sm"><Link href="/admin/kyc">Review</Link></Button>
             </div>
-            <div className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between">
-              <div>
-                <div className="font-semibold text-white">New Firm Registered: Apex Logistics</div>
-                <div className="text-slate-400">Plan: Pro Tier (Yearly)</div>
-              </div>
-              <span className="text-[10px] text-slate-400">1 hour ago</span>
-            </div>
+          ))}
+          {data?.approvals.length === 0 && <p className="text-sm text-slate-400">No CA applications are awaiting review.</p>}
+        </section>
+
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-white flex items-center gap-2"><Activity className="w-4 h-4 text-primary" /> Recent Audit Activity</h2>
+            <Link href="/admin/audit-logs" className="text-xs text-slate-400 hover:text-white">View logs</Link>
           </div>
-        </div>
+          {data?.audit.map((entry) => (
+            <div key={entry.id} className="p-3 bg-slate-800/60 border border-slate-700/60 rounded-xl flex items-center justify-between gap-3 text-xs">
+              <div>
+                <div className="font-semibold text-white">{entry.operation} · {entry.tableName.replaceAll('_', ' ')}</div>
+                <div className="text-slate-400">{entry.actor}</div>
+              </div>
+              <time dateTime={entry.createdAt} className="text-slate-400">{formatDate(entry.createdAt)}</time>
+            </div>
+          ))}
+          {data?.audit.length === 0 && <p className="text-sm text-slate-400">No audit activity has been recorded.</p>}
+        </section>
       </div>
     </div>
   );

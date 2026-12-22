@@ -95,12 +95,14 @@ export function RegisterForm({
     setFormError(null);
 
     try {
-      const mappedRole: UserRole = role === 'client' ? 'CLIENT' : role === 'ca' ? 'CA' : 'STAFF';
+      // Both CA practitioners and Firm founders own CA Practice OS organizations
+      const mappedRole: UserRole = role === 'client' ? 'CLIENT' : 'CA';
       await signUp(values.email, values.password, values.fullName, mappedRole, {
         phone: values.phone,
-        firmName: values.firmName || '',
+        firmName: values.firmName || (role === 'firm_admin' ? `${values.fullName} & Associates` : ''),
         membershipNumber: values.membershipNumber || '',
         pan: values.pan || '',
+        accountType: role,
       });
     } catch (error) {
       const message =

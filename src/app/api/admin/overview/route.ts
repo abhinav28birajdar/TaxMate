@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/backend/supabase';
 import { getSessionUser } from '@/lib/api/server-auth';
+import { parseMaintenanceSetting } from '@/lib/maintenance';
+import { logAudit } from '@/lib/backend/audit';
+import { rateLimit } from '@/lib/backend/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +46,74 @@ export async function GET(request: NextRequest) {
 
     const section = request.nextUrl.searchParams.get('section') || 'customers';
     const supabase = getServiceClient();
+
+    if (section === 'dashboard') {
+      const [users, firms, subscriptions, tickets, pending, approvals, audit] = await Promise.all([
+        supabase.from('users').select('id', { count: 'exact', head: true }).eq('status', 'ACTIVE').is('deleted_at', null),
+        supabase.from('ca_firms').select('id', { count: 'exact', head: true }).eq('is_verified', true).eq('is_deleted', false),
+        supabase.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'ACTIVE'),
+        supabase.from('support_tickets').select('id', { count: 'exact', head: true }).eq('is_deleted', false).in('status', ['open', 'in_progress']),
+        supabase.from('ca_profiles').select('id', { count: 'exact', head: true }).eq('status', 'PENDING'),
+        supabase.from('ca_profiles').select('id, user_id, firm_name, icai_membership_number, created_at').eq('status', 'PENDING').order('created_at', { ascending: false }).limit(5),
+        supabase.from('audit_logs').select('id, operation, table_name, changed_by, created_at').order('created_at', { ascending: false }).limit(5),
+      ]);
+      const error = [users, firms, subscriptions, tickets, pending, approvals, audit].find((result) => result.error)?.error;
+      if (error) throw error;
+
+      const userMap = await buildUserMap(supabase, [
+        ...(approvals.data || []).map((row) => row.user_id),
+        ...(audit.data || []).map((row) => row.changed_by),
+      ]);
+      return NextResponse.json({
+        success: true,
+        metrics: {
+          activeUsers: users.count ?? 0,
+          verifiedFirms: firms.count ?? 0,
+          activeSubscriptions: subscriptions.count ?? 0,
+          openTickets: tickets.count ?? 0,
+          pendingApprovals: pending.count ?? 0,
+        },
+        approvals: (approvals.data || []).map((row) => ({
+          id: row.id,
+          name: row.firm_name || userMap.get(row.user_id)?.name || 'CA applicant',
+          membership: row.icai_membership_number,
+          createdAt: row.created_at,
+        })),
+        audit: (audit.data || []).map((row) => ({
+          id: row.id,
+          operation: row.operation,
+          tableName: row.table_name,
+          actor: userMap.get(row.changed_by)?.name || 'System',
+          createdAt: row.created_at,
+        })),
+      });
+    }
+
+    if (section === 'audit') {
+      const requestedPage = Number(request.nextUrl.searchParams.get('page') || 1);
+      const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
+      const limit = 25;
+      const start = (page - 1) * limit;
+      const { data, error } = await supabase.from('audit_logs')
+        .select('id, operation, table_name, row_id, changed_by, created_at')
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .range(start, start + limit);
+      if (error) throw error;
+      const items = (data || []).slice(0, limit);
+      const actors = await buildUserMap(supabase, items.map((log) => log.changed_by));
+      return NextResponse.json({
+        success: true,
+        hasMore: (data || []).length > limit,
+        items: items.map((log) => ({
+          id: log.id,
+          action: log.operation,
+          actor: actors.get(log.changed_by)?.name || 'System',
+          resource: log.table_name,
+          resourceId: log.row_id,
+          timestamp: log.created_at,
+        })),
+      });
+    }
 
     if (section === 'customers') {
       const { data: clients, error } = await supabase
@@ -221,29 +292,16 @@ export async function GET(request: NextRequest) {
     }
 
     if (section === 'maintenance') {
-      const [{ data: setting }, { data: subscribers }] = await Promise.all([
+      const [{ data: setting, error: settingError }, { data: subscribers, error: subscriberError }] = await Promise.all([
         supabase.from('system_settings').select('*').eq('key', 'maintenance_mode').maybeSingle(),
         supabase.from('maintenance_subscribers').select('*').order('subscribed_at', { ascending: false }).limit(200),
       ]);
 
-      let parsedConfig: Record<string, any> = {
-        enabled: false,
-        title: 'Scheduled Platform Upgrade',
-        message: 'We are upgrading core database & filing infrastructure. Services will resume shortly.',
-        estimatedResumeAt: '',
-      };
-
-      if (setting?.value) {
-        try {
-          parsedConfig = { ...parsedConfig, ...JSON.parse(setting.value) };
-        } catch {
-          parsedConfig.enabled = setting.value === 'true';
-        }
-      }
+      if (settingError || subscriberError) throw settingError || subscriberError;
 
       return NextResponse.json({
         success: true,
-        config: parsedConfig,
+        config: parseMaintenanceSetting(setting?.value),
         subscribers: subscribers || [],
       });
     }
@@ -291,6 +349,8 @@ export async function PATCH(request: NextRequest) {
           .update({ status: status === 'APPROVED' ? 'ACTIVE' : status === 'REJECTED' ? 'SUSPENDED' : 'PENDING_VERIFICATION' })
           .eq('id', updated.user_id);
       }
+
+      await logAudit({ tableName: 'ca_profiles', operation: `KYC ${status}`, rowId: id, changedBy: auth!.userId });
 
       return NextResponse.json({ success: true, item: updated });
     }
@@ -368,11 +428,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (section === 'maintenance') {
+      if (typeof body.enabled !== 'boolean') {
+        return NextResponse.json({ success: false, error: 'Invalid maintenance state' }, { status: 400 });
+      }
       const payload = {
-        enabled: Boolean(body.enabled),
-        title: String(body.title || 'Scheduled Platform Upgrade'),
-        message: String(body.message || 'System maintenance in progress.'),
-        estimatedResumeAt: String(body.estimatedResumeAt || ''),
+        enabled: body.enabled,
+        title: String(body.title || 'Scheduled Platform Upgrade').trim().slice(0, 120),
+        message: String(body.message || 'System maintenance in progress.').trim().slice(0, 2000),
+        estimatedResumeAt: String(body.estimatedResumeAt || '').trim().slice(0, 100),
       };
 
       const { error } = await supabase
@@ -388,6 +451,7 @@ export async function PATCH(request: NextRequest) {
           { onConflict: 'key' }
         );
       if (error) throw error;
+      await logAudit({ tableName: 'system_settings', operation: 'MAINTENANCE UPDATED', changedBy: auth!.userId, newData: payload });
 
       return NextResponse.json({ success: true, config: payload });
     }
@@ -406,6 +470,56 @@ export async function POST(request: NextRequest) {
     if (denied) return denied;
 
     const body = await request.json();
+    if (body.section === 'maintenance-notices') {
+      const supabase = getServiceClient();
+      const { data: setting, error: settingError } = await supabase.from('system_settings')
+        .select('value').eq('key', 'maintenance_mode').maybeSingle();
+      if (settingError) throw settingError;
+      if (parseMaintenanceSetting(setting?.value).enabled || process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true') {
+        return NextResponse.json({ error: 'Disable maintenance before sending restoration emails' }, { status: 409 });
+      }
+
+      const key = process.env.RESEND_API_KEY;
+      const from = process.env.RESEND_FROM_EMAIL;
+      if (!key || !from || /placeholder|mock/i.test(key)) {
+        return NextResponse.json({ error: 'Restoration email delivery is unavailable' }, { status: 503 });
+      }
+      if (!rateLimit(`maintenance-notices:${auth!.userId}`, 2, 60_000)) {
+        return NextResponse.json({ error: 'Try again in a minute' }, { status: 429 });
+      }
+
+      const { data: subscribers, error: subscriberError } = await supabase.from('maintenance_subscribers')
+        .select('id, email').is('notified_at', null).order('subscribed_at', { ascending: true }).limit(20);
+      if (subscriberError) throw subscriberError;
+
+      let deliveredCount = 0;
+      for (const subscriber of subscribers || []) {
+        const result = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': `maintenance-restored/${subscriber.id}`,
+          },
+          body: JSON.stringify({ from, to: [subscriber.email], subject: 'TaxMate is available again', text: 'Scheduled maintenance is complete. You can sign in to TaxMate and return to your workspace.' }),
+          signal: AbortSignal.timeout(3000),
+        }).catch(() => null);
+        if (!result?.ok) break;
+
+        const { error } = await supabase.from('maintenance_subscribers')
+          .update({ notified_at: new Date().toISOString() }).eq('id', subscriber.id).is('notified_at', null);
+        if (error) throw error;
+        deliveredCount += 1;
+        // Resend rate limits consecutive requests. Space messages to keep a
+        // batch within the provider limit without sending to a shared To list.
+        if (deliveredCount < (subscribers?.length || 0)) await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+
+      const { count, error: countError } = await supabase.from('maintenance_subscribers')
+        .select('id', { count: 'exact', head: true }).is('notified_at', null);
+      if (countError) throw countError;
+      return NextResponse.json({ success: true, deliveredCount, remaining: count || 0 });
+    }
     if (body.section === 'broadcast') {
       const title = String(body.title || '').trim();
       const message = String(body.message || '').trim();

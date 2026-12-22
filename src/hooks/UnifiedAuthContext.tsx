@@ -114,11 +114,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const syncProfile = useCallback(
     async (authUser: Session['user']) => {
-      const { data: profileData } = await supabase
+      let { data: profileData } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', authUser.id)
         .maybeSingle();
+
+      // Auto-heal profile, users, ca_profiles/client_profiles & app_metadata.role cleanly
+      if (!profileData || (authUser.email_confirmed_at && !profileData.is_verified)) {
+        try {
+          const syncRes = await fetch('/api/auth/sync-profile', {
+            method: 'POST',
+            credentials: 'include',
+          });
+          if (syncRes.ok) {
+            const syncJson = await syncRes.json().catch(() => ({}));
+            if (syncJson?.profile) {
+              profileData = syncJson.profile;
+            }
+          }
+        } catch {
+          // Non-blocking fallback
+        }
+      }
 
       const profile = buildUserProfile(authUser.id, authUser.email ?? '', profileData as ProfileRecord | null);
       setUser(profile);
@@ -128,7 +146,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         .from('profiles')
         .update({
           last_login_at: new Date().toISOString(),
-          ...(authUser.email_confirmed_at ? { is_verified: true, is_active: true } : {}),
         })
         .eq('id', authUser.id);
     },
@@ -234,6 +251,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         if (data.session) {
+          setSession(data.session);
+          await syncProfile(data.user);
           const { data: prof } = await supabase
             .from('profiles')
             .select('role')
@@ -254,7 +273,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw error;
       }
     },
-    [supabase, router, role]
+    [supabase, router, role, syncProfile]
   );
 
   const signUp = useCallback(
@@ -290,6 +309,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // No manual public.profiles insert is required here.
 
         if (data.session) {
+          await fetch('/api/auth/sync-profile', {
+            method: 'POST',
+            credentials: 'include',
+          }).catch(() => null);
           toast.success('Account created successfully. Welcome to TaxMate.');
           router.replace(getDashboardPathForRole(roleParam));
         } else {

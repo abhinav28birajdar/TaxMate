@@ -37,6 +37,7 @@ interface Appointment {
   status: string;
   meetingLink?: string | null;
   notes?: string | null;
+  publicBooking: boolean;
 }
 
 interface CaDirectoryOption {
@@ -160,6 +161,7 @@ export function UnifiedAppointmentSystem() {
             status: String(item.status || "CONFIRMED").toUpperCase(),
             meetingLink: item.meetingLink || item.meeting_link || (isCaPortal ? "/ca/calls" : "/client/calls"),
             notes: item.notes || "",
+            publicBooking: item.metadata?.public_booking === true,
           }))
         );
       }
@@ -278,24 +280,24 @@ export function UnifiedAppointmentSystem() {
     }
   };
 
-  const handleCancelAppointment = async (id: string) => {
+  const handleAppointmentDecision = async (id: string, status: 'CONFIRMED' | 'CANCELLED') => {
     setSubmitting(true);
     try {
       const res = await fetch(`/api/appointments/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "CANCELLED" }),
+        body: JSON.stringify({ status }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json.error || "Failed to cancel appointment");
+        throw new Error(json.error || "Could not update the appointment");
       }
       setAppointments((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, status: "CANCELLED" } : a))
+        prev.map((a) => (a.id === id ? { ...a, status } : a))
       );
-      toast.info("Appointment cancelled.");
+      toast.info(status === 'CONFIRMED' ? 'Appointment confirmed.' : 'Appointment cancelled.');
     } catch (err: any) {
-      toast.error(err.message || "Unable to cancel appointment.");
+      toast.error(err.message || "Could not update the appointment.");
     } finally {
       setSubmitting(false);
     }
@@ -517,7 +519,8 @@ export function UnifiedAppointmentSystem() {
                 <div className="flex flex-wrap items-center gap-2.5 self-end sm:self-center">
                   {(apt.status === "CONFIRMED" || apt.status === "PENDING" || apt.status === "RESCHEDULED") && (
                     <>
-                      <Button
+                      {apt.publicBooking && isCaPortal && apt.status === 'PENDING' && <Button size="sm" onClick={() => handleAppointmentDecision(apt.id, 'CONFIRMED')} disabled={submitting}>Confirm Booking</Button>}
+                      {!apt.publicBooking && <Button
                         onClick={() => {
                           setRescheduleDate(
                             apt.startTime
@@ -532,9 +535,9 @@ export function UnifiedAppointmentSystem() {
                         className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
                       >
                         Reschedule
-                      </Button>
+                      </Button>}
                       <Button
-                        onClick={() => handleCancelAppointment(apt.id)}
+                        onClick={() => handleAppointmentDecision(apt.id, 'CANCELLED')}
                         variant="ghost"
                         size="sm"
                         disabled={submitting}
@@ -542,7 +545,7 @@ export function UnifiedAppointmentSystem() {
                       >
                         Cancel
                       </Button>
-                      {isCaPortal && (
+                      {isCaPortal && apt.status === 'CONFIRMED' && (
                         <Button
                           onClick={() => handleMarkCompleted(apt.id)}
                           variant="outline"
@@ -553,21 +556,21 @@ export function UnifiedAppointmentSystem() {
                           Complete
                         </Button>
                       )}
-                      <Link href={`${callsHref}?appointmentId=${apt.id}`}>
+                      {apt.status === 'CONFIRMED' && apt.mode === 'Video Consultation' && <Link href={`${callsHref}/${apt.id}`}>
                         <Button
                           size="sm"
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-[0_0_15px_rgba(5,150,105,0.4)]"
                         >
                           <Video className="w-3.5 h-3.5 mr-1.5" /> Join Room
                         </Button>
-                      </Link>
+                      </Link>}
                     </>
                   )}
 
                   {apt.status === "COMPLETED" && (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-400 font-mono font-bold mr-2">{apt.fee}</span>
-                      <Link href={`${callsHref}?appointmentId=${apt.id}`}>
+                      <Link href={`${callsHref}/${apt.id}`}>
                         <Button
                           variant="outline"
                           size="sm"

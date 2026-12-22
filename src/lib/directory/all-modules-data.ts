@@ -432,7 +432,7 @@ export const ALL_47_SECTIONS: SectionDefinition[] = [
     id: 13,
     category: "Customer Portal",
     title: "13. Customer Payments",
-    tagline: "UPI, Cards, and NetBanking checkout, transaction receipts, GST tax invoices, and refunds.",
+    tagline: "Review payment methods, transaction receipts, invoices and refund history.",
     primaryHref: "/client/payments",
     badge: "Billing",
     iconName: "CreditCard",

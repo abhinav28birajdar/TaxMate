@@ -108,11 +108,12 @@ export default function GSTCompliancePage() {
             GSTR-1, GSTR-3B, GSTR-9 returns tracking and GST compliance / notice items.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={loadGstData} className="text-xs">
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             Sync
           </Button>
+          <Button asChild variant="outline" size="sm"><Link href="/ca/gst/reconciliation">Reconcile GSTR-2B</Link></Button>
           <Link href="/ca/gst/returns">
             <Button variant="outline" size="sm">
               Filing Tracker

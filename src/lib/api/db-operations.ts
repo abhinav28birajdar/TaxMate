@@ -323,6 +323,9 @@ export async function createAppointmentRecord(
       .select()
       .single();
 
+    if (error?.code === '23P01') {
+      throw new ApiError('This consultation slot is unavailable', { code: ERROR_CODES.CONFLICT, statusCode: HTTP_STATUS.CONFLICT });
+    }
     if (error) throw error;
     return data;
   }, 'createAppointment');

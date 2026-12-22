@@ -58,8 +58,8 @@ export default function CAClientWorkspacePage() {
         }),
         fetch(`/api/itr?clientId=${encodeURIComponent(clientId)}`, { credentials: 'include' }),
         fetch(`/api/gst?clientId=${encodeURIComponent(clientId)}`, { credentials: 'include' }),
-        fetch('/api/invoices?take=100', { credentials: 'include' }),
-        fetch('/api/tasks?limit=100', { credentials: 'include' }),
+        fetch(`/api/invoices?clientId=${encodeURIComponent(clientId)}&take=50`, { credentials: 'include' }),
+        fetch(`/api/tasks?clientId=${encodeURIComponent(clientId)}&limit=50`, { credentials: 'include' }),
       ]);
 
       const cJson = await cRes.json();
@@ -79,10 +79,10 @@ export default function CAClientWorkspacePage() {
         for (const r of itrJson.data || []) {
           combinedReturns.push({
             id: r.id,
-            type: `${r.itr_type || 'ITR'} Return`,
-            period: `AY ${r.assessment_year || 'N/A'}`,
-            dueDate: r.due_date ? String(r.due_date).split('T')[0] : 'TBD',
-            amount: Number(r.tax_payable || r.total_income || 0),
+            type: `${r.itrType || r.itr_type || 'ITR'} Return`,
+            period: r.assessmentYear || r.assessment_year || '—',
+            dueDate: r.dueDate || r.due_date || 'TBD',
+            amount: Number(r.taxAmount ?? r.tax_payable ?? 0),
             status: String(r.status || 'DRAFT').toUpperCase(),
           });
         }

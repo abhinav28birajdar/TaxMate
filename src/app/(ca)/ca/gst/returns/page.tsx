@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { indiaDate } from '@/lib/accounting/schema';
 
 interface ReturnRow {
   id: string;
@@ -31,7 +32,8 @@ export default function CAGSTReturnsPage() {
 
   const [selectedClientId, setSelectedClientId] = useState('');
   const [gstrType, setGstrType] = useState('GSTR_3B');
-  const [dueDate, setDueDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(indiaDate);
+  const [period, setPeriod] = useState(() => indiaDate().slice(0, 7));
   const [totalTax, setTotalTax] = useState('');
 
   const loadData = useCallback(async () => {
@@ -49,6 +51,7 @@ export default function CAGSTReturnsPage() {
       }
 
       const clientMap = new Map(clientList.map((c: any) => [c.id, c]));
+      if (!gstRes.ok) throw new Error('Unable to load GST filings.');
       if (gstRes.ok) {
         const gJson = await gstRes.json();
         setReturns(
@@ -59,7 +62,7 @@ export default function CAGSTReturnsPage() {
               gstin: c?.gstin || 'N/A',
               client: c?.display_name || c?.full_name || 'Client',
               returnType: String(item.gstrType || 'GSTR_1').replace('_', '-'),
-              period: `FY ${item.year || new Date().getFullYear()}`,
+              period: `FY ${item.year || 'unassigned'}${item.gstrType !== 'GSTR_9' && item.month ? ` · Month ${item.month}` : ''}`,
               dueDate: item.dueDate ? String(item.dueDate).split('T')[0] : 'TBD',
               status: String(item.status || 'not-started'),
               taxAmount: Number(item.totalTax || 0),
@@ -85,6 +88,8 @@ export default function CAGSTReturnsPage() {
       return;
     }
 
+    const [year, month] = period.split('-').map(Number);
+    const fiscalYear = month < 4 ? year - 1 : year;
     setSubmitting(true);
     try {
       const res = await fetch('/api/gst', {
@@ -94,10 +99,10 @@ export default function CAGSTReturnsPage() {
         body: JSON.stringify({
           clientId: selectedClientId,
           gstrType,
-          year: new Date().getFullYear().toString(),
-          month: new Date().getMonth() + 1,
+          year: fiscalYear + '-' + String(fiscalYear + 1).slice(-2),
+          month,
           dueDate,
-          totalTax: Number(totalTax || 0),
+          totalTax: totalTax || '0',
           status: 'in-progress',
         }),
       });
@@ -281,10 +286,16 @@ export default function CAGSTReturnsPage() {
                   />
                 </div>
               </div>
+              <label className="block text-slate-300">
+                <span className="mb-1 block">{gstrType === 'GSTR_9' ? 'Month in the reporting financial year' : 'Filing period'}</span>
+                <Input type="month" required value={period} onChange={event => setPeriod(event.target.value)}
+                  className="bg-slate-950 border-slate-800 text-white text-xs" />
+              </label>
               <div>
                 <label className="block mb-1 text-slate-300">Estimated Liability (₹)</label>
                 <Input
                   type="number"
+                  step="0.01"
                   min="0"
                   placeholder="e.g. 45200"
                   value={totalTax}

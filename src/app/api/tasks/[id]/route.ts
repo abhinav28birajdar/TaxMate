@@ -41,10 +41,8 @@ async function authorizeTaskAccess(auth: ServerAuthContext, task: any): Promise<
   return false;
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {
@@ -72,10 +70,8 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {
@@ -139,10 +135,8 @@ export async function PUT(
 
 export const PATCH = PUT;
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {

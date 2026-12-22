@@ -53,29 +53,21 @@ export function WorkspaceSwitcher() {
   useEffect(() => {
     const clientId = pathname.match(/^\/ca\/clients\/([^/]+)/)?.[1];
     const match = clients.find((client) => client.id === clientId);
-    const storedClientId = typeof window !== 'undefined' ? window.localStorage.getItem('taxmate:selected-client') : null;
-    const storedClient = clients.find((client) => client.id === storedClientId);
-
     if (match) {
       setSelectedClient(match);
-      window.localStorage.setItem('taxmate:selected-client', match.id);
-    } else if (pathname.startsWith('/ca') && storedClient) {
-      setSelectedClient(storedClient);
-    } else if (!pathname.startsWith('/ca')) {
+    } else {
       setSelectedClient(null);
     }
   }, [pathname, clients]);
 
   const handleSelectClient = (client: ClientOption) => {
     setSelectedClient(client);
-    window.localStorage.setItem('taxmate:selected-client', client.id);
     toast.success(`Switched to Client Workspace: ${client.name}`);
-    router.push(`/ca/clients/${client.id}`);
+    router.push(`/ca/clients/${client.id}/workspace`);
   };
 
   const handleClearClient = () => {
     setSelectedClient(null);
-    window.localStorage.removeItem('taxmate:selected-client');
     toast.info('Switched back to CA Firm Master Dashboard');
     router.push('/ca/dashboard');
   };

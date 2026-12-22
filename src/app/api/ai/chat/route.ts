@@ -1,223 +1,171 @@
+import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getServiceClient } from '@/lib/backend/supabase';
-import { getResolvedClientIdsForUser, getSessionUser } from '@/lib/api/server-auth';
+import { checkRateLimit } from '@/lib/api/auth-middleware';
+import { getResolvedClientIdsForUser, getSessionUser, type ServerAuthContext } from '@/lib/api/server-auth';
 
 export const dynamic = 'force-dynamic';
 
-interface ChatTurn {
-  role: 'user' | 'assistant';
-  content: string;
+const inputSchema = z.object({
+  message: z.string().trim().min(1).max(2500).optional(),
+  prompt: z.string().trim().min(1).max(2500).optional(),
+  requestId: z.string().uuid().optional(),
+  mode: z.enum(['gemini', 'workspace']).default('gemini'),
+}).refine(value => value.mode === 'workspace' || value.message || value.prompt);
+
+const fields = 'id, request_id, prompt, reply, source, created_at';
+const historySize = 30;
+type Source = 'gemini' | 'workspace';
+type Database = ReturnType<typeof getServiceClient>;
+type Turn = { id: string; request_id: string; prompt: string; reply: string; source: Source; created_at: string };
+
+function fail(error: string, status: number) {
+  return NextResponse.json({ success: false, error }, { status });
 }
 
-function buildDomainFallbackReply(
-  query: string,
-  role: string,
-  stats: {
-    openTasks: number;
-    pendingFilings: number;
-    upcomingDeadlines: Array<{ title: string; due_date: string }>;
-    unpaidInvoices: number;
-  }
-): string {
-  const q = query.toLowerCase();
-  const nextDeadlineText =
-    stats.upcomingDeadlines.length > 0
-      ? stats.upcomingDeadlines
-          .slice(0, 3)
-          .map((d) => `• ${d.title} (Due: ${d.due_date})`)
-          .join('\n')
-      : '• No pending compliance deadlines found in your workspace.';
+async function recentTurns(db: Database, owner: string, limit = historySize, source?: Source) {
+  let query = db.from('ai_chat_turns').select(fields).eq('owner_id', owner);
+  if (source) query = query.eq('source', source);
+  const { data, error } = await query.order('created_at', { ascending: false })
+    .order('id', { ascending: false }).limit(limit).returns<Turn[]>();
+  if (error) throw error;
+  return (data || []).reverse();
+}
 
-  if (q.includes('gst') || q.includes('gstr')) {
-    return [
-      '**GST Filing & Compliance Guidance:**',
-      '• **GSTR-1** (Outward Supplies): Generally due on the **11th** of the following month (or 13th under QRMP). Verify B2B GSTINs and HSN summaries before locking.',
-      '• **GSTR-3B** (Summary & Tax Payment): Generally due on the **20th** of the following month (22nd/24th under QRMP). Always reconcile ITC against GSTR-2B before offsetting liability.',
-      '• **GSTR-9** (Annual Return): Due **31st December** following the end of the financial year.',
-      '',
-      `**Your Workspace Snapshot:** You currently have **${stats.pendingFilings} pending filing(s)** and **${stats.openTasks} open task(s)**.`,
-      nextDeadlineText,
-    ].join('\n');
-  }
+async function existingTurn(db: Database, owner: string, requestId: string) {
+  const { data, error } = await db.from('ai_chat_turns').select(fields)
+    .eq('owner_id', owner).eq('request_id', requestId).maybeSingle().returns<Turn | null>();
+  if (error) throw error;
+  return data;
+}
 
-  if (q.includes('itr') || q.includes('income tax') || q.includes('80c') || q.includes('regime')) {
-    return [
-      '**Income Tax & Regime Advisory (India):**',
-      '• **Old Regime** allows deductions like Section 80C (₹1.5L), 80D (Health Insurance), HRA, and 24(b) home loan interest.',
-      '• **New Regime (Default under Sec 115BAC)** offers lower slab rates and a ₹75,000 standard deduction for salaried taxpayers, with most Chapter VI-A deductions disabled.',
-      '• **ITR Forms:** ITR-1 (resident salaried <= ₹50L), ITR-2 (capital gains / >1 house), ITR-3 (business/profession), ITR-4 (presumptive 44AD/44ADA).',
-      '',
-      `**Your Workspace Snapshot:** Open tasks: **${stats.openTasks}**, Pending filings: **${stats.pendingFilings}**.`,
-      nextDeadlineText,
-    ].join('\n');
-  }
+async function workspaceSummary(auth: ServerAuthContext, db: Database) {
+  const clientIds = auth.role === 'CLIENT' ? await getResolvedClientIdsForUser(auth.userId) : null;
+  const tasks = db.from('tasks').select('id', { count: 'exact', head: true })
+    .not('status', 'in', '(COMPLETED,DONE,CANCELLED)');
+  const filings = db.from('tax_filings').select('id', { count: 'exact', head: true })
+    .not('status', 'in', '(COMPLETED,CANCELLED)');
+  const invoices = db.from('invoices').select('id', { count: 'exact', head: true })
+    .in('status', ['SENT', 'VIEWED', 'PARTIALLY_PAID', 'OVERDUE']);
+  const deadlines = db.from('compliance_deadlines').select('title,due_date')
+    .in('status', ['pending', 'in_progress', 'overdue'])
+    .not('due_date', 'is', null).order('due_date').limit(5);
+  const [taskResult, filingResult, invoiceResult, deadlineResult] = await Promise.all(clientIds ? [
+    tasks.in('client_id', clientIds), filings.in('client_id', clientIds),
+    invoices.in('client_id', clientIds), deadlines.in('client_id', clientIds),
+  ] : [
+    tasks.or(`ca_id.eq.${auth.userId},assigned_to.eq.${auth.userId}`),
+    filings.eq('ca_id', auth.userId), invoices.eq('ca_id', auth.userId), deadlines.eq('ca_id', auth.userId),
+  ]);
+  const error = taskResult.error || filingResult.error || invoiceResult.error || deadlineResult.error;
+  if (error) throw error;
 
-  if (q.includes('tds') || q.includes('deduct') || q.includes('194')) {
-    return [
-      '**TDS Compliance Summary:**',
-      '• **Monthly TDS Deposit (Challan 281):** Due by the **7th** of the succeeding month (30th April for March).',
-      '• **Quarterly Returns (24Q/26Q):** Due 31st July (Q1), 31st Oct (Q2), 31st Jan (Q3), and 31st May (Q4).',
-      '• Key sections: **194C** (Contractors 1%/2%), **194J** (Professional fees 10%, Technical 2%), **194I** (Rent 2%/10%).',
-      '',
-      nextDeadlineText,
-    ].join('\n');
-  }
-
-  if (q.includes('deadline') || q.includes('due') || q.includes('calendar') || q.includes('summary') || q.includes('status')) {
-    return [
-      `**Live Workspace Compliance Summary (${role}):**`,
-      `• Open Tasks: **${stats.openTasks}**`,
-      `• Pending Tax Filings: **${stats.pendingFilings}**`,
-      `• Unpaid Invoices: **${stats.unpaidInvoices}**`,
-      '',
-      '**Upcoming Deadlines:**',
-      nextDeadlineText,
-    ].join('\n');
-  }
-
+  const due = (deadlineResult.data || []).map(row => '• ' + (row.title || 'Compliance item') + ' (' + row.due_date + ')');
   return [
-    `Here is an overview based on your TaxMate **${role}** workspace:`,
-    `• **Open Tasks:** ${stats.openTasks}`,
-    `• **Pending Tax Filings (GST/ITR):** ${stats.pendingFilings}`,
-    `• **Unpaid Invoices:** ${stats.unpaidInvoices}`,
+    'Open tasks: ' + taskResult.count,
+    'Pending filings: ' + filingResult.count,
+    'Unpaid issued invoices: ' + invoiceResult.count,
     '',
-    '**Upcoming Compliance Deadlines:**',
-    nextDeadlineText,
-    '',
-    'Ask me specifically about **GSTR-1/3B reconciliation**, **ITR old vs new regime comparison**, **TDS due dates**, or your **pending deadlines**.',
+    ...(due.length ? ['Open compliance deadlines', ...due] : ['No open compliance deadlines with a due date.']),
   ].join('\n');
+}
+
+async function geminiReply(apiKey: string, prompt: string, history: Turn[]) {
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
+  if (!/^[a-z0-9-]+$/.test(model)) throw new Error('Invalid Gemini model configuration');
+  const turn = (role: 'model' | 'user', text: string) => ({ role, parts: [{ text }] });
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: [
+        'You are the TaxMate assistant for general Indian tax and accounting questions.',
+        'Distinguish guidance from verified facts, ask for the applicable assessment year and jurisdiction when needed,',
+        'and recommend verification of time-sensitive rates, obligations, and dates with official sources.',
+        'You have no access to financial records or filing systems. Do not claim to have read a document or completed a filing.',
+      ].join(' ') }] },
+      contents: [
+        ...history.flatMap(item => [turn('user', item.prompt), turn('model', item.reply.slice(0, 3000))]),
+        turn('user', prompt),
+      ],
+      generationConfig: { temperature: 0.25, maxOutputTokens: 2048 },
+    }),
+  });
+  if (!response.ok) {
+    console.warn('Gemini returned HTTP status', response.status);
+    return null;
+  }
+  const result = await response.json() as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+  };
+  const text = result.candidates?.[0]?.content?.parts?.filter(part => !part.thought)
+    .map(part => part.text ?? '').join('').trim();
+  return text ? Array.from(text).slice(0, 12000).join('') : null;
+}
+
+function replyResponse(turn: Turn) {
+  return NextResponse.json({ success: true, turn, reply: turn.reply, source: turn.source });
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await getSessionUser(request);
+    if (!auth) return fail('Unauthorized', 401);
+    const db = getServiceClient();
+    const turns = await recentTurns(db, auth.userId);
+    return NextResponse.json({ success: true, turns, geminiConfigured: !!process.env.GEMINI_API_KEY?.trim() });
+  } catch (error) {
+    console.error('AI history lookup failed:', (error as { code?: string })?.code || 'unexpected');
+    return fail('Chat history is unavailable.', 503);
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const auth = await getSessionUser(request);
-    if (!auth) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!auth) return fail('Unauthorized', 401);
+
+    const input = inputSchema.safeParse(await request.json().catch(() => null));
+    if (!input.success) return fail('Enter a message of up to 2,500 characters.', 400);
+    const { mode, requestId = randomUUID() } = input.data;
+    const prompt = mode === 'workspace' ? 'Show my workspace summary' : (input.data.message || input.data.prompt)!;
+    const db = getServiceClient();
+    const previous = await existingTurn(db, auth.userId, requestId);
+    if (previous) {
+      return previous.prompt === prompt && previous.source === mode
+        ? replyResponse(previous) : fail('This request was already used for a different question.', 409);
     }
+    if (!checkRateLimit('ai:' + auth.userId, 8, 60_000)) return fail('Try again in a minute.', 429);
 
-    const body = await request.json();
-    const message = String(body.message || '').trim();
-    const history: ChatTurn[] = Array.isArray(body.history) ? body.history.slice(-10) : [];
-
-    if (!message) {
-      return NextResponse.json({ error: 'Message is required' }, { status: 400 });
-    }
-
-    const supabase = getServiceClient();
-    const clientIds = auth.role === 'CLIENT' ? await getResolvedClientIdsForUser(auth.userId) : [];
-
-    const tasksQuery =
-      auth.role === 'CLIENT'
-        ? supabase.from('tasks').select('id', { count: 'exact', head: true }).in('client_id', clientIds).neq('status', 'COMPLETED')
-        : supabase.from('tasks').select('id', { count: 'exact', head: true }).or(`ca_id.eq.${auth.userId},assigned_to.eq.${auth.userId}`).neq('status', 'COMPLETED');
-
-    const filingsQuery =
-      auth.role === 'CLIENT'
-        ? supabase.from('tax_filings').select('id', { count: 'exact', head: true }).in('client_id', clientIds).neq('status', 'COMPLETED')
-        : supabase.from('tax_filings').select('id', { count: 'exact', head: true }).eq('ca_id', auth.userId).neq('status', 'COMPLETED');
-
-    const invoicesQuery =
-      auth.role === 'CLIENT'
-        ? supabase.from('invoices').select('id', { count: 'exact', head: true }).in('client_id', clientIds).neq('status', 'PAID')
-        : supabase.from('invoices').select('id', { count: 'exact', head: true }).eq('ca_id', auth.userId).neq('status', 'PAID');
-
-    const deadlinesQuery =
-      auth.role === 'CLIENT'
-        ? supabase
-            .from('compliance_deadlines')
-            .select('title, due_date, status')
-            .in('client_id', clientIds)
-            .neq('status', 'completed')
-            .order('due_date', { ascending: true })
-            .limit(5)
-        : supabase
-            .from('compliance_deadlines')
-            .select('title, due_date, status')
-            .or(`ca_id.eq.${auth.userId},client_id.eq.${auth.userId}`)
-            .neq('status', 'completed')
-            .order('due_date', { ascending: true })
-            .limit(5);
-
-    const [tasksRes, filingsRes, invoicesRes, deadlinesRes] = await Promise.all([
-      tasksQuery,
-      filingsQuery,
-      invoicesQuery,
-      deadlinesQuery,
-    ]);
-
-    const stats = {
-      openTasks: tasksRes.count || 0,
-      pendingFilings: filingsRes.count || 0,
-      unpaidInvoices: invoicesRes.count || 0,
-      upcomingDeadlines: (deadlinesRes.data || []).map((d: any) => ({
-        title: d.title || 'Compliance Item',
-        due_date: d.due_date || 'TBD',
-      })),
-    };
-
-    const geminiKey = process.env.GEMINI_API_KEY;
-    if (geminiKey && !geminiKey.includes('placeholder') && !geminiKey.includes('mock')) {
+    let reply;
+    if (mode === 'workspace') {
+      reply = await workspaceSummary(auth, db);
+    } else {
+      const apiKey = process.env.GEMINI_API_KEY?.trim();
+      if (!apiKey) return fail('Gemini is unavailable. Workspace summaries are available here.', 503);
+      const history = await recentTurns(db, auth.userId, 5, 'gemini');
       try {
-        const systemContext = [
-          `You are TaxMate AI, an expert Indian Chartered Accountancy, GST, Income Tax (ITR), TDS, and ROC compliance assistant.`,
-          `User Role: ${auth.role}.`,
-          `Live User Workspace Context: Open tasks=${stats.openTasks}, Pending tax filings=${stats.pendingFilings}, Unpaid invoices=${stats.unpaidInvoices}.`,
-          `Upcoming deadlines: ${JSON.stringify(stats.upcomingDeadlines)}.`,
-          `Give concise, accurate Indian tax guidance. Remind the user to confirm final statutory filings with their practicing CA before submission when appropriate.`,
-        ].join(' ');
-
-        const contents = [
-          ...history.map((turn) => ({
-            role: turn.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: turn.content }],
-          })),
-          { role: 'user', parts: [{ text: message }] },
-        ];
-
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemContext }] },
-              contents,
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
-            }),
-          }
-        );
-
-        if (geminiRes.ok) {
-          const data = await geminiRes.json();
-          const replyText =
-            data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('') || '';
-          if (replyText.trim()) {
-            return NextResponse.json({
-              success: true,
-              reply: replyText.trim(),
-              source: 'gemini',
-              workspaceContext: stats,
-            });
-          }
-        }
-      } catch (aiErr) {
-        console.warn('Gemini call fell back to structured workspace advisor:', aiErr);
+        reply = await geminiReply(apiKey, prompt, history);
+      } catch {
+        return fail('Gemini is temporarily unavailable. Try again shortly.', 503);
       }
+      if (!reply) return fail('Gemini could not answer this request.', 503);
     }
 
-    const fallbackReply = buildDomainFallbackReply(message, auth.role, stats);
-    return NextResponse.json({
-      success: true,
-      reply: fallbackReply,
-      source: 'workspace-advisor',
-      workspaceContext: stats,
-    });
-  } catch (error: any) {
-    console.error('AI chat error:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to process AI request' },
-      { status: 500 }
-    );
+    const { data, error } = await db.from('ai_chat_turns')
+      .insert({ owner_id: auth.userId, request_id: requestId, prompt, reply, source: mode })
+      .select(fields).single().returns<Turn>();
+    if (error?.code === '23505') {
+      const saved = await existingTurn(db, auth.userId, requestId);
+      return saved?.prompt === prompt && saved.source === mode
+        ? replyResponse(saved) : fail('This request was already used for a different question.', 409);
+    }
+    if (error) throw error;
+    return replyResponse(data);
+  } catch (error) {
+    console.error('AI chat failed:', (error as { code?: string })?.code || 'unexpected');
+    return fail('Unable to complete this chat request.', 503);
   }
 }
-

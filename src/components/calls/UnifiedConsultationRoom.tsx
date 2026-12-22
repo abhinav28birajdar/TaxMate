@@ -17,10 +17,13 @@ import {
   Calendar,
   ExternalLink,
   RefreshCw,
+  PhoneIncoming,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import Link from "next/link";
+import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import "@livekit/components-styles";
 
 interface AppointmentItem {
   id: string;
@@ -72,6 +75,10 @@ export function UnifiedConsultationRoom({
   const [zoomLevel, setZoomLevel] = useState(100);
   const [callDuration, setCallDuration] = useState(0);
   const [isCallActive, setIsCallActive] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [connection, setConnection] = useState<{ token: string; url: string } | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [ringing, setRinging] = useState(false);
   const [callNotes, setCallNotes] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
   const [viewNotesItem, setViewNotesItem] = useState<AppointmentItem | null>(null);
@@ -113,6 +120,17 @@ export function UnifiedConsultationRoom({
       if (apptRes.ok) {
         const apptJson = await apptRes.json();
         const list: AppointmentItem[] = apptJson.data?.appointments || [];
+        if (selectedAppointmentId && !list.some((appointment) => appointment.id === selectedAppointmentId)) {
+          const direct = await fetch(`/api/appointments/${encodeURIComponent(selectedAppointmentId)}`);
+          if (direct.ok) {
+            const { appointment } = await direct.json();
+            list.unshift({
+              id: appointment.id, title: appointment.title || 'Consultation', status: appointment.status,
+              type: appointment.type, startTime: appointment.start_time, endTime: appointment.end_time,
+              notes: appointment.notes, meetingLink: appointment.meeting_link,
+            });
+          }
+        }
         setAppointments(list);
         if (list.length > 0) {
           const matchedInitial = selectedAppointmentId
@@ -120,7 +138,7 @@ export function UnifiedConsultationRoom({
             : null;
           if (matchedInitial) {
             setCallNotes((prev) => prev || matchedInitial.notes || "");
-          } else if (!selectedAppointmentId || !list.some((a) => a.id === selectedAppointmentId)) {
+          } else if (!selectedAppointmentId) {
             const activeOrUpcoming =
               list.find((a) => ["CONFIRMED", "PENDING"].includes(a.status)) || list[0];
             setSelectedAppointmentId(activeOrUpcoming.id);
@@ -185,15 +203,59 @@ export function UnifiedConsultationRoom({
 
   const handleStartCall = async (apptId?: string) => {
     if (apptId) {
+      if (joining) return;
+      setJoining(true);
       const found = appointments.find((a) => a.id === apptId);
       setSelectedAppointmentId(apptId);
       setCallNotes(found?.notes || "");
+      try {
+        const response = await fetch('/api/livekit-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appointmentId: apptId }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to join the consultation.');
+        setConnection(result);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Unable to join the consultation.');
+        return;
+      } finally {
+        setJoining(false);
+      }
+    } else if (!(await startLocalMedia(videoOn, micOn))) {
+      return;
     }
-    await startLocalMedia(videoOn, micOn);
     setCallDuration(0);
     setIsCallActive(true);
     setActiveTab("active-room");
-    toast.success("Joined consultation room.");
+  };
+
+  const leaveLiveRoom = () => {
+    setConnected(false);
+    setConnection(null);
+    setIsCallActive(false);
+  };
+
+  const ringParticipant = async () => {
+    if (!selectedAppointmentId || !connected) return;
+    setRinging(true);
+    try {
+      const response = await fetch('/api/consultation-invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appointmentId: selectedAppointmentId }),
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Could not invite the participant.');
+      }
+      toast.success('Invitation sent to the other participant.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not invite the participant.');
+    } finally {
+      setRinging(false);
+    }
   };
 
   const handleToggleMic = () => {
@@ -299,8 +361,7 @@ export function UnifiedConsultationRoom({
     }
   };
 
-  const currentAppointment =
-    appointments.find((a) => a.id === selectedAppointmentId) || appointments[0] || null;
+  const currentAppointment = appointments.find((a) => a.id === selectedAppointmentId) || null;
   const currentDoc = docs[selectedDocIndex] || null;
 
   return (
@@ -311,7 +372,7 @@ export function UnifiedConsultationRoom({
             <Video className="w-6 h-6 text-emerald-400" /> Consultation &amp; Document Review Room
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Live local media &amp; screen sharing paired with your scheduled appointments and Vault
+            Video consultations and screen sharing paired with your scheduled appointments and Vault
             documents.
           </p>
         </div>
@@ -354,6 +415,33 @@ export function UnifiedConsultationRoom({
         isCallActive ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-[#0A0A0A] border border-white/10 rounded-3xl p-4 shadow-2xl">
             <div className={`${isDocViewerOpen ? "lg:col-span-7" : "lg:col-span-12"} space-y-3`}>
+              {connection ? (
+                <div className="rounded-2xl overflow-hidden border border-white/10">
+                  <LiveKitRoom
+                    data-lk-theme="default"
+                    className="h-[min(65vh,36rem)]"
+                    serverUrl={connection.url}
+                    token={connection.token}
+                    connect
+                    audio={false}
+                    video={false}
+                    onConnected={() => setConnected(true)}
+                    onDisconnected={leaveLiveRoom}
+                    onError={(error) => {
+                      toast.error(error.message || 'The room connection failed.');
+                      leaveLiveRoom();
+                    }}
+                  >
+                    <VideoConference />
+                  </LiveKitRoom>
+                  <Button variant="ghost" onClick={() => setIsDocViewerOpen(!isDocViewerOpen)}>
+                    <FileText className="w-4 h-4 mr-2" /> {isDocViewerOpen ? 'Hide Docs' : 'Show Docs'}
+                  </Button>
+                  <Button variant="ghost" disabled={!connected || ringing} onClick={ringParticipant}>
+                    <PhoneIncoming className="w-4 h-4 mr-2" /> {ringing ? 'Sending…' : 'Ring Participant'}
+                  </Button>
+                </div>
+              ) : <>
               <div className="relative aspect-video bg-[#111111] border border-white/10 rounded-2xl overflow-hidden flex items-center justify-center">
                 {isScreenSharing ? (
                   <video
@@ -472,6 +560,7 @@ export function UnifiedConsultationRoom({
                 </div>
               </div>
 
+              </>}
               {currentAppointment && (
                 <div className="p-3 bg-[#111111] border border-white/10 rounded-2xl space-y-2">
                   <div className="flex items-center justify-between text-xs">
@@ -618,6 +707,7 @@ export function UnifiedConsultationRoom({
                 </div>
                 <div className="flex justify-center gap-3">
                   <Button
+                    disabled={joining || !['PENDING', 'CONFIRMED'].includes(currentAppointment.status)}
                     onClick={() => handleStartCall(currentAppointment.id)}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 rounded-xl"
                   >
@@ -703,6 +793,7 @@ export function UnifiedConsultationRoom({
                     </Button>
                     <Button
                       size="sm"
+                      disabled={joining}
                       onClick={() => handleStartCall(appt.id)}
                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
                     >

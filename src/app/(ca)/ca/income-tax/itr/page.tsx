@@ -2,13 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileSpreadsheet, ArrowLeft, Plus, Loader2, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { FileSpreadsheet, ArrowLeft, Plus, Loader2, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/UnifiedAuthContext';
+import { useRealtimeSubscription } from '@/hooks/use-realtime';
+import { PractitionerReturnActions } from '@/components/tax/PractitionerReturnActions';
 
 interface ITRRecord {
   id: string;
@@ -21,10 +24,16 @@ interface ITRRecord {
   refundAmount: number;
   taxAmount: number;
   status: string;
+  rawStatus: string;
+  updatedAt: string;
+  taxableIncome: number;
+  prepaidTaxes: number;
+  reviewNote?: string;
   acknowledgeNumber: string;
 }
 
 export default function CAITRFilingsPage() {
+  const { user } = useAuth();
   const [filings, setFilings] = useState<ITRRecord[]>([]);
   const [clients, setClients] = useState<Array<{ id: string; name: string; pan: string }>>([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +55,7 @@ export default function CAITRFilingsPage() {
         fetch('/api/clients?take=100', { credentials: 'include' }),
       ]);
       const itrJson = await itrRes.json();
+      if (!itrRes.ok) throw new Error(itrJson.error || 'Could not load filings.');
       const clientJson = await clientRes.json();
 
       const clientList = (clientJson.clients || clientJson.data || []).map((c: any) => ({
@@ -83,6 +93,7 @@ export default function CAITRFilingsPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+  useRealtimeSubscription('tax_filings', user ? `ca_id=eq.${user.id}` : undefined, loadData, loadData, undefined, [], Boolean(user));
 
   const handleCreateITR = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,23 +135,6 @@ export default function CAITRFilingsPage() {
       toast.error(err?.message || 'Failed to create ITR');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleMarkFiled = async (id: string) => {
-    try {
-      const res = await fetch('/api/itr', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ id, status: 'submitted', eVerified: true }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || 'Update failed');
-      toast.success('ITR marked as submitted');
-      await loadData();
-    } catch (err: any) {
-      toast.error(err?.message || 'Update failed');
     }
   };
 
@@ -197,6 +191,10 @@ export default function CAITRFilingsPage() {
             <div>
               <label className="block text-xs text-slate-400 mb-1">Gross Income (₹)</label>
               <Input type="number" min="0" value={grossIncome} onChange={(e) => setGrossIncome(e.target.value)} placeholder="1500000" className="bg-slate-950 border-slate-800 text-slate-100" />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Tax Amount (₹)</label>
+              <Input type="number" min="0" step="0.01" value={taxAmount} onChange={(e) => setTaxAmount(e.target.value)} className="bg-slate-950 border-slate-800 text-slate-100" />
             </div>
             <div>
               <label className="block text-xs text-slate-400 mb-1">Refund Due (₹)</label>
@@ -260,13 +258,7 @@ export default function CAITRFilingsPage() {
                     <TableCell className="text-right font-mono text-xs text-slate-400">
                       {f.acknowledgeNumber ? (
                         f.acknowledgeNumber
-                      ) : f.status !== 'submitted' && f.status !== 'completed' ? (
-                        <Button size="sm" variant="outline" onClick={() => handleMarkFiled(f.id)} className="border-slate-700 text-lime-400 h-7 text-xs">
-                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Mark Filed
-                        </Button>
-                      ) : (
-                        '-'
-                      )}
+                      ) : <details className="text-left min-w-40"><summary className="cursor-pointer text-lime-400">Review actions</summary><div className="mt-2"><PractitionerReturnActions filing={f} refresh={loadData} /></div></details>}
                     </TableCell>
                   </TableRow>
                 ))

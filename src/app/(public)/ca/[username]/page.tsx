@@ -144,7 +144,7 @@ export default function PublicCAProfilePage() {
   }
 
   const hireUrl = `/client/hire/${caData.id}`;
-  const bookingUrl = `/portal/appointments?ca=${encodeURIComponent(caData.id)}`;
+  const bookingUrl = `/book/${encodeURIComponent(caData.id)}`;
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

@@ -3,6 +3,7 @@ import { AuthProvider } from "@/hooks/UnifiedAuthContext";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { IncomingConsultation } from '@/components/calls/IncomingConsultation';
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({
               <div className="flex flex-col min-h-screen">
                 {children}
               </div>
+              <IncomingConsultation />
               <Toaster position="top-right" richColors />
             </AuthProvider>
           </ThemeProvider>

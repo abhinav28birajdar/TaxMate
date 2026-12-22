@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PaymentMethods } from '@/components/payments/PaymentMethods';
 import { toast } from 'sonner';
+import { downloadInvoice } from '@/lib/download-invoice';
 
 interface LineItem {
   description: string;
@@ -66,47 +67,13 @@ export default function ClientInvoiceDetailPage() {
     loadInvoice();
   }, [loadInvoice]);
 
-  const handleDownloadStatement = () => {
+  const handleDownloadStatement = async () => {
     if (!invoice) return;
-    const total = Number(invoice.total_amount ?? invoice.amount ?? 0);
-    const tax = Number(invoice.tax_amount ?? invoice.subtotal ? total - Number(invoice.subtotal || 0) : total - total / 1.18);
-    const subtotal = Number(invoice.subtotal ?? total - tax);
-    const rowsHtml = invoice.items
-      .map(
-        (it) =>
-          `<tr><td>${it.description}</td><td>${it.quantity || 1}</td><td style="text-align:right">Rs. ${Number(
-            it.amount ?? it.unitPrice ?? 0
-          ).toLocaleString('en-IN')}</td></tr>`
-      )
-      .join('');
-
-    const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>${invoice.invoice_number}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:740px;margin:40px auto;padding:24px;color:#111}
-.top{display:flex;justify-content:space-between;border-bottom:2px solid #65a30d;padding-bottom:14px;margin-bottom:20px}
-table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left}
-.right{text-align:right}.total{font-weight:700;font-size:16px}</style></head>
-<body>
-<div class="top"><div><strong>${invoice.firm_name}</strong><h1>Tax Invoice ${invoice.invoice_number}</h1><p>Issued by: ${invoice.ca_name}</p></div>
-<div class="right"><div>Status: ${String(invoice.status).toUpperCase()}</div><div>Date: ${new Date(invoice.created_at).toLocaleDateString('en-IN')}</div><div>Due: ${invoice.due_date || 'Upon receipt'}</div></div></div>
-<p><strong>Billed To:</strong> ${invoice.client_name} (${invoice.client_email})</p>
-<table><thead><tr><th>Description</th><th>Qty</th><th class="right">Amount (INR)</th></tr></thead>
-<tbody>${rowsHtml}
-<tr><td colspan="2">Subtotal</td><td class="right">Rs. ${subtotal.toFixed(2)}</td></tr>
-<tr><td colspan="2">CGST + SGST / IGST</td><td class="right">Rs. ${tax.toFixed(2)}</td></tr>
-<tr class="total"><td colspan="2">Grand Total</td><td class="right">Rs. ${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td></tr>
-</tbody></table></body></html>`;
-
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${invoice.invoice_number.replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success(`Downloaded ${invoice.invoice_number}`);
+    try {
+      await downloadInvoice(invoice.id, invoice.invoice_number);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to download invoice.');
+    }
   };
 
   if (loading) {

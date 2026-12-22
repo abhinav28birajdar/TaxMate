@@ -1,136 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { getServiceClient } from '@/lib/backend/supabase';
+import { settleRazorpayOrder, validRazorpaySignature } from '@/lib/backend/razorpay';
 
 export const dynamic = 'force-dynamic';
 
-function timingSafeHexCompare(expectedHex: string, receivedHex: string): boolean {
-  const expected = new Uint8Array(Buffer.from(expectedHex, 'hex'));
-  const received = new Uint8Array(Buffer.from(receivedHex, 'hex'));
-  if (expected.length === 0 || expected.length !== received.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(expected, received);
-}
+const subscriptionStatuses: Record<string, string> = {
+  'subscription.activated': 'ACTIVE',
+  'subscription.charged': 'ACTIVE',
+  'subscription.resumed': 'ACTIVE',
+  'subscription.pending': 'PAST_DUE',
+  'subscription.halted': 'PAST_DUE',
+  'subscription.paused': 'PAST_DUE',
+  'subscription.cancelled': 'CANCELLED',
+  'subscription.completed': 'EXPIRED',
+  'subscription.expired': 'EXPIRED',
+};
 
 export async function POST(request: NextRequest) {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || /placeholder/i.test(secret)) {
+    return NextResponse.json({ error: 'Webhook is unavailable' }, { status: 503 });
+  }
+
+  const rawBody = await request.text();
+  if (!validRazorpaySignature(rawBody, request.headers.get('x-razorpay-signature'), secret)) {
+    return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 400 });
+  }
+
   try {
-    const supabase = getServiceClient();
-    const signature = request.headers.get('x-razorpay-signature');
+    const { event, payload } = JSON.parse(rawBody);
+    const db = getServiceClient();
+    if (event === 'payment.captured' || event === 'payment.failed') {
+      const payment = payload?.payment?.entity;
+      if (!payment?.id || !payment?.order_id) return NextResponse.json({ success: true });
+      const { data: order, error } = await db.from('payments')
+        .select('id').eq('razorpay_order_id', payment.order_id).eq('gateway', 'RAZORPAY').maybeSingle();
+      if (error) throw error;
+      if (!order) return NextResponse.json({ success: true });
 
-    if (!signature) {
-      return NextResponse.json(
-        { success: false, error: 'Signature header missing' },
-        { status: 400 }
-      );
-    }
-
-    const rawBody = await request.text();
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-
-    if (!webhookSecret || webhookSecret.includes('placeholder')) {
-      return NextResponse.json(
-        { success: false, error: 'Webhook secret not configured on server' },
-        { status: 500 }
-      );
-    }
-
-    const expectedSignature = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(rawBody)
-      .digest('hex');
-
-    if (!timingSafeHexCompare(expectedSignature, signature)) {
-      return NextResponse.json(
-        { success: false, error: 'Webhook signature verification failed' },
-        { status: 400 }
-      );
-    }
-
-    const payload = JSON.parse(rawBody);
-    const event = payload.event;
-    const paymentEntity = payload.payload?.payment?.entity;
-
-    if (!paymentEntity) {
-      return NextResponse.json({ success: true, message: 'Event acknowledged; no payment entity' });
-    }
-
-    const razorpayOrderId = paymentEntity.order_id;
-    const razorpayPaymentId = paymentEntity.id;
-    const paymentMethod = paymentEntity.method;
-    const now = new Date().toISOString();
-
-    if (event === 'payment.captured') {
-      const { data: payment } = await supabase
-        .from('payments')
-        .select('*')
-        .or(`gateway_order_id.eq.${razorpayOrderId},razorpay_order_id.eq.${razorpayOrderId},id.eq.${razorpayOrderId}`)
-        .maybeSingle();
-
-      if (payment) {
-        await supabase
-          .from('payments')
-          .update({
-            status: 'SUCCESS',
-            gateway_payment_id: razorpayPaymentId,
-            razorpay_payment_id: razorpayPaymentId,
-            payment_method: paymentMethod,
-            paid_at: now,
-            updated_at: now,
-          })
-          .eq('id', payment.id);
-
-        if (payment.invoice_id) {
-          await supabase
-            .from('invoices')
-            .update({
-              status: 'PAID',
-              paid_at: now,
-              updated_at: now,
-            })
-            .eq('id', payment.invoice_id);
-
-          if (payment.ca_id) {
-            await supabase.from('notifications').insert([
-              {
-                user_id: payment.ca_id,
-                title: 'Payment Captured',
-                message: `Payment of ₹${payment.amount} was confirmed via Razorpay.`,
-                type: 'PAYMENT_RECEIVED',
-                read: false,
-                is_read: false,
-                created_at: now,
-              },
-            ]);
-          }
-        }
+      if (event === 'payment.captured') {
+        await settleRazorpayOrder(payment);
+      } else {
+        const { error } = await db.from('payments')
+          .update({ status: 'FAILED', updated_at: new Date().toISOString() })
+          .eq('id', order.id).in('status', ['PENDING', 'PROCESSING']);
+        if (error) throw error;
       }
-    } else if (event === 'payment.failed') {
-      const { data: payment } = await supabase
-        .from('payments')
-        .select('*')
-        .or(`gateway_order_id.eq.${razorpayOrderId},razorpay_order_id.eq.${razorpayOrderId},id.eq.${razorpayOrderId}`)
-        .maybeSingle();
-
-      if (payment) {
-        await supabase
-          .from('payments')
-          .update({
-            status: 'FAILED',
-            gateway_payment_id: razorpayPaymentId,
-            razorpay_payment_id: razorpayPaymentId,
-            updated_at: now,
-          })
-          .eq('id', payment.id);
+    } else if (subscriptionStatuses[event] && payload?.subscription?.entity?.id) {
+      const subscription = payload.subscription.entity;
+      const status = subscriptionStatuses[event];
+      let update = db.from('subscriptions')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('razorpay_subscription_id', subscription.id);
+      if (status !== 'CANCELLED' && status !== 'EXPIRED') {
+        update = update.not('status', 'in', '(CANCELLED,EXPIRED)');
       }
+      const { error } = await update;
+      if (error) throw error;
     }
-
-    return NextResponse.json({ success: true, event });
-  } catch (error: any) {
-    console.error('Razorpay Webhook Error:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Webhook handler failed' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Razorpay webhook failed:', error);
+    return NextResponse.json({ error: 'Unable to process webhook' }, { status: 500 });
   }
 }

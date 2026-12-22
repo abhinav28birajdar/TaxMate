@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Compiler options
-  swcMinify: true,
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
 
@@ -41,11 +40,6 @@ const nextConfig = {
   onDemandEntries: {
     maxInactiveAge: 60 * 1000,
     pagesBufferLength: 5,
-  },
-
-  // Webpack configuration
-  webpack: (config) => {
-    return config;
   },
 
   // Environment variables
@@ -93,32 +87,31 @@ const nextConfig = {
           },
         ],
       },
+      ...['/client/calls/:path*', '/ca/calls/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Permissions-Policy', value: 'geolocation=(), microphone=(self), camera=(self), display-capture=(self)' }],
+      })),
     ];
   },
 
   // Experimental features (minimal config for stability)
   experimental: {
-    esmExternals: true,
     cpus: 1,
-    serverComponentsExternalPackages: [
-      '@sentry/nextjs',
-      '@opentelemetry/api',
-      '@opentelemetry/instrumentation',
-      '@opentelemetry/sdk-node',
-      'bullmq',
-      'ioredis',
-    ],
   },
+  serverExternalPackages: [
+    '@sentry/nextjs',
+    '@opentelemetry/api',
+    '@opentelemetry/instrumentation',
+    '@opentelemetry/sdk-node',
+    'bullmq',
+    'ioredis',
+  ],
 
   // Skip type checks during build (TypeScript already checked)
   typescript: {
     ignoreBuildErrors: false,
   },
 
-  // Skip ESLint during build if configured
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
 };
 
 export default nextConfig;

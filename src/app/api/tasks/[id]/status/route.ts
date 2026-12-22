@@ -26,10 +26,8 @@ function normalizeTaskStatus(raw: string): string {
 /**
  * PATCH /api/tasks/[id]/status - Update task status (used by Kanban board)
  */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const auth = await getSessionUser(request);
     if (!auth) {

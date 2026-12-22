@@ -33,6 +33,7 @@ export default function CADocumentDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [markingSigned, setMarkingSigned] = useState(false);
+  const [extracting, setExtracting] = useState(false);
 
   const loadDocument = useCallback(async () => {
     if (!docId) return;
@@ -103,6 +104,29 @@ export default function CADocumentDetailPage() {
       toast.error(err.message || 'Could not update verification status');
     } finally {
       setMarkingSigned(false);
+    }
+  };
+
+  const extractDocument = async () => {
+    setExtracting(true);
+    try {
+      const response = await fetch('/api/ocr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentId: docId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to extract document text');
+      setDoc((current: any) => current && ({
+        ...current,
+        ocr_text: result.extraction.text,
+        ai_summary: result.extraction.summary,
+        extracted_data: { fields: result.extraction.fields },
+      }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to extract document text');
+    } finally {
+      setExtracting(false);
     }
   };
 
@@ -196,6 +220,7 @@ export default function CADocumentDetailPage() {
               <TabsTrigger value="history" className="rounded-xl text-xs font-semibold">
                 <FileText className="w-3.5 h-3.5 mr-1.5" /> Audit History ({historyList.length})
               </TabsTrigger>
+              {(isImage || isPdf) && <TabsTrigger value="extraction" className="rounded-xl text-xs font-semibold">Extracted Text</TabsTrigger>}
             </TabsList>
 
             <TabsContent value="preview" className="space-y-4">
@@ -236,6 +261,21 @@ export default function CADocumentDetailPage() {
                   </div>
                 )}
               </div>
+            </TabsContent>
+
+            <TabsContent value="extraction" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+              {doc.ocr_text ? (
+                <>
+                  {doc.ai_summary && <p className="text-sm">{doc.ai_summary}</p>}
+                  <p className="text-xs text-slate-500">Review the extracted text against the original before using it.</p>
+                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-muted p-4 text-xs">{doc.ocr_text}</pre>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-slate-500">Extract text and generate a summary by sending this PDF or image to Gemini for processing.</p>
+                  <Button onClick={extractDocument} disabled={extracting}>{extracting ? 'Extracting…' : 'Extract with Gemini'}</Button>
+                </>
+              )}
             </TabsContent>
 
             <TabsContent value="history" className="space-y-4">

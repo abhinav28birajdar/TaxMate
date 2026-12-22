@@ -75,7 +75,7 @@ UPSTASH_REDIS_REST_TOKEN=...
 1. Open your Supabase Dashboard: **SQL Editor**.
 2. Run the authoritative schema file:
    - File: `supabase/complete_schema.sql`
-   *(Or sequentially run `supabase/migrations/20261018_production_schema_and_clients.sql`)*
+   Then apply the follow-up migrations listed in [README.md — Step 4](README.md#step-4--run-database-schema) in order.
 3. This creates:
    - Core tables: `profiles`, `clients`, `cases`, `tasks`, `invoices`, `payments`, `appointments`, `messages`, `notifications`, `documents`, `tags`, `compliance_deadlines`, `audit_logs`.
    - Comprehensive Row Level Security (RLS) policies for CA, Client, Staff, and Super Admin roles.

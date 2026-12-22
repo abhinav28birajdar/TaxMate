@@ -1,13 +1,14 @@
 "use client";
 
-import React from 'react';
+import React, { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2, ArrowLeft, ShieldCheck, Users, HardDrive } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-export default function AdminFirmDetailPage({ params }: { params: { id: string } }) {
+export default function AdminFirmDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const router = useRouter();
 
   const firm = {

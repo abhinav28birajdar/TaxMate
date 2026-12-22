@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     const isSharedWithCa = isSharedWithCaRaw === null ? true : String(isSharedWithCaRaw) !== 'false';
     const description = (formData.get('description') as string) || '';
 
-    if (!file) {
+    if (!file || typeof file === 'string' || file.size === 0) {
       return NextResponse.json(
         { error: 'File is required' },
         { status: 400 }
@@ -166,6 +166,7 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (docError) {
+      await serviceClient.storage.from('documents').remove([uploadData.path]);
       throw new Error(docError.message);
     }
 
