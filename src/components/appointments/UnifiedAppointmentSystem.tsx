@@ -553,7 +553,7 @@ export function UnifiedAppointmentSystem() {
                           Complete
                         </Button>
                       )}
-                      <Link href={`${callsHref}?appointmentId=${apt.id}`}>
+                      <Link href={`${callsHref}/${apt.id}`}>
                         <Button
                           size="sm"
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-[0_0_15px_rgba(5,150,105,0.4)]"
@@ -567,7 +567,7 @@ export function UnifiedAppointmentSystem() {
                   {apt.status === "COMPLETED" && (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-400 font-mono font-bold mr-2">{apt.fee}</span>
-                      <Link href={`${callsHref}?appointmentId=${apt.id}`}>
+                      <Link href={`${callsHref}/${apt.id}`}>
                         <Button
                           variant="outline"
                           size="sm"

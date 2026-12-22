@@ -60,10 +60,10 @@ export function TopBar() {
     if (!user) return;
     try {
       setLoadingNotifs(true);
-      const res = await fetch('/api/v1/notifications?limit=5');
+      const res = await fetch('/api/notifications?limit=5');
       if (!res.ok) return;
       const json = await res.json();
-      const rows: RecentNotification[] = json.data?.notifications || json.notifications || [];
+      const rows: RecentNotification[] = Array.isArray(json.data) ? json.data : [];
       setRecentNotifications(rows.slice(0, 5));
       const unread = rows.filter((n) => !(n.is_read ?? n.read)).length;
       setUnreadCount(json.data?.unreadCount ?? unread);
@@ -95,13 +95,13 @@ export function TopBar() {
 
   const handleNotificationClick = async (notifId?: string) => {
     if (notifId) {
-      fetch('/api/v1/notifications', {
+      fetch('/api/notifications', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notificationId: notifId }),
       }).catch(() => null);
     }
-    if (pathname.startsWith('/client')) {
+    if ((pathname.startsWith('/client') || pathname.startsWith('/portal'))) {
       router.push('/client/notifications');
     } else if (pathname.startsWith('/admin')) {
       router.push('/admin/audit-logs');
@@ -164,7 +164,7 @@ export function TopBar() {
           <SheetContent side="left" className="p-0 w-64 bg-[#0A0A0A] border-r border-white/10 text-white">
             {pathname.startsWith('/admin') ? (
               <AdminSidebar />
-            ) : pathname.startsWith('/client') ? (
+            ) : (pathname.startsWith('/client') || pathname.startsWith('/portal')) ? (
               <ClientSidebar />
             ) : (
               <CASidebar />
@@ -182,7 +182,7 @@ export function TopBar() {
             className="flex flex-1 items-center max-w-lg h-9 px-3 text-xs text-gray-400 bg-[#141414] hover:bg-[#1A1A1A] border border-white/10 rounded-xl transition-all shadow-inner group"
           >
             <Search className="h-4 w-4 mr-2.5 text-gray-400 group-hover:text-emerald-400 transition-colors" />
-            <span className="flex-1 text-left">Search clients, documents, returns, messages (Ctrl+K)...</span>
+            <span className="flex-1 text-left">{role === 'CLIENT' ? 'Search your documents and messages' : 'Search clients, documents and returns'}</span>
             <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-white/10 rounded font-mono text-gray-400">
               ⌘K
             </kbd>

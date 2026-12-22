@@ -66,7 +66,7 @@ export function ClientSidebar() {
       <div className="flex flex-1 flex-col overflow-y-auto pt-3 pb-6">
         <nav className="flex-1 space-y-1 px-3">
           {navigation.map((item) => {
-            const isActive = pathname === item.href || (pathname.startsWith(item.href) && item.href !== "/client/dashboard");
+            const isActive = (pathname === "/portal/dashboard" && item.href === "/client/dashboard") || pathname === item.href || (pathname.startsWith(item.href) && item.href !== "/client/dashboard");
             return (
               <Link
                 key={item.name}

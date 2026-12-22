@@ -97,7 +97,6 @@ export async function PATCH(request: NextRequest) {
       .from('notifications')
       .update({
         read: true,
-        is_read: true,
         read_at: now,
       })
       .eq('user_id', auth.userId);

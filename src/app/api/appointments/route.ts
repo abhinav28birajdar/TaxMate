@@ -115,6 +115,18 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      if (user.role === 'CLIENT') {
+        resolvedClientId = user.sub;
+        const { data: ca } = await supabase.from('users').select('role').eq('id', resolvedCaId).maybeSingle();
+        if (ca?.role !== 'CA') throw new ApiError('Choose a registered CA', {code:'INVALID_CA', statusCode:400});
+      } else {
+        const { data: contact } = await supabase.from('clients').select('portal_user_id,portal_access').eq('id',resolvedClientId).maybeSingle();
+        if (contact) {
+          if (!contact.portal_access || !contact.portal_user_id) throw new ApiError('Invite the client to the portal before scheduling a consultation.', {code:'CLIENT_NOT_LINKED',statusCode:400});
+          resolvedClientId = contact.portal_user_id;
+        }
+      }
+
       const result = await createAppointmentRecord(user.sub, {
         ...validation.data,
         clientId: resolvedClientId,
@@ -128,9 +140,8 @@ export async function POST(request: NextRequest) {
           user_id: notifyRecipient,
           title: 'Consultation Scheduled',
           message: `${validation.data.title} scheduled for ${startTime.toLocaleString('en-IN')}`,
-          type: 'APPOINTMENT_SCHEDULED',
+          type: 'APPOINTMENT_BOOKED',
           read: false,
-          is_read: false,
         });
       }
 
@@ -172,7 +183,7 @@ export async function GET(request: NextRequest) {
       if (!['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
         const clientIds = await getResolvedClientIdsForUser(user.sub);
         query = query.or(
-          `ca_id.eq.${user.sub},created_by.eq.${user.sub},client_id.in.(${clientIds.join(',')})`
+          `ca_id.eq.${user.sub},client_id.in.(${clientIds.join(',')})`
         );
       }
 

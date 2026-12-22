@@ -1,5 +1,6 @@
 "use client";
 
+import { PeerCall } from "./PeerCall";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Video,
@@ -56,6 +57,7 @@ export function UnifiedConsultationRoom({
   portal: "client" | "ca";
   initialAppointmentId?: string;
 }) {
+  const [joined,setJoined] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"active-room" | "call-history">("active-room");
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>(
@@ -110,9 +112,10 @@ export function UnifiedConsultationRoom({
         fetch("/api/documents?signed=true&take=25", { credentials: "include" }),
       ]);
 
+      if (!apptRes.ok) throw new Error("Could not load appointments. Please refresh.");
       if (apptRes.ok) {
         const apptJson = await apptRes.json();
-        const list: AppointmentItem[] = apptJson.data?.appointments || [];
+        const list: AppointmentItem[] = apptJson.data?.appointments || apptJson.appointments || [];
         setAppointments(list);
         if (list.length > 0) {
           const matchedInitial = selectedAppointmentId
@@ -120,9 +123,9 @@ export function UnifiedConsultationRoom({
             : null;
           if (matchedInitial) {
             setCallNotes((prev) => prev || matchedInitial.notes || "");
-          } else if (!selectedAppointmentId || !list.some((a) => a.id === selectedAppointmentId)) {
+          } else if (!initialAppointmentId && (!selectedAppointmentId || !list.some((a) => a.id === selectedAppointmentId))) {
             const activeOrUpcoming =
-              list.find((a) => ["CONFIRMED", "PENDING"].includes(a.status)) || list[0];
+              list.find((a) => a.status === "CONFIRMED" && Date.parse(a.endTime) + 1800000 > Date.now()) || list[0];
             setSelectedAppointmentId(activeOrUpcoming.id);
             setCallNotes(activeOrUpcoming.notes || "");
           }
@@ -146,7 +149,7 @@ export function UnifiedConsultationRoom({
     } finally {
       setLoading(false);
     }
-  }, [selectedAppointmentId]);
+  }, [selectedAppointmentId, initialAppointmentId]);
 
   useEffect(() => {
     loadConsultationData();
@@ -189,11 +192,11 @@ export function UnifiedConsultationRoom({
       setSelectedAppointmentId(apptId);
       setCallNotes(found?.notes || "");
     }
-    await startLocalMedia(videoOn, micOn);
+    if (!await startLocalMedia(videoOn, micOn)) return;
     setCallDuration(0);
     setIsCallActive(true);
     setActiveTab("active-room");
-    toast.success("Joined consultation room.");
+    toast.success("Local preview only. No participant is connected.");
   };
 
   const handleToggleMic = () => {
@@ -299,8 +302,23 @@ export function UnifiedConsultationRoom({
     }
   };
 
+  useEffect(() => {
+    if (!isCallActive) return;
+    if (localVideoRef.current) localVideoRef.current.srcObject = mediaStreamRef.current;
+    if (screenVideoRef.current) screenVideoRef.current.srcObject = screenStreamRef.current;
+  }, [isCallActive, videoOn, isScreenSharing, activeTab]);
+
+  useEffect(() => {
+    if (joined || isCallActive) return;
+    const refresh = () => { if (!document.hidden) void loadConsultationData(); };
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [joined, isCallActive, loadConsultationData]);
+
+  if (joined) return <PeerCall id={joined} leave={() => setJoined(null)} />;
   const currentAppointment =
-    appointments.find((a) => a.id === selectedAppointmentId) || appointments[0] || null;
+    appointments.find((a) => a.id === selectedAppointmentId) || (!initialAppointmentId ? appointments[0] : null);
   const currentDoc = docs[selectedDocIndex] || null;
 
   return (
@@ -311,7 +329,7 @@ export function UnifiedConsultationRoom({
             <Video className="w-6 h-6 text-emerald-400" /> Consultation &amp; Document Review Room
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Live local media &amp; screen sharing paired with your scheduled appointments and Vault
+            Join a confirmed video appointment or review your Vault
             documents.
           </p>
         </div>
@@ -618,7 +636,7 @@ export function UnifiedConsultationRoom({
                 </div>
                 <div className="flex justify-center gap-3">
                   <Button
-                    onClick={() => handleStartCall(currentAppointment.id)}
+                    onClick={() => setJoined(currentAppointment.id)}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 rounded-xl"
                   >
                     <Video className="w-4 h-4 mr-2" /> Enter Consultation Room
@@ -647,7 +665,7 @@ export function UnifiedConsultationRoom({
                     onClick={() => handleStartCall()}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 rounded-xl text-xs"
                   >
-                    <Video className="w-4 h-4 mr-1.5" /> Start Local Review Room
+                    <Video className="w-4 h-4 mr-1.5" /> Preview camera locally
                   </Button>
                 </div>
               </>
@@ -703,7 +721,7 @@ export function UnifiedConsultationRoom({
                     </Button>
                     <Button
                       size="sm"
-                      onClick={() => handleStartCall(appt.id)}
+                      onClick={() => setJoined(appt.id)}
                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
                     >
                       Join Room
