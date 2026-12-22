@@ -12,7 +12,19 @@ check('Supabase public credential', Boolean(env.NEXT_PUBLIC_SUPABASE_ANON_KEY));
 if (process.exitCode) process.exit(1);
 check('JWT configuration', (env.JWT_SECRET?.length ?? 0) >= 32);
 check('Gemini configuration', Boolean(env.GEMINI_API_KEY));
-check('Local database backup connection configured', Boolean(env.TAXMATE_DB_URL));
+function validBackupTarget(value) {
+  try {
+    const url = new URL(value);
+    const ref = new URL(target).hostname.split('.')[0];
+    const direct = url.hostname === 'db.' + ref + '.supabase.co' && url.username === 'postgres';
+    const pooler = url.hostname === 'aws-0-ap-northeast-1.pooler.supabase.com' && url.username === 'postgres.' + ref;
+    const password = decodeURIComponent(url.password);
+    return ['postgres:', 'postgresql:'].includes(url.protocol) && (direct || pooler)
+      && ['', '5432'].includes(url.port) && url.pathname === '/postgres'
+      && Boolean(password) && !password.includes('[YOUR-PASSWORD]');
+  } catch { return false; }
+}
+check('Local database backup connection configured', validBackupTarget(env.TAXMATE_DB_URL));
 
 async function probe(label, path, key) {
   const headers = { apikey: key };

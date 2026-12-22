@@ -1,6 +1,6 @@
 # TaxMate 3.0 implementation status
 
-This is an unreleased upgrade on the existing TaxMate checkout. The package version is 1.0.0. The hosted Vercel application is serving its previous production deployment.
+This is an unreleased upgrade on the existing TaxMate checkout. The package version is 1.0.0. The public release includes updated navigation and a separate Stripe sandbox for administrators. The database-dependent upgrade is on the codex/taxmate-upgrade preview branch.
 
 ## Billing update
 
@@ -47,7 +47,7 @@ The GSTR-2B importer checks GSTIN format and compares provided data. GST registr
 ## Verification
 
 - The Next.js 16 production-mode candidate build generated 234 static pages and registered the route proxy. Hosted latency was not measured.
-- The 43 Jest tests cover accounting amounts and statements, GST parsing and classification, and existing auth, booking and payment behavior. They include the upstream regression tests for missing JWT and Storage credentials.
+- The 108 Jest tests cover accounting amounts and statements, GST parsing and classification, and existing auth, booking and payment behavior. They include the upstream regression tests for missing JWT and Storage credentials.
 - Local HTTP smoke testing returned 200 on the public homepage, 307 on signed-out accounting, client payments and portal invoices, and 401 on the ledger, journal, reconciliation assistant and payment initiation APIs.
 - The complete local migration sequence and four SQL assertion suites ran on isolated PostgreSQL with the historical baseline, synthetic roles, and sample rows. Checks covered client isolation, legacy journal retention, draft posting, exact paise, voucher reuse, private chat grants, and GST browser write restrictions. The production REST integration and data-dependent constraints remain unverified.
 - The hook was exercised through Git with synthetic accepted and rejected commit messages and enabled in the checkout's local Git configuration.

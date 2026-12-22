@@ -1,3 +1,9 @@
+## Portal and database readiness
+
+Signed-out route tests cover CA, client and admin paths, plus legacy link redirects. Run `node scripts/test-routes.mjs https://taxmateone.vercel.app` against a released build. The script checks public HTML and refuses a successful response for signed-out dashboard routes or POSTs to the billing and AI endpoints.
+
+The TaxMate session pooler is confirmed in the Supabase dashboard. The URL template omits the password. Hosted migrations remain pending until a recoverable backup and a catalog comparison are complete. The separate upgrade must stay in preview until that check and authenticated portal testing pass.
+
 ## Current release verification
 
 The Vercel CLI confirmed the TaxMate project, GitHub repository and master production branch. Public navigation and billing changes can be released independently of the pending database upgrade. Check the production alias after deployment. Client payments are display-only. Admin Stripe tests require a server-only STRIPE_TEST_SECRET_KEY and reject live keys. No Stripe credentials belong in the repository.

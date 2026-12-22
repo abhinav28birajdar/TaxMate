@@ -50,7 +50,34 @@ const nextConfig = {
 
   // Redirects
   async redirects() {
+    const legacy = {
+      '/dashboard/ca': '/ca/dashboard',
+      '/dashboard/customer': '/portal/dashboard',
+      '/dashboard/business': '/portal/dashboard',
+      '/dashboard/clients/new': '/ca/clients/add',
+      '/dashboard/tasks/new': '/tasks/new',
+      '/dashboard/invoices/new': '/ca/invoices/create',
+      '/dashboard/settings/organization': '/ca/settings',
+      '/dashboard/expenses': '/expenses',
+      '/dashboard/time-tracking': '/time',
+      '/dashboard/support': '/ca/support',
+      '/portal/tasks': '/client/tasks',
+      '/portal/support': '/client/support',
+      '/client/ca': '/client/my-ca',
+      '/privacy': '/privacy-policy',
+      '/updates': '/features',
+      '/unauthorized': '/system/access-denied',
+      '/firm/setup': '/ca/onboarding',
+    };
     return [
+      ...Object.entries(legacy).map(([source, destination]) => ({
+        source, destination, permanent: false,
+      })),
+      {
+        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)/:path*',
+        destination: '/ca/:section/:path*',
+        permanent: false,
+      },
       {
         source: '/app',
         destination: '/dashboard',
