@@ -74,8 +74,13 @@ const nextConfig = {
         source, destination, permanent: false,
       })),
       {
-        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)/:path*',
-        destination: '/ca/:section/:path*',
+        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)',
+        destination: '/ca/:section',
+        permanent: false,
+      },
+      {
+        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)/:path+',
+        destination: '/ca/:section/:path+',
         permanent: false,
       },
       {
