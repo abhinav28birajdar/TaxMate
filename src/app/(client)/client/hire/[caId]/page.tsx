@@ -122,14 +122,14 @@ export default function HireCAPage() {
             <RefreshCw className="w-4 h-4 animate-spin mr-2" /> Loading CA details...
           </div>
         ) : (
-          <div className="p-4 bg-lime-600/10 border border-lime-600/20 rounded-xl flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-lime-600 text-white font-bold flex items-center justify-center">
+          <div className="p-4 bg-emerald-600/10 border border-emerald-600/20 rounded-xl flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">
               {initials || 'CA'}
             </div>
             <div>
               <h3 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1">
                 {caInfo?.name || 'Chartered Accountant'}{' '}
-                <ShieldCheck className="w-4 h-4 text-lime-600" />
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
               </h3>
               <p className="text-xs text-slate-500">
                 {caInfo?.firm || 'Verified Practice'} | {caInfo?.fee || 'Consultation Available'}
@@ -209,7 +209,7 @@ export default function HireCAPage() {
               placeholder="Describe your filings, turnover, income streams, or notice deadlines..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-600"
+              className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function HireCAPage() {
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20"
             >
               <Send className="w-4 h-4 mr-2" />
               {submitting ? 'Sending...' : 'Send Proposal Request'}

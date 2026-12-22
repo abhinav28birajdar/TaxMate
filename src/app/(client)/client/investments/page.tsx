@@ -17,11 +17,11 @@ export default function ClientInvestmentsDeductionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-lime-600" /> Tax Deductions & Chapter VI-A Investments
+            <ShieldCheck className="w-6 h-6 text-emerald-600" /> Tax Deductions & Chapter VI-A Investments
           </h1>
           <p className="text-xs text-slate-500 mt-1">Claim Sec 80C, 80D, 80E, NPS, Home Loan Interest, and HRA Tax Benefits.</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
           <Plus className="w-4 h-4 mr-1.5" /> Declare Investment Proof
         </Button>
       </div>
@@ -33,7 +33,7 @@ export default function ClientInvestmentsDeductionsPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">Estimated Tax Savings</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">₹1,33,224</div>
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">₹1,33,224</div>
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">Recommended Tax Regime</span>
@@ -55,11 +55,11 @@ export default function ClientInvestmentsDeductionsPage() {
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {deductions.map((d, i) => (
               <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                <td className="py-3.5 px-4 font-mono font-bold text-lime-600 dark:text-lime-400">{d.section}</td>
+                <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">{d.section}</td>
                 <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">{d.name}</td>
                 <td className="py-3.5 px-4 font-mono text-slate-400">{d.maxLimit}</td>
                 <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">{d.invested}</td>
-                <td className="py-3.5 px-4 font-mono font-extrabold text-lime-600 dark:text-lime-400">{d.taxSaved}</td>
+                <td className="py-3.5 px-4 font-mono font-extrabold text-emerald-600 dark:text-emerald-400">{d.taxSaved}</td>
               </tr>
             ))}
           </tbody>

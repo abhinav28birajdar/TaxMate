@@ -87,7 +87,7 @@ export default function AddClientPage() {
             onClick={() => setClientType('business')}
             className={`flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
               clientType === 'business'
-                ? 'bg-lime-600 text-white shadow'
+                ? 'bg-emerald-600 text-white shadow'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -98,7 +98,7 @@ export default function AddClientPage() {
             onClick={() => setClientType('individual')}
             className={`flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
               clientType === 'individual'
-                ? 'bg-lime-600 text-white shadow'
+                ? 'bg-emerald-600 text-white shadow'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -191,7 +191,7 @@ export default function AddClientPage() {
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20"
             >
               {submitting ? (
                 <>

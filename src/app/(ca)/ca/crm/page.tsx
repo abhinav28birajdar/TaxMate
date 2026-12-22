@@ -74,7 +74,7 @@ export default function CACRMPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Users className="w-6 h-6 text-lime-600" /> CA Client Relationship CRM
+            <Users className="w-6 h-6 text-emerald-600" /> CA Client Relationship CRM
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             360° Client profile view, PAN/GSTIN directory, and engagement workspaces.
@@ -86,7 +86,7 @@ export default function CACRMPage() {
             Refresh
           </Button>
           <Link href="/ca/clients/add">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
               <Plus className="w-4 h-4 mr-1.5" /> Add Client Contact
             </Button>
           </Link>
@@ -133,14 +133,14 @@ export default function CACRMPage() {
           {filtered.map((c) => (
             <div
               key={c.id}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4 hover:border-lime-500 transition-colors"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4 hover:border-emerald-500 transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-white text-sm">{c.name}</h3>
                   <span className="text-[11px] text-slate-400">{c.type}</span>
                 </div>
-                <span className="px-2 py-0.5 bg-lime-600/20 text-lime-600 dark:text-lime-400 text-[10px] font-bold rounded-full">
+                <span className="px-2 py-0.5 bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full">
                   {c.tag}
                 </span>
               </div>
@@ -161,7 +161,7 @@ export default function CACRMPage() {
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                 <span className="text-slate-400 font-semibold">{c.status}</span>
                 <Link href={`/ca/clients/${c.id}`}>
-                  <Button size="sm" variant="ghost" className="text-lime-600 font-bold text-xs">
+                  <Button size="sm" variant="ghost" className="text-emerald-600 font-bold text-xs">
                     View 360° CRM Profile
                   </Button>
                 </Link>

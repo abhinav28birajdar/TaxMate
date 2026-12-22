@@ -70,7 +70,7 @@ export default function AdminAppointmentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-lime-500" /> Platform Consultations &amp; Appointments
+            <Calendar className="w-6 h-6 text-emerald-500" /> Platform Consultations &amp; Appointments
           </h1>
           <p className="text-sm text-slate-400">Monitor and moderate CA consultation schedules across the platform</p>
         </div>
@@ -106,7 +106,7 @@ export default function AdminAppointmentsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={6} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading appointments...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading appointments...
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
@@ -128,11 +128,11 @@ export default function AdminAppointmentsPage() {
                       {a.scheduledAt ? new Date(a.scheduledAt).toLocaleString('en-IN') : '-'}
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700 text-xs">{a.status}</Badge>
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700 text-xs">{a.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right space-x-2">
                       {a.status === 'PENDING' && (
-                        <Button size="sm" variant="outline" onClick={() => updateStatus(a.id, 'CONFIRMED')} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => updateStatus(a.id, 'CONFIRMED')} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Confirm
                         </Button>
                       )}

@@ -157,7 +157,7 @@ export default function ClientDocuments() {
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+        <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
       </div>
     );
   }
@@ -166,13 +166,13 @@ export default function ClientDocuments() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">
             Secure Document Vault
           </span>
-          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
+          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-foreground">
             Vault Files & Shares
           </h1>
-          <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
+          <p className="text-xs text-muted-foreground mt-2 font-bold uppercase tracking-wide">
             ACCESS CA-SHARED DOCUMENTS AND SUBMIT RECORDS SECURELY
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function ClientDocuments() {
           variant="outline"
           size="sm"
           onClick={loadDocuments}
-          className="border-slate-800 text-slate-300 hover:bg-slate-800 rounded-none self-start sm:self-auto"
+          className="border-border text-muted-foreground hover:bg-muted rounded-none self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5 mr-2" />
           Sync Vault
@@ -189,11 +189,11 @@ export default function ClientDocuments() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-slate-900 border-slate-800 rounded-none">
-            <CardHeader className="border-b border-slate-800 pb-4">
+          <Card className="bg-card border-border rounded-none">
+            <CardHeader className="border-b border-border pb-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
                     Vault Inventory
                   </CardTitle>
                   <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -204,7 +204,7 @@ export default function ClientDocuments() {
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-8 rounded-none focus:border-lime-600/50 outline-none"
+                    className="bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-8 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="all">ALL CATEGORIES</option>
                     <option value="identity">IDENTITY/KYC</option>
@@ -218,13 +218,13 @@ export default function ClientDocuments() {
               </div>
 
               <div className="relative w-full group mt-4">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-lime-500 transition-colors" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
                 <Input
                   type="text"
                   placeholder="SEARCH DOCUMENTS..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-black border-slate-800 focus:border-lime-600/50 pl-10 h-9 rounded-none text-[10px] font-bold uppercase tracking-widest placeholder:text-slate-600 transition-all"
+                  className="w-full bg-background border-border focus:border-emerald-600/50 pl-10 h-9 rounded-none text-[10px] font-bold uppercase tracking-widest placeholder:text-slate-600 transition-all"
                 />
               </div>
             </CardHeader>
@@ -243,25 +243,25 @@ export default function ClientDocuments() {
                     return (
                       <div
                         key={doc.id}
-                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-black border border-slate-800 hover:border-slate-700 transition-all gap-4 rounded-none"
+                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-background border border-border hover:border-slate-700 transition-all gap-4 rounded-none"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="p-2 bg-slate-900 border border-slate-800 text-lime-500 rounded-none">
+                          <div className="p-2 bg-card border border-border text-emerald-500 rounded-none">
                             <FileText className="w-5 h-5" />
                           </div>
                           <div className="space-y-1">
-                            <p className="text-xs font-black text-white truncate max-w-md">
+                            <p className="text-xs font-black text-foreground truncate max-w-md">
                               {displayName}
                             </p>
                             <div className="flex flex-wrap items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-slate-500">
                               <span>{formatBytes(doc.file_size || doc.size || 0)}</span>
                               <span>•</span>
-                              <span className="text-lime-500">{cat}</span>
+                              <span className="text-emerald-500">{cat}</span>
                               <span>•</span>
                               <span>FY {doc.financial_year || 'N/A'}</span>
                             </div>
                             {doc.description && (
-                              <p className="text-[10px] text-slate-400 italic pt-1">
+                              <p className="text-[10px] text-muted-foreground italic pt-1">
                                 {doc.description}
                               </p>
                             )}
@@ -273,7 +273,7 @@ export default function ClientDocuments() {
                             variant="ghost"
                             size="icon"
                             disabled={isBusy}
-                            className="w-8 h-8 rounded-none border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-900"
+                            className="w-8 h-8 rounded-none border border-border text-muted-foreground hover:text-foreground hover:bg-card"
                             onClick={() => handleOpenDocument(doc, 'view')}
                             title="Preview document"
                           >
@@ -283,7 +283,7 @@ export default function ClientDocuments() {
                             variant="ghost"
                             size="icon"
                             disabled={isBusy}
-                            className="w-8 h-8 rounded-none border border-lime-600/30 text-lime-500 hover:bg-lime-600 hover:text-black"
+                            className="w-8 h-8 rounded-none border border-emerald-600/30 text-emerald-500 hover:bg-emerald-600 hover:text-white"
                             onClick={() => handleOpenDocument(doc, 'download')}
                             title="Download document"
                           >
@@ -300,9 +300,9 @@ export default function ClientDocuments() {
         </div>
 
         <div className="space-y-6">
-          <Card className="bg-slate-900 border-slate-800 rounded-none">
-            <CardHeader className="border-b border-slate-800 pb-4">
-              <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+          <Card className="bg-card border-border rounded-none">
+            <CardHeader className="border-b border-border pb-4">
+              <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
                 File Transmission Console
               </CardTitle>
               <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -312,13 +312,13 @@ export default function ClientDocuments() {
             <CardContent className="pt-6">
               <form onSubmit={handleUpload} className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     File Type Category
                   </Label>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="identity">IDENTITY/KYC DOCUMENT</option>
                     <option value="financial">FINANCIAL STATEMENT / BANK</option>
@@ -330,13 +330,13 @@ export default function ClientDocuments() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     Financial Year
                   </Label>
                   <select
                     value={financialYear}
                     onChange={(e) => setFinancialYear(e.target.value)}
-                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="2026-27">FY 2026-27 (Current)</option>
                     <option value="2025-26">FY 2025-26</option>
@@ -345,7 +345,7 @@ export default function ClientDocuments() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     Description / Memo
                   </Label>
                   <Input
@@ -353,23 +353,23 @@ export default function ClientDocuments() {
                     placeholder="E.g. Bank Statements May 2026"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                    className="bg-background border-border focus:border-emerald-600/50 h-10 rounded-none text-xs text-foreground"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     File Selection
                   </Label>
-                  <div className="border border-dashed border-slate-800 bg-black p-6 text-center hover:border-lime-600/30 transition-all cursor-pointer relative group">
+                  <div className="border border-dashed border-border bg-background p-6 text-center hover:border-emerald-600/30 transition-all cursor-pointer relative group">
                     <input
                       type="file"
                       accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.txt,.xls,.xlsx"
                       onChange={handleFileChange}
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
-                    <UploadCloud className="w-8 h-8 text-slate-600 group-hover:text-lime-500 mx-auto transition-colors" />
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-3 truncate px-2">
+                    <UploadCloud className="w-8 h-8 text-slate-600 group-hover:text-emerald-500 mx-auto transition-colors" />
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-3 truncate px-2">
                       {selectedFile ? selectedFile.name : 'Select or Drop File'}
                     </p>
                     <p className="text-[8px] text-slate-600 uppercase tracking-widest mt-1">
@@ -381,7 +381,7 @@ export default function ClientDocuments() {
                 <Button
                   type="submit"
                   disabled={uploading}
-                  className="w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
                 >
                   {uploading ? 'TRANSMITTING FILE...' : 'TRANSMIT FILE TO VAULT'}
                 </Button>

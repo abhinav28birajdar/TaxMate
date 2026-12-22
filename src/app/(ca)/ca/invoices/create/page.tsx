@@ -287,7 +287,7 @@ export default function CreateInvoicePage() {
           </div>
           <div className="flex justify-between text-lg font-extrabold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-800">
             <span>Grand Total</span>
-            <span className="text-lime-500 font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
+            <span className="text-emerald-500 font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
           </div>
         </div>
 
@@ -309,7 +309,7 @@ export default function CreateInvoicePage() {
           <Button
             type="submit"
             disabled={submitting || !clientId}
-            className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20"
           >
             <Send className="w-4 h-4 mr-2" />
             {submitting ? 'Creating Invoice...' : 'Create & Issue Invoice'}

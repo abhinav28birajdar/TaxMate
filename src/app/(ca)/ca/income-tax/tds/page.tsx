@@ -155,7 +155,7 @@ export default function CATDSPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <FileText className="w-6 h-6 text-lime-500" /> TDS Quarterly Returns & Form 16/16A
+              <FileText className="w-6 h-6 text-emerald-500" /> TDS Quarterly Returns & Form 16/16A
             </h1>
             <p className="text-sm text-slate-400">
               Manage 24Q, 26Q, 27Q filings and Form 16 certificate summaries
@@ -169,7 +169,7 @@ export default function CATDSPage() {
           </Button>
           <Button
             onClick={() => setShowModal(true)}
-            className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-1.5"
+            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-1.5"
           >
             <Plus className="w-4 h-4" /> Add TDS Return
           </Button>
@@ -209,7 +209,7 @@ export default function CATDSPage() {
                     <TableCell className="font-semibold text-slate-100">{t.deductor}</TableCell>
                     <TableCell className="font-mono text-xs text-slate-300">{t.tan}</TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700">
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700">
                         {t.form}
                       </Badge>
                     </TableCell>
@@ -221,7 +221,7 @@ export default function CATDSPage() {
                       <Badge
                         className={`text-xs ${
                           t.status === 'completed' || t.status === 'filed'
-                            ? 'bg-lime-600/20 text-lime-400 border-lime-500/30'
+                            ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'
                             : 'bg-slate-800 text-slate-400'
                         }`}
                       >
@@ -235,7 +235,7 @@ export default function CATDSPage() {
                         onClick={() => handleDownloadCertificateSummary(t)}
                         className="border-slate-800 text-slate-300 gap-1"
                       >
-                        <Download className="w-3.5 h-3.5 text-lime-500" /> Summary
+                        <Download className="w-3.5 h-3.5 text-emerald-500" /> Summary
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -317,7 +317,7 @@ export default function CATDSPage() {
                 <Button
                   type="submit"
                   disabled={submitting || !selectedClientId}
-                  className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold"
                 >
                   {submitting ? 'Saving...' : 'Save TDS Entry'}
                 </Button>

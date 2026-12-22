@@ -98,7 +98,7 @@ export default function AdminDocumentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <FileText className="w-6 h-6 text-lime-500" /> Document Vault Audit
+            <FileText className="w-6 h-6 text-emerald-500" /> Document Vault Audit
           </h1>
           <p className="text-sm text-slate-400">Inspect uploaded tax files, verify compliance records, or inspect storage links</p>
         </div>
@@ -134,7 +134,7 @@ export default function AdminDocumentsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={6} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading documents...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading documents...
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
@@ -153,7 +153,7 @@ export default function AdminDocumentsPage() {
                       {d.fileSize > 0 ? `${(d.fileSize / 1024).toFixed(1)} KB` : '-'}
                     </TableCell>
                     <TableCell>
-                      <Badge className={d.verified ? 'bg-lime-600/20 text-lime-400 text-[10px]' : 'bg-amber-500/20 text-amber-400 text-[10px]'}>
+                      <Badge className={d.verified ? 'bg-emerald-600/20 text-emerald-400 text-[10px]' : 'bg-amber-500/20 text-amber-400 text-[10px]'}>
                         {d.status}
                       </Badge>
                     </TableCell>
@@ -162,7 +162,7 @@ export default function AdminDocumentsPage() {
                         <Download className="w-3.5 h-3.5 mr-1" /> Open
                       </Button>
                       {!d.verified && (
-                        <Button size="sm" variant="outline" onClick={() => handleVerify(d.id)} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handleVerify(d.id)} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Verify
                         </Button>
                       )}

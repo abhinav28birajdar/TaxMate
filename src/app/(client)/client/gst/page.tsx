@@ -15,7 +15,7 @@ export default function ClientGSTPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-lime-600" /> GST Returns & Input Tax Credit (ITC) Tracker
+          <ShieldCheck className="w-6 h-6 text-emerald-600" /> GST Returns & Input Tax Credit (ITC) Tracker
         </h1>
         <p className="text-xs text-slate-500 mt-1">Monitor monthly GSTR-1, GSTR-3B filings, output GST liabilities, and 2B ITC reconciliation.</p>
       </div>
@@ -27,10 +27,10 @@ export default function ClientGSTPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">Input Tax Credit (GSTR-2B)</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">₹41,600</div>
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">₹41,600</div>
         </div>
-        <div className="p-4 bg-lime-600/10 border border-lime-600/20 rounded-2xl">
-          <span className="text-xs font-bold text-lime-700 dark:text-lime-400">Net Payable GST</span>
+        <div className="p-4 bg-emerald-600/10 border border-emerald-600/20 rounded-2xl">
+          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">Net Payable GST</span>
           <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">₹82,400</div>
         </div>
       </div>
@@ -55,12 +55,12 @@ export default function ClientGSTPage() {
                 <td className="py-3.5 px-4">{r.period}</td>
                 <td className="py-3.5 px-4">{r.dueDate}</td>
                 <td className="py-3.5 px-4 font-mono">{r.outputTax}</td>
-                <td className="py-3.5 px-4 font-mono text-lime-600 dark:text-lime-400 font-bold">{r.inputTax}</td>
+                <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">{r.inputTax}</td>
                 <td className="py-3.5 px-4 font-mono font-extrabold text-slate-900 dark:text-white">{r.netPayable}</td>
                 <td className="py-3.5 px-4">
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                     r.status.includes('Filed')
-                      ? 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                      ? 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
                   }`}>
                     {r.status}

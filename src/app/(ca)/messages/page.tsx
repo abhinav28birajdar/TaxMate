@@ -231,14 +231,14 @@ export default function OperatorMessagesPage() {
             {/* Panel 1: Conversation List (Left) */}
             <div className="w-80 border-r border-slate-800 flex flex-col bg-slate-950/50">
                 <div className="p-4 border-b border-slate-800 space-y-3">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">Practice Channels</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">Practice Channels</span>
                     <div className="relative group">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-lime-500 transition-colors" />
+                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
                         <Input
                             placeholder="SEARCH CHANNELS..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="bg-black border-slate-800 focus:border-lime-600/50 pl-8 h-9 text-[10px] uppercase font-bold tracking-widest rounded-none"
+                            className="bg-black border-slate-800 focus:border-emerald-600/50 pl-8 h-9 text-[10px] uppercase font-bold tracking-widest rounded-none"
                         />
                     </div>
 
@@ -248,7 +248,7 @@ export default function OperatorMessagesPage() {
                                 key={type}
                                 onClick={() => setConvFilter(type as any)}
                                 className={`flex-1 py-1 text-[8px] font-black uppercase tracking-widest transition-all ${
-                                    convFilter === type ? 'bg-lime-600 text-black' : 'text-slate-400 hover:text-white'
+                                    convFilter === type ? 'bg-emerald-600 text-black' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 {type}
@@ -260,7 +260,7 @@ export default function OperatorMessagesPage() {
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
                     {loadingConvs ? (
                         <div className="flex justify-center py-8">
-                            <div className="w-5 h-5 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+                            <div className="w-5 h-5 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
                         </div>
                     ) : filteredConvs.length === 0 ? (
                         <p className="text-center text-[10px] text-slate-500 font-bold uppercase tracking-widest py-8">No open channels</p>
@@ -270,10 +270,10 @@ export default function OperatorMessagesPage() {
                                 key={conv.id}
                                 onClick={() => setSelectedConv(conv)}
                                 className={`p-4 border-b border-slate-800/40 cursor-pointer transition-all flex gap-3 ${
-                                    selectedConv?.id === conv.id ? 'bg-lime-600/5 border-l-2 border-l-lime-600' : 'hover:bg-white/5'
+                                    selectedConv?.id === conv.id ? 'bg-emerald-600/5 border-l-2 border-l-emerald-600' : 'hover:bg-white/5'
                                 }`}
                             >
-                                <div className="w-8 h-8 bg-slate-900 border border-slate-800 flex items-center justify-center text-lime-500 font-black italic rounded-none flex-shrink-0">
+                                <div className="w-8 h-8 bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-500 font-black italic rounded-none flex-shrink-0">
                                     {conv.title[0]?.toUpperCase()}
                                 </div>
                                 <div className="flex-1 min-w-0 space-y-0.5">
@@ -292,7 +292,7 @@ export default function OperatorMessagesPage() {
                     <>
                         <div className="h-14 border-b border-slate-800 px-4 flex items-center justify-between bg-slate-950/40">
                             <div className="flex items-center gap-3">
-                                <div className="w-7 h-7 bg-lime-600/15 border border-lime-600/20 flex items-center justify-center text-lime-500 font-black text-xs">
+                                <div className="w-7 h-7 bg-emerald-600/15 border border-emerald-600/20 flex items-center justify-center text-emerald-500 font-black text-xs">
                                     {selectedConv.title[0]?.toUpperCase()}
                                 </div>
                                 <span className="text-xs font-black uppercase tracking-wider text-white">{selectedConv.title}</span>
@@ -305,12 +305,12 @@ export default function OperatorMessagesPage() {
                                 return (
                                     <div key={msg.id} className={`flex ${isSelf ? 'justify-end' : 'justify-start'} w-full animate-in fade-in`}>
                                         <div className={`max-w-md p-3 border rounded-none ${
-                                            isSelf ? 'bg-lime-950/40 border-lime-600/20 text-white' : 'bg-slate-900 border-slate-800 text-white'
+                                            isSelf ? 'bg-emerald-950/40 border-emerald-600/20 text-white' : 'bg-slate-900 border-slate-800 text-white'
                                         }`}>
                                             <p className="text-xs leading-relaxed font-sans">{msg.content}</p>
                                             <div className="flex justify-end items-center gap-1 mt-1 text-[8px] font-mono text-slate-500">
                                                 <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                                {isSelf && <CheckCheck className="w-3 h-3 text-lime-500" />}
+                                                {isSelf && <CheckCheck className="w-3 h-3 text-emerald-500" />}
                                             </div>
                                         </div>
                                     </div>
@@ -333,12 +333,12 @@ export default function OperatorMessagesPage() {
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
                                     placeholder="TRANSMIT CHAT OVER SSL..."
-                                    className="flex-1 bg-black border-slate-800 focus:border-lime-600/50 text-xs text-white rounded-none placeholder:text-slate-600"
+                                    className="flex-1 bg-black border-slate-800 focus:border-emerald-600/50 text-xs text-white rounded-none placeholder:text-slate-600"
                                 />
                                 <Button
                                     type="submit"
                                     disabled={sending}
-                                    className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-4 rounded-none h-10 flex items-center gap-1.5"
+                                    className="bg-emerald-600 hover:bg-emerald-500 text-black font-black uppercase tracking-widest text-[9px] px-4 rounded-none h-10 flex items-center gap-1.5"
                                 >
                                     <Send className="w-3.5 h-3.5" />
                                     TRANSMIT
@@ -358,14 +358,14 @@ export default function OperatorMessagesPage() {
             {selectedConv && selectedConv.type === 'client' && clientMeta && (
                 <div className="w-72 border-l border-slate-800 bg-slate-950/30 flex flex-col p-4 space-y-6 overflow-y-auto custom-scrollbar">
                     <div>
-                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-lime-500">Channel Metadata</span>
+                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-500">Channel Metadata</span>
                         <h3 className="text-xs font-black uppercase tracking-wider text-white mt-1">Client Profile</h3>
                     </div>
 
                     <div className="space-y-4">
                         <div className="flex items-center gap-3">
                             <Avatar className="h-10 w-10 border border-slate-800 rounded-none">
-                                <AvatarFallback className="bg-lime-600/10 text-lime-500 font-black italic rounded-none">
+                                <AvatarFallback className="bg-emerald-600/10 text-emerald-500 font-black italic rounded-none">
                                     {clientMeta.full_name[0]?.toUpperCase()}
                                 </AvatarFallback>
                             </Avatar>
@@ -377,12 +377,12 @@ export default function OperatorMessagesPage() {
 
                         <div className="space-y-1.5 pt-3 border-t border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             <div className="flex items-center gap-2">
-                                <Mail className="w-3.5 h-3.5 text-lime-500" />
+                                <Mail className="w-3.5 h-3.5 text-emerald-500" />
                                 <span>{clientMeta.email}</span>
                             </div>
                             {clientMeta.phone && (
                                 <div className="flex items-center gap-2">
-                                    <Phone className="w-3.5 h-3.5 text-lime-500" />
+                                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
                                     <span>{clientMeta.phone}</span>
                                 </div>
                             )}
@@ -392,7 +392,7 @@ export default function OperatorMessagesPage() {
                     <div className="space-y-3 pt-4 border-t border-slate-800">
                         <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
                             <span>Open Tasks</span>
-                            <span className="text-lime-500">{clientMeta.openTasks || 0}</span>
+                            <span className="text-emerald-500">{clientMeta.openTasks || 0}</span>
                         </div>
                     </div>
 
@@ -402,7 +402,7 @@ export default function OperatorMessagesPage() {
                             {sharedFiles.map((file) => (
                                 <div key={file.id} className="p-2 bg-black border border-slate-800 flex items-center justify-between text-[10px] font-sans">
                                     <div className="flex items-center gap-1.5 min-w-0">
-                                        <Folder className="w-3.5 h-3.5 text-lime-500 flex-shrink-0" />
+                                        <Folder className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
                                         <span className="text-slate-300 truncate font-mono text-[9px]">{file.name}</span>
                                     </div>
                                     <span className="text-[8px] text-slate-600 font-bold uppercase tracking-widest flex-shrink-0">{file.size}</span>

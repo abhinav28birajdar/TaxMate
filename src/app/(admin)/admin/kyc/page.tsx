@@ -74,7 +74,7 @@ export default function AdminKYCVerificationPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-lime-500" /> CA ICAI &amp; KYC Verification Queue
+            <ShieldCheck className="w-6 h-6 text-emerald-500" /> CA ICAI &amp; KYC Verification Queue
           </h1>
           <p className="text-sm text-slate-400">Review ICAI membership credentials and approve CA firm onboarding</p>
         </div>
@@ -99,7 +99,7 @@ export default function AdminKYCVerificationPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={5} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading verification queue...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading verification queue...
                   </TableCell>
                 </TableRow>
               ) : applicants.length === 0 ? (
@@ -115,13 +115,13 @@ export default function AdminKYCVerificationPage() {
                       <div className="font-semibold text-slate-100 text-sm">{k.name}</div>
                       <div className="text-xs text-slate-400">{k.firmName || k.email}</div>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-lime-400">{k.icaiNumber}</TableCell>
+                    <TableCell className="font-mono text-xs text-emerald-400">{k.icaiNumber}</TableCell>
                     <TableCell className="text-xs text-slate-400">{k.location}</TableCell>
                     <TableCell>
                       <Badge
                         className={
                           k.status === 'APPROVED'
-                            ? 'bg-lime-600/20 text-lime-400 border-lime-500/30 text-[10px]'
+                            ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30 text-[10px]'
                             : k.status === 'REJECTED'
                             ? 'bg-red-500/20 text-red-400 border-red-500/30 text-[10px]'
                             : 'bg-amber-500/20 text-amber-400 border-amber-500/30 text-[10px]'
@@ -136,7 +136,7 @@ export default function AdminKYCVerificationPage() {
                           size="sm"
                           disabled={busyId === k.id}
                           onClick={() => handleDecision(k.id, 'APPROVED')}
-                          className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold h-7 text-xs"
+                          className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold h-7 text-xs"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Approve
                         </Button>

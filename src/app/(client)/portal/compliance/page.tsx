@@ -164,7 +164,7 @@ export default function ClientCompliance() {
     switch (status) {
       case 'filed':
         return (
-          <span className="flex items-center gap-1 bg-lime-950 text-lime-500 border border-lime-600/30 text-[9px] font-black uppercase tracking-widest px-2 py-0.5">
+          <span className="flex items-center gap-1 bg-emerald-950 text-emerald-500 border border-emerald-600/30 text-[9px] font-black uppercase tracking-widest px-2 py-0.5">
             <CheckCircle2 className="w-3 h-3" />
             FILED
           </span>
@@ -185,7 +185,7 @@ export default function ClientCompliance() {
         );
       default:
         return (
-          <span className="flex items-center gap-1 bg-slate-900 text-slate-400 border border-slate-700/50 text-[9px] font-black uppercase tracking-widest px-2 py-0.5">
+          <span className="flex items-center gap-1 bg-card text-muted-foreground border border-slate-700/50 text-[9px] font-black uppercase tracking-widest px-2 py-0.5">
             <Calendar className="w-3 h-3" />
             {status.toUpperCase()}
           </span>
@@ -208,13 +208,13 @@ export default function ClientCompliance() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">
             Compliance Center
           </span>
-          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
+          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-foreground">
             Filing Returns Radar
           </h1>
-          <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
+          <p className="text-xs text-muted-foreground mt-2 font-bold uppercase tracking-wide">
             TRACK AND ACCESS ALL GST AND INCOME TAX RETURNS FILED BY OPERATORS
           </p>
         </div>
@@ -223,18 +223,18 @@ export default function ClientCompliance() {
           size="sm"
           onClick={loadCompliance}
           disabled={loading}
-          className="border-slate-800 text-slate-300 hover:bg-slate-800 rounded-none self-start sm:self-auto"
+          className="border-border text-muted-foreground hover:bg-muted rounded-none self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 mr-2 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
       </div>
 
-      <Card className="bg-slate-900 border-slate-800 rounded-none">
-        <CardHeader className="border-b border-slate-800 pb-4">
+      <Card className="bg-card border-border rounded-none">
+        <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+              <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
                 Returns Ledger
               </CardTitle>
               <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -247,7 +247,7 @@ export default function ClientCompliance() {
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                   setStatusFilter(e.target.value)
                 }
-                className="bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-8 rounded-none focus:border-lime-600/50 outline-none"
+                className="bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-8 rounded-none focus:border-emerald-600/50 outline-none"
               >
                 <option value="all">ALL STATUSES</option>
                 <option value="filed">FILED ONLY</option>
@@ -259,20 +259,20 @@ export default function ClientCompliance() {
           </div>
 
           <div className="relative w-full group mt-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-lime-500 transition-colors" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
             <Input
               type="text"
               placeholder="SEARCH FILING TYPES OR ACKS..."
               value={searchQuery}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-              className="w-full bg-black border-slate-800 focus:border-lime-600/50 pl-10 h-9 rounded-none text-[10px] font-bold uppercase tracking-widest placeholder:text-slate-600 transition-all"
+              className="w-full bg-background border-border focus:border-emerald-600/50 pl-10 h-9 rounded-none text-[10px] font-bold uppercase tracking-widest placeholder:text-slate-600 transition-all"
             />
           </div>
         </CardHeader>
         <CardContent className="pt-6">
           {loading ? (
             <div className="flex justify-center py-12">
-              <RefreshCw className="w-6 h-6 text-lime-500 animate-spin" />
+              <RefreshCw className="w-6 h-6 text-emerald-500 animate-spin" />
             </div>
           ) : filteredRecords.length === 0 ? (
             <div className="text-center py-12 text-slate-500 text-[10px] font-bold uppercase tracking-widest italic">
@@ -283,15 +283,15 @@ export default function ClientCompliance() {
               {filteredRecords.map((rec) => (
                 <div
                   key={rec.id}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-black border border-slate-800 hover:border-slate-700 transition-all gap-4 rounded-none"
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-background border border-border hover:border-slate-700 transition-all gap-4 rounded-none"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="p-2 bg-slate-900 border border-slate-800 text-lime-500 rounded-none">
+                    <div className="p-2 bg-card border border-border text-emerald-500 rounded-none">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-black uppercase text-white tracking-wider">
+                        <p className="text-xs font-black uppercase text-foreground tracking-wider">
                           {rec.title}
                         </p>
                         {getStatusBadge(rec.status)}
@@ -307,17 +307,17 @@ export default function ClientCompliance() {
                         {rec.filing_date && (
                           <>
                             <span>•</span>
-                            <span className="text-lime-500">FILED: {rec.filing_date}</span>
+                            <span className="text-emerald-500">FILED: {rec.filing_date}</span>
                           </>
                         )}
                       </div>
                       {rec.acknowledgement_number && (
-                        <p className="text-[10px] font-mono text-slate-400 font-bold uppercase tracking-wider">
+                        <p className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider">
                           ACK: {rec.acknowledgement_number}
                         </p>
                       )}
                       {rec.notes && (
-                        <p className="text-[10px] text-slate-400 italic font-medium mt-1">
+                        <p className="text-[10px] text-muted-foreground italic font-medium mt-1">
                           {rec.notes}
                         </p>
                       )}
@@ -327,7 +327,7 @@ export default function ClientCompliance() {
                   {rec.status === 'filed' && (
                     <Button
                       onClick={() => downloadAcknowledgementSlip(rec, user?.email || '')}
-                      className="bg-transparent hover:bg-lime-600 hover:text-black border border-lime-600/30 hover:border-lime-600 text-lime-500 font-black uppercase tracking-widest text-[9px] px-3 h-8 rounded-none flex items-center gap-1.5 transition-all self-end sm:self-center"
+                      className="bg-transparent hover:bg-emerald-600 hover:text-white border border-emerald-600/30 hover:border-emerald-600 text-emerald-500 font-black uppercase tracking-widest text-[9px] px-3 h-8 rounded-none flex items-center gap-1.5 transition-all self-end sm:self-center"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download Slip

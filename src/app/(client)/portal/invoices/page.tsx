@@ -40,8 +40,8 @@ function downloadGstStatement(inv: PortalInvoice, customerName: string, customer
 <head><meta charset="utf-8"><title>Invoice ${escapeHtml(inv.invoice_number)}</title>
 <style>
   body { font-family: system-ui, sans-serif; color: #111; max-width: 720px; margin: 40px auto; padding: 24px; }
-  .header { display: flex; justify-content: space-between; border-bottom: 2px solid #65a30d; padding-bottom: 16px; margin-bottom: 24px; }
-  .badge { color: #65a30d; font-weight: 700; text-transform: uppercase; font-size: 12px; }
+  .header { display: flex; justify-content: space-between; border-bottom: 2px solid #059669; padding-bottom: 16px; margin-bottom: 24px; }
+  .badge { color: #059669; font-weight: 700; text-transform: uppercase; font-size: 12px; }
   table { width: 100%; border-collapse: collapse; margin-top: 20px; }
   th, td { border-bottom: 1px solid #ddd; padding: 10px 8px; text-align: left; font-size: 14px; }
   .right { text-align: right; }
@@ -158,11 +158,11 @@ function InvoicesContent() {
   const getStatusStyle = (status: string) => {
     switch (status.toLowerCase()) {
       case 'paid':
-        return 'bg-lime-950 text-lime-500 border-lime-600/30';
+        return 'bg-emerald-950 text-emerald-500 border-emerald-600/30';
       case 'overdue':
         return 'bg-red-950/50 text-red-500 border-red-900/30';
       default:
-        return 'bg-slate-900 text-slate-400 border-slate-700/50';
+        return 'bg-card text-muted-foreground border-slate-700/50';
     }
   };
 
@@ -175,7 +175,7 @@ function InvoicesContent() {
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+        <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
       </div>
     );
   }
@@ -184,13 +184,13 @@ function InvoicesContent() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">
             Billing Console
           </span>
-          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
+          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-foreground">
             Invoices & Billing
           </h1>
-          <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
+          <p className="text-xs text-muted-foreground mt-2 font-bold uppercase tracking-wide">
             Review invoices and download statements
           </p>
         </div>
@@ -198,22 +198,22 @@ function InvoicesContent() {
           variant="outline"
           size="sm"
           onClick={loadInvoices}
-          className="border-slate-800 text-slate-300 hover:bg-slate-800 rounded-none self-start sm:self-auto"
+          className="border-border text-muted-foreground hover:bg-muted rounded-none self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5 mr-2" />
           Sync Ledger
         </Button>
       </div>
 
-      <div className="flex border-b border-slate-800">
+      <div className="flex border-b border-border">
         {(['all', 'unpaid', 'paid'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`pb-3 px-6 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all ${
               activeTab === tab
-                ? 'border-lime-500 text-lime-500'
-                : 'border-transparent text-slate-500 hover:text-slate-300'
+                ? 'border-emerald-500 text-emerald-500'
+                : 'border-transparent text-slate-500 hover:text-muted-foreground'
             }`}
           >
             {tab === 'all' ? 'All Accounts' : tab === 'unpaid' ? 'Outstanding Due' : 'Settled Log'}
@@ -221,9 +221,9 @@ function InvoicesContent() {
         ))}
       </div>
 
-      <Card className="bg-slate-900 border-slate-800 rounded-none">
-        <CardHeader className="border-b border-slate-800 pb-4">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+      <Card className="bg-card border-border rounded-none">
+        <CardHeader className="border-b border-border pb-4">
+          <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
             Invoices Inventory
           </CardTitle>
           <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -240,15 +240,15 @@ function InvoicesContent() {
               {filteredInvoices.map((inv) => (
                 <div
                   key={inv.id}
-                  className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-black border border-slate-800 hover:border-slate-700 transition-colors gap-4 rounded-none"
+                  className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-background border border-border hover:border-slate-700 transition-colors gap-4 rounded-none"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="p-2.5 bg-slate-900 border border-slate-800 text-lime-500 rounded-none">
+                    <div className="p-2.5 bg-card border border-border text-emerald-500 rounded-none">
                       <FileText className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-white font-mono">
+                        <span className="text-xs font-black text-foreground font-mono">
                           {inv.invoice_number}
                         </span>
                         <span
@@ -265,7 +265,7 @@ function InvoicesContent() {
                         <span>DUE: {inv.due_date}</span>
                       </div>
                       {inv.notes && (
-                        <p className="text-[10px] text-slate-400 font-medium italic pt-1">
+                        <p className="text-[10px] text-muted-foreground font-medium italic pt-1">
                           {inv.notes}
                         </p>
                       )}
@@ -277,7 +277,7 @@ function InvoicesContent() {
                       <p className="text-xs font-bold text-slate-500 uppercase tracking-widest text-[9px]">
                         Total Invoice
                       </p>
-                      <p className="text-sm font-black text-white font-mono">
+                      <p className="text-sm font-black text-foreground font-mono">
                         ₹{Number(inv.total_amount).toLocaleString('en-IN')}
                       </p>
                     </div>
@@ -286,7 +286,7 @@ function InvoicesContent() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="w-9 h-9 rounded-none border border-slate-800 text-slate-400 hover:text-white"
+                        className="w-9 h-9 rounded-none border border-border text-muted-foreground hover:text-foreground"
                         onClick={() =>
                           downloadGstStatement(
                             inv,
@@ -302,7 +302,7 @@ function InvoicesContent() {
                       {inv.status !== 'paid' && inv.status !== 'cancelled' && (
                         <Button
                           size="sm"
-                          className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-1.5"
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-1.5"
                           onClick={() => showInvoiceDetails(inv)}
                         >
                           <CreditCard className="w-3.5 h-3.5" />
@@ -319,9 +319,9 @@ function InvoicesContent() {
       </Card>
 
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="bg-slate-900 border border-slate-800 text-white rounded-none max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="border-b border-slate-800 pb-4">
-            <DialogTitle className="text-xs font-black uppercase tracking-[0.2em] italic text-lime-500">
+        <DialogContent className="bg-card border border-border text-foreground rounded-none max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader className="border-b border-border pb-4">
+            <DialogTitle className="text-xs font-black uppercase tracking-[0.2em] italic text-emerald-500">
               Invoice details
             </DialogTitle>
             <DialogDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -331,30 +331,30 @@ function InvoicesContent() {
 
           {selectedInvoice && (
             <div className="py-6 space-y-6">
-                  <div className="p-4 bg-black border border-slate-800 space-y-4">
-                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <div className="p-4 bg-background border border-border space-y-4">
+                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                       <span>Invoice Reference</span>
-                      <span className="font-mono text-white">{selectedInvoice.invoice_number}</span>
+                      <span className="font-mono text-foreground">{selectedInvoice.invoice_number}</span>
                     </div>
-                    <div className="h-px bg-slate-800" />
+                    <div className="h-px bg-muted" />
                     <div className="space-y-1">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                         <span>Subtotal Consultancy</span>
-                        <span className="font-mono text-white">
+                        <span className="font-mono text-foreground">
                           ₹{Number(selectedInvoice.subtotal).toFixed(2)}
                         </span>
                       </div>
-                      <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                         <span>Recorded tax</span>
-                        <span className="font-mono text-white">
+                        <span className="font-mono text-foreground">
                           ₹{Number(selectedInvoice.tax_amount).toFixed(2)}
                         </span>
                       </div>
                     </div>
-                    <div className="h-px bg-slate-800" />
-                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-white">
+                    <div className="h-px bg-muted" />
+                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-foreground">
                       <span>Invoice total</span>
-                      <span className="font-mono text-lime-500 text-sm">
+                      <span className="font-mono text-emerald-500 text-sm">
                         ₹{Number(selectedInvoice.total_amount).toFixed(2)}
                       </span>
                     </div>
@@ -373,7 +373,7 @@ export default function ClientInvoices() {
     <Suspense
       fallback={
         <div className="flex h-[60vh] items-center justify-center">
-          <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+          <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
         </div>
       }
     >

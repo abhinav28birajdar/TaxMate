@@ -42,7 +42,7 @@ const complianceTypeConfig: Record<string, { color: string; abbreviation: string
 const statusColors: Record<string, string> = {
   pending: 'bg-slate-200',
   in_progress: 'bg-blue-200',
-  filed: 'bg-lime-200',
+  filed: 'bg-emerald-200',
   rejected: 'bg-red-200',
   overdue: 'bg-red-500',
 };
@@ -172,12 +172,12 @@ export default function ComplianceCalendar({
                     className={cn(
                       'min-h-24 p-2 rounded border border-slate-200 bg-white cursor-pointer transition-colors',
                       isCurrentMonth ? 'hover:bg-slate-50' : 'bg-slate-50 opacity-50',
-                      isToday && 'border-lime-600 bg-lime-50',
+                      isToday && 'border-emerald-600 bg-emerald-50',
                       hasOverdue && 'border-red-300 bg-red-50'
                     )}
                   >
                     {/* Date Number */}
-                    <div className={cn('text-xs font-bold mb-1', isToday ? 'text-lime-600' : 'text-slate-900')}>
+                    <div className={cn('text-xs font-bold mb-1', isToday ? 'text-emerald-600' : 'text-slate-900')}>
                       {format(day, 'd')}
                       {isToday && <span className="ml-1">◆</span>}
                     </div>

@@ -29,12 +29,12 @@ export default function CALedgerPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-lime-500" /> Chart of Ledger Accounts
+              <BookOpen className="w-6 h-6 text-emerald-500" /> Chart of Ledger Accounts
             </h1>
             <p className="text-sm text-slate-400">Master double-entry general ledger accounts for accounting clients</p>
           </div>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
           <Plus className="w-4 h-4" /> Add Ledger Account
         </Button>
       </div>
@@ -55,13 +55,13 @@ export default function CALedgerPage() {
             <TableBody>
               {accounts.map(a => (
                 <TableRow key={a.code} className="border-slate-800 hover:bg-slate-950/50">
-                  <TableCell className="font-mono text-xs text-lime-400 font-semibold">{a.code}</TableCell>
+                  <TableCell className="font-mono text-xs text-emerald-400 font-semibold">{a.code}</TableCell>
                   <TableCell className="font-semibold text-slate-100">{a.name}</TableCell>
                   <TableCell><Badge className="bg-slate-800 text-slate-300 border-slate-700">{a.type}</Badge></TableCell>
                   <TableCell className="text-slate-300 text-xs">{a.opening}</TableCell>
-                  <TableCell className="font-semibold text-lime-400">{a.current}</TableCell>
+                  <TableCell className="font-semibold text-emerald-400">{a.current}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" className="text-lime-400 hover:text-lime-300 hover:bg-slate-800">
+                    <Button variant="ghost" size="sm" className="text-emerald-400 hover:text-emerald-300 hover:bg-slate-800">
                       View Transactions
                     </Button>
                   </TableCell>

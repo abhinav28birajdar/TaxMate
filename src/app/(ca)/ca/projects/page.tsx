@@ -165,7 +165,7 @@ export default function CAProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-lime-600" /> CA Practice Projects & Engagements
+            <Briefcase className="w-6 h-6 text-emerald-600" /> CA Practice Projects & Engagements
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Manage multi-stage tax audits, corporate filings, and client advisory engagements.
@@ -178,7 +178,7 @@ export default function CAProjectsPage() {
           </Button>
           <Button
             onClick={() => setShowCreateModal(true)}
-            className="bg-lime-600 hover:bg-lime-500 text-white font-semibold text-xs shadow-md shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
           >
             <Plus className="w-4 h-4 mr-1.5" /> Start New Project
           </Button>
@@ -194,7 +194,7 @@ export default function CAProjectsPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">Completed</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
             {completedCount} Projects
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function CAProjectsPage() {
               variant={filter === st ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFilter(st)}
-              className={`text-xs ${filter === st ? 'bg-lime-600 hover:bg-lime-500 text-white' : ''}`}
+              className={`text-xs ${filter === st ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : ''}`}
             >
               {st.replace('_', ' ')}
             </Button>
@@ -251,11 +251,11 @@ export default function CAProjectsPage() {
             <Link
               key={p.id}
               href={`/ca/projects/${p.id}`}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-lime-500/40 transition-all block"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-emerald-500/40 transition-all block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-lime-600 dark:text-lime-400 bg-lime-600/10 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-600/10 px-2 py-0.5 rounded">
                     {p.client}
                   </span>
                   <h3 className="font-bold text-slate-900 dark:text-white text-base mt-1.5">
@@ -265,7 +265,7 @@ export default function CAProjectsPage() {
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
                     p.status === 'COMPLETED'
-                      ? 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                      ? 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30'
                   }`}
                 >
@@ -280,7 +280,7 @@ export default function CAProjectsPage() {
                 </div>
                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-lime-600 h-2 rounded-full transition-all"
+                    className="bg-emerald-600 h-2 rounded-full transition-all"
                     style={{ width: `${p.progress}%` }}
                   />
                 </div>
@@ -289,7 +289,7 @@ export default function CAProjectsPage() {
               <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
                 <span className="font-mono">{p.caseNumber || p.priority}</span>
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-lime-500" /> Due: {p.deadline}
+                  <Calendar className="w-3.5 h-3.5 text-emerald-500" /> Due: {p.deadline}
                 </span>
               </div>
             </Link>
@@ -372,7 +372,7 @@ export default function CAProjectsPage() {
                 <Button
                   type="submit"
                   disabled={creating}
-                  className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold"
                 >
                   {creating ? 'Creating...' : 'Create Project'}
                 </Button>

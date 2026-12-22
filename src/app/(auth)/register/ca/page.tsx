@@ -26,11 +26,11 @@ export default function CARegisterPage() {
       <div className="space-y-3 text-center text-xs text-slate-400">
         <p className="px-4 leading-relaxed">
           By registering, you agree to our{' '}
-          <Link href="/terms-of-service" className="text-slate-300 underline underline-offset-4 hover:text-lime-400 transition-colors">
+          <Link href="/terms-of-service" className="text-slate-300 underline underline-offset-4 hover:text-emerald-400 transition-colors">
             Terms of Service
           </Link>{' '}
           and{' '}
-          <Link href="/privacy-policy" className="text-slate-300 underline underline-offset-4 hover:text-lime-400 transition-colors">
+          <Link href="/privacy-policy" className="text-slate-300 underline underline-offset-4 hover:text-emerald-400 transition-colors">
             Privacy Policy
           </Link>.
         </p>
@@ -38,7 +38,7 @@ export default function CARegisterPage() {
         <div className="pt-2 border-t border-slate-800/60">
           <p className="text-slate-400">
             Already registered?{' '}
-            <Link href="/login" className="text-lime-400 font-bold hover:text-lime-300 underline underline-offset-4 transition-colors">
+            <Link href="/login" className="text-emerald-400 font-bold hover:text-emerald-300 underline underline-offset-4 transition-colors">
               Sign in
             </Link>
           </p>

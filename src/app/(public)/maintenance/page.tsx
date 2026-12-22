@@ -22,16 +22,14 @@ export default function PublicMaintenancePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6 relative overflow-hidden">
       {/* Background Decorative Blur */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-xl w-full space-y-8 text-center relative z-10">
         {/* Brand */}
         <div className="inline-flex items-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-lime-600 text-slate-950 font-black flex items-center justify-center text-xl shadow-lg shadow-lime-600/30">
-            T
-          </div>
+          <img src="/logo.png" alt="" className="w-10 h-10 object-contain rounded-lg" />
           <span className="font-display font-extrabold text-2xl tracking-tight">
-            Tax<span className="text-lime-400">Mate</span>
+            Tax<span className="text-emerald-400">Mate</span>
           </span>
         </div>
 
@@ -52,7 +50,7 @@ export default function PublicMaintenancePage() {
 
           <CardContent className="space-y-6 pb-8">
             <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-center gap-3 text-xs text-slate-300">
-              <Clock className="w-4 h-4 text-lime-400" />
+              <Clock className="w-4 h-4 text-emerald-400" />
               <span>Estimated Completion: <strong>2 Hours</strong></span>
             </div>
 
@@ -69,20 +67,20 @@ export default function PublicMaintenancePage() {
                     required
                     className="bg-slate-950 border-slate-800 text-slate-200"
                   />
-                  <Button type="submit" className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold shrink-0">
+                  <Button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold shrink-0">
                     Notify Me
                   </Button>
                 </div>
               </form>
             ) : (
-              <div className="p-4 rounded-xl bg-lime-500/10 border border-lime-500/30 text-lime-400 text-sm font-semibold flex items-center justify-center gap-2">
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-5 h-5" /> You will be notified when maintenance completes!
               </div>
             )}
 
             <div className="pt-4 border-t border-slate-800 text-xs text-slate-500 flex items-center justify-between">
               <span>TaxMate Platform v1.0.0</span>
-              <Link href="/login?bypass=taxmate-secret-bypass-2026" className="text-slate-400 hover:text-lime-400 transition-colors">
+              <Link href="/login?bypass=taxmate-secret-bypass-2026" className="text-slate-400 hover:text-emerald-400 transition-colors">
                 Admin Bypass Login
               </Link>
             </div>

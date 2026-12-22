@@ -27,11 +27,11 @@ export default function CANotificationSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Bell className="w-6 h-6 text-lime-500" /> Notification Channels & Alerts
+            <Bell className="w-6 h-6 text-emerald-500" /> Notification Channels & Alerts
           </h1>
           <p className="text-sm text-slate-400">Configure email, SMS, WhatsApp and FCM push notification triggers</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2" onClick={handleSave}>
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2" onClick={handleSave}>
           <Save className="w-4 h-4" /> Save Preferences
         </Button>
       </div>

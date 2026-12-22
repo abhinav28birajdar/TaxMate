@@ -102,7 +102,7 @@ export async function sendVerificationEmail(
         <h2>Welcome to Taxmate, ${name}!</h2>
         <p>Please verify your email to activate your account.</p>
         <p>
-          <a href="${verificationLink}" style="background-color: #65a30d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="${verificationLink}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Verify Email
           </a>
         </p>
@@ -145,7 +145,7 @@ export async function sendPasswordResetEmail(
         <p>Hi ${name},</p>
         <p>We received a request to reset your password. Click the link below to create a new password.</p>
         <p>
-          <a href="${resetLink}" style="background-color: #65a30d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="${resetLink}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Reset Password
           </a>
         </p>
@@ -187,7 +187,7 @@ export async function sendOTPEmail(
         <h2>Verification Code</h2>
         <p>Hi ${name},</p>
         <p>Your verification code is:</p>
-        <h3 style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #65a30d;">${otp}</h3>
+        <h3 style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #059669;">${otp}</h3>
         <p style="color: #666; font-size: 12px;">This code expires in 10 minutes.</p>
       `,
     });

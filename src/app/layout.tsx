@@ -8,6 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "TaxMate - Professional Tax & Accounting Management Platform",
   description: "Connect with verified Chartered Accountants for professional financial services, tax planning, GST, and compliance solutions.",
+  icons: { icon: "/taxmate-icon.png", apple: "/taxmate-icon.png" },
   keywords: ["chartered accountant", "tax consultation", "GST filing", "ITR filing", "financial services", "CA marketplace"],
   authors: [{ name: "TaxMate" }],
   creator: "TaxMate",

@@ -207,7 +207,7 @@ export default function ClientForm({
       <div className="flex gap-3 pt-6 border-t">
         <Button
           type="submit"
-          className="bg-lime-600 hover:bg-lime-700 text-white"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white"
           disabled={isLoading}
         >
           {isLoading ? (

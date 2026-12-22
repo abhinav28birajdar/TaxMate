@@ -71,7 +71,7 @@ export default function PortalLoginPage() {
         <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 relative overflow-hidden">
             {/* Background design elements */}
             <div className="absolute inset-0 z-0 pointer-events-none opacity-10">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-lime-600 rounded-full blur-[140px]" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-600 rounded-full blur-[140px]" />
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#334155_1px,transparent_1px),linear-gradient(to_bottom,#334155_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
             </div>
 
@@ -83,36 +83,36 @@ export default function PortalLoginPage() {
             >
                 {/* Tech logo frame */}
                 <div className="flex justify-center mb-6">
-                    <div className="relative w-12 h-12 bg-lime-600/10 border border-lime-600/30 rounded flex items-center justify-center">
-                        <KeyRound className="w-5 h-5 text-lime-500" />
-                        <div className="absolute -top-1 -left-1 w-1.5 h-1.5 border-t border-l border-lime-600" />
-                        <div className="absolute -bottom-1 -right-1 w-1.5 h-1.5 border-b border-r border-lime-600" />
+                    <div className="relative w-12 h-12 bg-emerald-600/10 border border-emerald-600/30 rounded flex items-center justify-center">
+                        <KeyRound className="w-5 h-5 text-emerald-500" />
+                        <div className="absolute -top-1 -left-1 w-1.5 h-1.5 border-t border-l border-emerald-600" />
+                        <div className="absolute -bottom-1 -right-1 w-1.5 h-1.5 border-b border-r border-emerald-600" />
                     </div>
                 </div>
 
                 <div className="text-center mb-8">
                     <h1 className="text-2xl font-black uppercase tracking-[0.2em] italic text-foreground">
-                        TaxMate <span className="text-lime-500">Client Portal</span>
+                        TaxMate <span className="text-emerald-500">Client Portal</span>
                     </h1>
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-2">
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-2">
                         SECURED CLIENT VERIFICATION GATEWAY
                     </p>
                 </div>
 
-                <div className="relative bg-slate-900 border border-slate-800 p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+                <div className="relative bg-card border border-border p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)]">
                     {/* Glowing corners */}
-                    <div className="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-lime-600" />
-                    <div className="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-lime-600" />
-                    <div className="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-lime-600" />
-                    <div className="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-lime-600" />
+                    <div className="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-emerald-600" />
+                    <div className="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-emerald-600" />
+                    <div className="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-emerald-600" />
+                    <div className="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-emerald-600" />
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-wider text-slate-300">
+                            <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
                                 ENTER USER EMAIL
                             </Label>
                             <div className="relative group">
-                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-lime-500 transition-colors" />
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-500 transition-colors" />
                                 <Input
                                     id="email"
                                     type="email"
@@ -120,22 +120,22 @@ export default function PortalLoginPage() {
                                     required
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                    className="bg-black border-slate-800 focus:border-lime-600/50 pl-10 h-11 rounded-none text-xs text-white tracking-wide placeholder:text-slate-600 transition-all font-sans"
+                                    className="bg-background border-border focus:border-emerald-600/50 pl-10 h-11 rounded-none text-xs text-foreground tracking-wide placeholder:text-slate-600 transition-all font-sans"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
                             <div className="flex justify-between items-center">
-                                <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-wider text-slate-300">
+                                <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
                                     ENTER PIN / PASSWORD
                                 </Label>
-                                <Link href="/forgot-password" className="text-[10px] font-black uppercase tracking-widest text-lime-500 hover:text-lime-400 transition-colors">
+                                <Link href="/forgot-password" className="text-[10px] font-black uppercase tracking-widest text-emerald-500 hover:text-emerald-700 dark:text-emerald-400 transition-colors">
                                     FORGOT PASSWORD?
                                 </Link>
                             </div>
                             <div className="relative group">
-                                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-lime-500 transition-colors" />
+                                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-500 transition-colors" />
                                 <Input
                                     id="password"
                                     type="password"
@@ -143,7 +143,7 @@ export default function PortalLoginPage() {
                                     required
                                     value={formData.password}
                                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                    className="bg-black border-slate-800 focus:border-lime-600/50 pl-10 h-11 rounded-none text-xs text-white tracking-wide placeholder:text-slate-600 transition-all font-sans"
+                                    className="bg-background border-border focus:border-emerald-600/50 pl-10 h-11 rounded-none text-xs text-foreground tracking-wide placeholder:text-slate-600 transition-all font-sans"
                                 />
                             </div>
                         </div>
@@ -151,7 +151,7 @@ export default function PortalLoginPage() {
                         <Button 
                             type="submit" 
                             disabled={loading}
-                            className="w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2"
+                            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2"
                         >
                             {loading ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -164,10 +164,10 @@ export default function PortalLoginPage() {
                         </Button>
                     </form>
 
-                    <div className="mt-8 pt-6 border-t border-slate-800 text-center">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="mt-8 pt-6 border-t border-border text-center">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                             CA PRACTICE OWNER?{' '}
-                            <Link href="/login" className="text-lime-500 hover:text-lime-400 font-black underline transition-colors ml-1">
+                            <Link href="/login" className="text-emerald-500 hover:text-emerald-700 dark:text-emerald-400 font-black underline transition-colors ml-1">
                                 GO TO OPERATOR PORTAL
                             </Link>
                         </p>
@@ -176,7 +176,7 @@ export default function PortalLoginPage() {
 
                 {/* Footer status */}
                 <div className="mt-6 flex items-center justify-center gap-2 text-slate-500">
-                    <div className="w-1.5 h-1.5 bg-lime-500 rounded-full animate-pulse" />
+                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                     <span className="text-[9px] font-black uppercase tracking-[0.2em] italic">
                         TAX_GATEWAY_NODE_ONLINE: V2.1.0
                     </span>

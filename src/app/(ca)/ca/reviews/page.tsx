@@ -51,7 +51,7 @@ export default function CAReviewsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Star className="w-6 h-6 text-lime-600 fill-lime-600" /> Client Reviews & Reputation
+            <Star className="w-6 h-6 text-emerald-600 fill-emerald-600" /> Client Reviews & Reputation
             Ratings
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -64,17 +64,17 @@ export default function CAReviewsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 bg-lime-600/10 border border-lime-600/20 rounded-2xl flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-lime-600 text-white font-black flex items-center justify-center text-xl shadow-md shadow-lime-600/30">
+        <div className="p-4 bg-emerald-600/10 border border-emerald-600/20 rounded-2xl flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xl shadow-md shadow-emerald-600/30">
             {avgRating > 0 ? avgRating : '—'}
           </div>
           <div>
-            <div className="flex text-lime-600 dark:text-lime-400">
+            <div className="flex text-emerald-600 dark:text-emerald-400">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
                   className={`w-3.5 h-3.5 ${
-                    i < Math.round(avgRating) ? 'fill-lime-500 text-lime-500' : 'text-slate-600'
+                    i < Math.round(avgRating) ? 'fill-emerald-500 text-emerald-500' : 'text-slate-600'
                   }`}
                 />
               ))}
@@ -94,14 +94,14 @@ export default function CAReviewsPage() {
 
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">5-Star Ratings</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
             {fiveStarCount}
           </div>
         </div>
 
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">Verification Status</span>
-          <div className="text-sm font-extrabold text-lime-600 dark:text-lime-400 flex items-center gap-1.5 mt-2">
+          <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-2">
             <ShieldCheck className="w-4 h-4" /> ICAI Directory Enabled
           </div>
         </div>
@@ -124,13 +124,13 @@ export default function CAReviewsPage() {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-lime-600/20 text-lime-600 font-bold flex items-center justify-center text-sm border border-lime-500/30">
+                  <div className="w-10 h-10 rounded-full bg-emerald-600/20 text-emerald-600 font-bold flex items-center justify-center text-sm border border-emerald-500/30">
                     {r.clientName.charAt(0).toUpperCase()}
                   </div>
                   <div>
                     <h4 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
                       {r.clientName}
-                      {r.isVerified && <ShieldCheck className="w-4 h-4 text-lime-600" />}
+                      {r.isVerified && <ShieldCheck className="w-4 h-4 text-emerald-600" />}
                     </h4>
                     {r.title && <p className="text-xs text-slate-400">{r.title}</p>}
                   </div>
@@ -138,7 +138,7 @@ export default function CAReviewsPage() {
                 <div className="flex items-center gap-2">
                   <div className="flex">
                     {[...Array(Math.min(5, Math.max(1, r.rating)))].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-lime-500 text-lime-500" />
+                      <Star key={i} className="w-4 h-4 fill-emerald-500 text-emerald-500" />
                     ))}
                   </div>
                   <span className="text-xs text-slate-400 font-semibold">{r.date}</span>

@@ -55,7 +55,7 @@ export default function ClientCompliancePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <Calendar className="w-6 h-6 text-lime-600" /> Compliance Calendar & Due Dates
+          <Calendar className="w-6 h-6 text-emerald-600" /> Compliance Calendar & Due Dates
         </h1>
         <p className="text-xs text-slate-500 mt-1">Automatic statutory compliance schedule for GST, Income Tax, Advance Tax, and TDS.</p>
       </div>
@@ -69,7 +69,7 @@ export default function ClientCompliancePage() {
           return (
           <div key={deadline.id} className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-lime-600/10 text-lime-600 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
                 <Calendar className="w-5 h-5" />
               </div>
               <div>
@@ -81,7 +81,7 @@ export default function ClientCompliancePage() {
             <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
               urgency === 'HIGH' || daysLeft <= 3
                 ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                : 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                : 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
             }`}>
               {daysLeft < 0 ? 'Overdue' : `${daysLeft} Days`}
             </span>

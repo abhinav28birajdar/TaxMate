@@ -107,7 +107,7 @@ export default function ClientProjectDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-6 h-6 animate-spin mr-2 text-lime-500" /> Loading engagement...
+        <RefreshCw className="w-6 h-6 animate-spin mr-2 text-emerald-500" /> Loading engagement...
       </div>
     );
   }
@@ -146,7 +146,7 @@ export default function ClientProjectDetailPage() {
             </p>
           </div>
         </div>
-        <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 uppercase px-3 py-1">
+        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 uppercase px-3 py-1">
           {project.status.replace(/_/g, ' ')}
         </Badge>
       </div>
@@ -159,9 +159,9 @@ export default function ClientProjectDetailPage() {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>Overall Engagement Completion</span>
-            <span className="font-bold text-lime-400">{project.progress}%</span>
+            <span className="font-bold text-emerald-400">{project.progress}%</span>
           </div>
-          <Progress value={project.progress} className="h-2 bg-slate-950 [&>div]:bg-lime-600" />
+          <Progress value={project.progress} className="h-2 bg-slate-950 [&>div]:bg-emerald-600" />
         </div>
 
         <div className="space-y-3 border-t border-slate-800 pt-4">
@@ -189,7 +189,7 @@ export default function ClientProjectDetailPage() {
                   <Badge
                     className={`text-xs ${
                       t.status === 'completed'
-                        ? 'bg-lime-600/20 text-lime-400 border-lime-500/30'
+                        ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'
                         : t.status === 'in_progress'
                           ? 'bg-orange-500/20 text-orange-400 border-orange-500/30'
                           : 'bg-slate-800 text-slate-400'

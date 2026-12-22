@@ -22,20 +22,20 @@ export default function ClientNetWorthDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-lime-600" /> Wealth & Net Worth Tracker
+            <Wallet className="w-6 h-6 text-emerald-600" /> Wealth & Net Worth Tracker
           </h1>
           <p className="text-xs text-slate-500 mt-1">Consolidated view of real estate, stocks, bank deposits, gold, and loan liabilities.</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
           <Plus className="w-4 h-4 mr-1.5" /> Add Asset / Loan
         </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 bg-lime-600/10 border border-lime-600/20 rounded-2xl">
-          <span className="text-xs font-bold text-lime-700 dark:text-lime-400">Total Net Worth</span>
+        <div className="p-5 bg-emerald-600/10 border border-emerald-600/20 rounded-2xl">
+          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">Total Net Worth</span>
           <div className="text-3xl font-black text-slate-900 dark:text-white mt-1">₹85,50,000</div>
-          <span className="text-[11px] text-lime-600 dark:text-lime-400 flex items-center gap-1 mt-1 font-semibold">
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1 font-semibold">
             <ArrowUpRight className="w-3.5 h-3.5" /> +14.2% YoY Growth
           </span>
         </div>

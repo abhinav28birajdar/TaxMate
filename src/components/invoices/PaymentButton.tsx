@@ -150,7 +150,7 @@ export function PaymentButton({
           email: clientEmail,
         },
         theme: {
-          color: '#65a30d',
+          color: '#059669',
         },
       };
 
@@ -174,19 +174,19 @@ export function PaymentButton({
 
   // Variant classes
   const variantClasses = {
-    primary: 'bg-lime-600 hover:bg-lime-700 text-white',
+    primary: 'bg-emerald-600 hover:bg-emerald-700 text-white',
     secondary: 'bg-slate-600 hover:bg-slate-700 text-white',
-    outline: 'border-2 border-lime-600 text-lime-600 hover:bg-lime-50',
+    outline: 'border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50',
   };
 
   // Status-based rendering
   if (paymentStatus === 'success') {
     return (
-      <div className={cn('flex items-center gap-2 p-3 bg-lime-50 rounded border border-lime-300', className)}>
-        <CheckCircle className="w-5 h-5 text-lime-600" />
+      <div className={cn('flex items-center gap-2 p-3 bg-emerald-50 rounded border border-emerald-300', className)}>
+        <CheckCircle className="w-5 h-5 text-emerald-600" />
         <div>
-          <p className="font-semibold text-lime-900">Payment Successful!</p>
-          <p className="text-sm text-lime-700">Transaction completed</p>
+          <p className="font-semibold text-emerald-900">Payment Successful!</p>
+          <p className="text-sm text-emerald-700">Transaction completed</p>
         </div>
       </div>
     );

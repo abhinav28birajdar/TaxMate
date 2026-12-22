@@ -13,7 +13,7 @@ export function PaymentMethods() {
       <ul className="my-3 flex flex-wrap gap-2">
         {methods.map(({ name, Icon }) => (
           <li key={name} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200">
-            <Icon aria-hidden="true" className="h-4 w-4 text-lime-400" />
+            <Icon aria-hidden="true" className="h-4 w-4 text-emerald-400" />
             {name}
           </li>
         ))}

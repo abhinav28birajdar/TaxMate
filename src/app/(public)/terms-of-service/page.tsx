@@ -8,7 +8,7 @@ export default function TermsOfServicePage() {
 
       <main className="flex-1 container mx-auto px-4 py-12 max-w-4xl space-y-8">
         <div className="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-lime-600">
+          <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
             <FileText className="w-4 h-4" /> SaaS Master Service Agreement
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight">Terms of Service</h1>
@@ -28,7 +28,7 @@ export default function TermsOfServicePage() {
 
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">3. Platform Contact</h3>
           <p>
-            For legal notices, email <strong className="text-lime-600">support@taxmate.app</strong>.
+            For legal notices, email <strong className="text-emerald-600">support@taxmate.app</strong>.
           </p>
         </div>
       </main>

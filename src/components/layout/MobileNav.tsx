@@ -72,9 +72,7 @@ export default function MobileNav() {
       <SheetContent side="left" className="w-56 p-0">
         <SheetHeader className="h-16 border-b border-slate-200 flex items-center px-4">
           <Link href="/dashboard" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-            <div className="w-8 h-8 bg-lime-600 rounded-lg flex items-center justify-center text-white font-bold">
-              T
-            </div>
+            <img src="/logo.png" alt="" className="w-8 h-8 object-contain rounded-lg" />
             <span className="font-bold text-slate-900">TaxMate</span>
           </Link>
         </SheetHeader>
@@ -87,7 +85,7 @@ export default function MobileNav() {
               className={cn(
                 'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors',
                 isActive(item.href)
-                  ? 'bg-lime-50 text-lime-600 font-medium'
+                  ? 'bg-emerald-50 text-emerald-600 font-medium'
                   : 'text-slate-600 hover:bg-slate-50'
               )}
               onClick={() => setOpen(false)}

@@ -284,6 +284,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         });
 
         if (signUpError) {
+          if (signUpError.code === 'over_email_send_rate_limit' || /email rate limit/i.test(signUpError.message)) {
+            const message = 'Email sending is temporarily limited. Check your inbox and spam folder before retrying in an hour.';
+            toast.error(message);
+            throw new Error(message);
+          }
           if (signUpError.message.includes('User already registered')) {
             toast.error('This email is already registered. Try logging in.');
           } else {

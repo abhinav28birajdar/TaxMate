@@ -37,7 +37,7 @@ export default function AdminForgotPasswordPage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-slate-900 border-slate-800 p-6 sm:p-8 space-y-6">
-        <Link href="/admin-login" className="inline-flex items-center text-xs text-slate-400 hover:text-lime-400">
+        <Link href="/admin-login" className="inline-flex items-center text-xs text-slate-400 hover:text-emerald-400">
           <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to Admin Login
         </Link>
 
@@ -49,8 +49,8 @@ export default function AdminForgotPasswordPage() {
         </div>
 
         {sent ? (
-          <div className="p-5 rounded-2xl bg-lime-600/10 border border-lime-500/30 text-center space-y-3">
-            <CheckCircle2 className="w-9 h-9 text-lime-400 mx-auto" />
+          <div className="p-5 rounded-2xl bg-emerald-600/10 border border-emerald-500/30 text-center space-y-3">
+            <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
             <p className="text-sm font-semibold text-slate-100">Check Your Inbox</p>
             <p className="text-xs text-slate-400">
               If an administrator account matches <strong className="text-slate-200">{email}</strong>, a recovery link has been dispatched.
@@ -72,7 +72,7 @@ export default function AdminForgotPasswordPage() {
                 />
               </div>
             </div>
-            <Button type="submit" disabled={loading} className="w-full bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold">
+            <Button type="submit" disabled={loading} className="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold">
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending Link...

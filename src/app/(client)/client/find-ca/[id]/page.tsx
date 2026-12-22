@@ -100,7 +100,7 @@ export default function ClientCADetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-6 h-6 animate-spin mr-2 text-lime-500" /> Loading practitioner profile...
+        <RefreshCw className="w-6 h-6 animate-spin mr-2 text-emerald-500" /> Loading practitioner profile...
       </div>
     );
   }
@@ -133,7 +133,7 @@ export default function ClientCADetailPage() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              {ca.name} <ShieldCheck className="w-5 h-5 text-lime-400" />
+              {ca.name} <ShieldCheck className="w-5 h-5 text-emerald-400" />
             </h1>
             <p className="text-sm text-slate-400 flex items-center gap-2">
               <Building2 className="w-3.5 h-3.5" /> {ca.firm} | {ca.membershipNo}
@@ -145,7 +145,7 @@ export default function ClientCADetailPage() {
           onClick={toggleBookmark}
           className="border-slate-800 text-slate-200 hover:bg-slate-800 self-start sm:self-auto"
         >
-          <Bookmark className={`w-4 h-4 mr-2 ${bookmarked ? 'fill-lime-400 text-lime-400' : ''}`} />
+          <Bookmark className={`w-4 h-4 mr-2 ${bookmarked ? 'fill-emerald-400 text-emerald-400' : ''}`} />
           {bookmarked ? 'Bookmarked' : 'Save Bookmark'}
         </Button>
       </div>
@@ -159,13 +159,13 @@ export default function ClientCADetailPage() {
           <div>
             <span className="text-slate-400 text-xs block">Location</span>
             <span className="font-semibold text-slate-100 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-lime-500" /> {ca.location}
+              <MapPin className="w-3.5 h-3.5 text-emerald-500" /> {ca.location}
             </span>
           </div>
           <div>
             <span className="text-slate-400 text-xs block">Rating</span>
-            <span className="font-bold text-lime-400 flex items-center gap-1">
-              <Star className="w-4 h-4 fill-lime-400" /> {ca.rating} ({ca.reviewsCount} reviews)
+            <span className="font-bold text-emerald-400 flex items-center gap-1">
+              <Star className="w-4 h-4 fill-emerald-400" /> {ca.rating} ({ca.reviewsCount} reviews)
             </span>
           </div>
           <div>
@@ -183,7 +183,7 @@ export default function ClientCADetailPage() {
           <h3 className="text-base font-semibold text-slate-100">Specializations</h3>
           <div className="flex flex-wrap gap-2">
             {ca.specializations.map((s, idx) => (
-              <Badge key={idx} className="bg-slate-800 text-lime-400 border-slate-700 py-1 px-3">
+              <Badge key={idx} className="bg-slate-800 text-emerald-400 border-slate-700 py-1 px-3">
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> {s}
               </Badge>
             ))}
@@ -200,7 +200,7 @@ export default function ClientCADetailPage() {
                     <p className="text-sm font-medium text-slate-100">{srv.name}</p>
                     <p className="text-xs text-slate-500">Turnaround: {srv.tat}</p>
                   </div>
-                  <span className="text-sm font-bold text-lime-400">{srv.price}</span>
+                  <span className="text-sm font-bold text-emerald-400">{srv.price}</span>
                 </div>
               ))}
             </div>
@@ -215,7 +215,7 @@ export default function ClientCADetailPage() {
                 <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-sm space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-200">{rev.author}</span>
-                    <span className="text-xs text-lime-400 font-bold">{rev.rating} ★ • {rev.date}</span>
+                    <span className="text-xs text-emerald-400 font-bold">{rev.rating} ★ • {rev.date}</span>
                   </div>
                   <p className="text-xs text-slate-400 italic">{rev.comment}</p>
                 </div>
@@ -226,7 +226,7 @@ export default function ClientCADetailPage() {
 
         <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
           <Link href={`/client/hire/${ca.id}`}>
-            <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2 py-5 px-6">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2 py-5 px-6">
               <Send className="w-4 h-4" /> Send Engagement Hire Request
             </Button>
           </Link>

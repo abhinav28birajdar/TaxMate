@@ -95,7 +95,7 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
           {/* Quick Add Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" className="bg-lime-600 hover:bg-lime-700 text-white">
+              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
                 <Plus className="w-4 h-4 mr-1" />
                 <span className="hidden sm:inline">New</span>
               </Button>
@@ -126,7 +126,7 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
               <Button variant="ghost" size="sm" className="relative">
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-lime-600 rounded-full" />
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-emerald-600 rounded-full" />
                 )}
               </Button>
             </PopoverTrigger>
@@ -134,7 +134,7 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
               <div className="flex items-center justify-between p-4 border-b">
                 <h3 className="font-semibold text-slate-900">Notifications</h3>
                 {unreadCount > 0 && (
-                  <span className="text-xs bg-lime-100 text-lime-600 px-2 py-1 rounded-full">
+                  <span className="text-xs bg-emerald-100 text-emerald-600 px-2 py-1 rounded-full">
                     {unreadCount} new
                   </span>
                 )}
@@ -146,7 +146,7 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
                       key={notif.id}
                       className={cn(
                         'px-4 py-3 border-b text-sm hover:bg-slate-50 cursor-pointer transition',
-                        !notif.is_read && 'bg-lime-50'
+                        !notif.is_read && 'bg-emerald-50'
                       )}
                     >
                       <p className="font-medium text-slate-900">{notif.title}</p>
@@ -174,9 +174,9 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
+              <Sun className="text-amber-400 w-4 h-4" />
             ) : (
-              <Moon className="w-4 h-4" />
+              <Moon className="text-emerald-700 w-4 h-4" />
             )}
           </Button>
 
@@ -184,7 +184,7 @@ export default function Header({ title, subtitle, showSearch = true }: HeaderPro
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="ml-2">
-                <div className="w-8 h-8 rounded-full bg-lime-100 text-lime-600 font-semibold flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-semibold flex items-center justify-center">
                   {(user?.email?.charAt(0) || 'U').toUpperCase()}
                 </div>
               </Button>

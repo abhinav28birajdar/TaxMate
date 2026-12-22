@@ -17,7 +17,7 @@ export default function AdminAuditLogsPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-          <Shield className="w-6 h-6 text-lime-500" /> Security & System Audit Trail
+          <Shield className="w-6 h-6 text-emerald-500" /> Security & System Audit Trail
         </h1>
         <p className="text-sm text-slate-400">Immutable audit logs for compliance verification and security monitoring</p>
       </div>
@@ -37,7 +37,7 @@ export default function AdminAuditLogsPage() {
             <TableBody>
               {logs.map(l => (
                 <TableRow key={l.id} className="border-slate-800 hover:bg-slate-950/50">
-                  <TableCell><Badge className="bg-slate-800 text-lime-400 border-slate-700 font-mono text-xs">{l.action}</Badge></TableCell>
+                  <TableCell><Badge className="bg-slate-800 text-emerald-400 border-slate-700 font-mono text-xs">{l.action}</Badge></TableCell>
                   <TableCell className="font-semibold text-slate-100">{l.user}</TableCell>
                   <TableCell className="font-mono text-xs text-slate-400">{l.ip}</TableCell>
                   <TableCell className="text-slate-300 text-xs font-mono">{l.resource}</TableCell>

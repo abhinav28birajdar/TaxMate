@@ -96,7 +96,7 @@ export default function MessageBubble({
           className={cn(
             'rounded-lg p-3 break-words',
             isOwn
-              ? 'bg-lime-600 text-white rounded-br-none'
+              ? 'bg-emerald-600 text-white rounded-br-none'
               : 'bg-slate-100 text-slate-900 rounded-bl-none'
           )}
         >
@@ -112,7 +112,7 @@ export default function MessageBubble({
                 className={cn(
                   'flex items-center justify-between p-2 rounded border text-xs',
                   isOwn
-                    ? 'bg-lime-100 border-lime-300'
+                    ? 'bg-emerald-100 border-emerald-300'
                     : 'bg-slate-100 border-slate-300'
                 )}
               >
@@ -142,7 +142,7 @@ export default function MessageBubble({
                 className={cn(
                   'px-2 py-0.5 rounded-full text-xs font-medium',
                   isOwn
-                    ? 'bg-lime-700 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-slate-200 text-slate-700'
                 )}
               >

@@ -25,7 +25,7 @@ export default function CAApprovalsPage() {
     <div className="space-y-6 text-slate-100">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-lime-400" /> CA Verification & Approvals
+          <ShieldCheck className="w-6 h-6 text-emerald-400" /> CA Verification & Approvals
         </h1>
         <p className="text-xs text-slate-400 mt-1">Review ICAI membership certificates, PAN verification, and grant CA access.</p>
       </div>
@@ -47,14 +47,14 @@ export default function CAApprovalsPage() {
               <tr key={app.id} className="hover:bg-slate-800/40 transition-colors">
                 <td className="py-3.5 px-4 font-bold text-white">{app.name}</td>
                 <td className="py-3.5 px-4">{app.firm}</td>
-                <td className="py-3.5 px-4 font-mono font-bold text-lime-400">{app.membership}</td>
+                <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">{app.membership}</td>
                 <td className="py-3.5 px-4 font-mono">{app.pan}</td>
                 <td className="py-3.5 px-4">{app.exp}</td>
                 <td className="py-3.5 px-4 text-right flex justify-end gap-2">
                   <Button size="sm" variant="outline" className="text-xs border-slate-700 text-slate-300">
                     <Eye className="w-3.5 h-3.5 mr-1" /> View ICAI Cert
                   </Button>
-                  <Button size="sm" onClick={() => handleApprove(app.id, app.name)} className="bg-lime-600 hover:bg-lime-500 text-white text-xs">
+                  <Button size="sm" onClick={() => handleApprove(app.id, app.name)} className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs">
                     <Check className="w-3.5 h-3.5 mr-1" /> Approve
                   </Button>
                   <Button size="sm" onClick={() => handleReject(app.id, app.name)} variant="destructive" className="text-xs">

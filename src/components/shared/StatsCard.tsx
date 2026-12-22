@@ -40,7 +40,7 @@ export default function StatsCard({
               <div
                 className={cn(
                   'flex items-center gap-1 text-xs font-medium',
-                  trend === 'up' ? 'text-lime-600' : trend === 'down' ? 'text-red-600' : 'text-slate-500'
+                  trend === 'up' ? 'text-emerald-600' : trend === 'down' ? 'text-red-600' : 'text-slate-500'
                 )}
               >
                 {trend === 'up' ? (
@@ -55,7 +55,7 @@ export default function StatsCard({
           {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
         </div>
         {icon && (
-          <div className="ml-4 p-3 rounded-lg bg-lime-50 text-lime-600 flex-shrink-0">
+          <div className="ml-4 p-3 rounded-lg bg-emerald-50 text-emerald-600 flex-shrink-0">
             {icon}
           </div>
         )}

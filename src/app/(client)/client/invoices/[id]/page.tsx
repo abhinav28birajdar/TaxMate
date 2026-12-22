@@ -83,7 +83,7 @@ export default function ClientInvoiceDetailPage() {
     const html = `<!doctype html>
 <html><head><meta charset="utf-8"><title>${invoice.invoice_number}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:740px;margin:40px auto;padding:24px;color:#111}
-.top{display:flex;justify-content:space-between;border-bottom:2px solid #65a30d;padding-bottom:14px;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:20px}
 table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left}
 .right{text-align:right}.total{font-weight:700;font-size:16px}</style></head>
 <body>
@@ -182,7 +182,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1p
           </div>
           <div className="text-right">
             <span className="text-slate-400 block text-xs">Due Date</span>
-            <span className="font-semibold text-lime-400">
+            <span className="font-semibold text-emerald-400">
               {invoice.due_date ? new Date(invoice.due_date).toLocaleDateString('en-IN') : 'Upon receipt'}
             </span>
           </div>
@@ -218,7 +218,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1p
           </div>
           <div className="flex justify-between text-lg font-bold text-slate-100 pt-2 border-t border-slate-800">
             <span>{isPaid ? 'Total Paid' : 'Grand Total Due'}</span>
-            <span className="text-lime-400 font-mono">₹{total.toLocaleString('en-IN')}</span>
+            <span className="text-emerald-400 font-mono">₹{total.toLocaleString('en-IN')}</span>
           </div>
         </div>
 
@@ -228,7 +228,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1p
             onClick={handleDownloadStatement}
             className="border-slate-800 text-slate-300 gap-2"
           >
-            <Download className="w-4 h-4 text-lime-500" /> Download Invoice
+            <Download className="w-4 h-4 text-emerald-500" /> Download Invoice
           </Button>
           {!isPaid && (
             <PaymentMethods />

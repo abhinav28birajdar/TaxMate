@@ -69,7 +69,7 @@ export default function AdminPaymentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-lime-500" /> Platform Payments
+            <CreditCard className="w-6 h-6 text-emerald-500" /> Platform Payments
           </h1>
           <p className="text-sm text-slate-400">Settled Volume: ₹{totalVolume.toLocaleString('en-IN')}</p>
         </div>
@@ -98,7 +98,7 @@ export default function AdminPaymentsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={7} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading transactions...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading transactions...
                   </TableCell>
                 </TableRow>
               ) : payments.length === 0 ? (
@@ -110,7 +110,7 @@ export default function AdminPaymentsPage() {
               ) : (
                 payments.map((p) => (
                   <TableRow key={p.id} className="border-slate-800 hover:bg-slate-950/50">
-                    <TableCell className="font-mono text-xs text-lime-400">{p.txId}</TableCell>
+                    <TableCell className="font-mono text-xs text-emerald-400">{p.txId}</TableCell>
                     <TableCell className="text-xs text-slate-200">{p.clientName}</TableCell>
                     <TableCell className="text-xs text-slate-300">{p.caName}</TableCell>
                     <TableCell className="font-mono text-slate-100 font-semibold">
@@ -118,11 +118,11 @@ export default function AdminPaymentsPage() {
                     </TableCell>
                     <TableCell className="text-xs text-slate-400">{p.gateway}</TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700 text-[10px]">{p.status}</Badge>
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700 text-[10px]">{p.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       {p.status === 'PENDING' && (
-                        <Button size="sm" variant="outline" onClick={() => handleMarkReconciled(p.id, 'COMPLETED')} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handleMarkReconciled(p.id, 'COMPLETED')} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Reconcile
                         </Button>
                       )}

@@ -16,7 +16,7 @@ export default function ClientExpensesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-lime-600" /> Business Expenses & Receipt OCR
+            <Receipt className="w-6 h-6 text-emerald-600" /> Business Expenses & Receipt OCR
           </h1>
           <p className="text-xs text-slate-500 mt-1">Track business deductions and automatically scan receipts using AI OCR.</p>
         </div>
@@ -24,7 +24,7 @@ export default function ClientExpensesPage() {
           <Button variant="outline" className="text-xs">
             <Camera className="w-4 h-4 mr-1.5" /> Quick Receipt Scan
           </Button>
-          <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+          <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
             <Plus className="w-4 h-4 mr-1.5" /> Log Expense
           </Button>
         </div>
@@ -49,7 +49,7 @@ export default function ClientExpensesPage() {
                 <td className="py-3.5 px-4">{exp.date}</td>
                 <td className="py-3.5 px-4 font-mono font-extrabold text-slate-900 dark:text-white">{exp.amount}</td>
                 <td className="py-3.5 px-4">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-600/20 text-lime-600 dark:text-lime-400 border border-lime-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                     <Sparkles className="w-3 h-3 inline mr-1" /> {exp.status}
                   </span>
                 </td>

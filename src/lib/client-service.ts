@@ -1,4 +1,3 @@
-import { randomBytes } from 'crypto';
 import { getServiceClient } from '@/lib/backend/supabase';
 
 export const clientService = {
@@ -32,59 +31,25 @@ export const clientService = {
     const adminClient = getServiceClient();
     const supabase = getServiceClient();
 
-    // 1. Get CA's organization_id (or auto-provision firm org if absent)
-    const { data: caProfile } = await supabase
-      .from('profiles')
-      .select('organization_id, full_name, email')
-      .eq('id', caId)
-      .maybeSingle();
-
-    let orgId = caProfile?.organization_id || null;
-    if (!orgId) {
-      const { data: createdOrg, error: orgError } = await adminClient
-        .from('organizations')
-        .insert({
-          name: `${caProfile?.full_name || 'TaxMate CA'} Practice`,
-          email: caProfile?.email || undefined,
-        })
-        .select('id')
-        .single();
-      if (orgError || !createdOrg?.id) {
-        throw new Error(`CA organization not found and auto-creation failed: ${orgError?.message || 'Empty ID'}`);
-      }
-      orgId = createdOrg.id;
-      await adminClient.from('profiles').update({ organization_id: orgId }).eq('id', caId);
-    }
-
-    // 2. Create profile in auth if portal access requested
-    let portalUserId = null;
-    if (data.portalAccess && data.email) {
-      const tempPassword = `${randomBytes(12).toString('hex')}Aa1!`;
-      const { data: userAuth, error: authError } = await adminClient.auth.admin.createUser({
-        email: data.email,
-        password: tempPassword,
-        email_confirm: false,
-        app_metadata: {
-          role: 'CLIENT',
-        },
-        user_metadata: {
-          role: 'CLIENT',
-          name: data.fullName,
-          organization_id: orgId,
-        },
+    if (!data.fullName?.trim() || !data.email?.trim()) throw new Error('Name and email are required.');
+    const { data: owner, error: ownerError } = await supabase.from('users').select('id').eq('id', caId).maybeSingle();
+    if (ownerError || !owner) throw new Error('Your practice profile needs to be linked before adding clients.');
+    let portalUserId: string | null = null;
+    if (data.portalAccess) {
+      const { data: invitation, error } = await adminClient.auth.admin.inviteUserByEmail(data.email.trim(), {
+        data: { name: data.fullName, role: 'CLIENT' },
+        redirectTo: 'https://taxmateone.vercel.app/portal/login',
       });
-      if (!authError && userAuth?.user) {
-        portalUserId = userAuth.user.id;
-      } else if (authError) {
-        console.error('Portal user creation error (continuing without portal access):', authError.message);
+      if (error || !invitation.user) {
+        throw new Error(error?.status === 429 ? 'Email limit reached. Retry later or add the client without an invitation.' : error?.message || 'Invitation failed.');
       }
+      portalUserId = invitation.user.id;
     }
 
-    // 3. Create client record
     const { data: client, error: clientError } = await supabase
       .from('clients')
       .insert({
-        organization_id: orgId,
+        organization_id: null,
         assigned_ca_id: caId,
         client_type: data.clientType,
         full_name: data.fullName,
@@ -222,7 +187,7 @@ export const clientService = {
         risk_level: data.riskLevel || data.risk_level,
         notes: data.notes,
         tags: data.tags,
-        portal_access: data.portalAccess || data.portal_access
+        updated_at: new Date().toISOString()
       })
       .eq('id', clientId)
       .select()
@@ -235,17 +200,9 @@ export const clientService = {
   // Delete client
   async deleteClient(clientId: string) {
     const supabase = getServiceClient();
-    const { data: client } = await supabase.from('clients').select('portal_user_id').eq('id', clientId).single();
-    
-    // 1. Delete client record (cascades)
+    // A client record does not own the linked Supabase account.
     const { error } = await supabase.from('clients').delete().eq('id', clientId);
     if (error) throw error;
-
-    // 2. Delete auth portal user if linked
-    if (client?.portal_user_id) {
-      const adminClient = getServiceClient();
-      await adminClient.auth.admin.deleteUser(client.portal_user_id);
-    }
 
     return { success: true };
   },

@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Users className="w-6 h-6 text-lime-500" /> User Access &amp; RBAC Directory
+            <Users className="w-6 h-6 text-emerald-500" /> User Access &amp; RBAC Directory
           </h1>
           <p className="text-sm text-slate-400">Inspect registered accounts, manage roles, and enforce platform suspensions</p>
         </div>
@@ -126,7 +126,7 @@ export default function AdminUsersPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={5} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading user roster...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading user roster...
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
@@ -143,13 +143,13 @@ export default function AdminUsersPage() {
                       <div className="text-xs text-slate-400">{u.email}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700 text-[10px]">{u.role}</Badge>
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700 text-[10px]">{u.role}</Badge>
                     </TableCell>
                     <TableCell>
                       <Badge
                         className={
                           u.status === 'ACTIVE'
-                            ? 'bg-lime-600/20 text-lime-400 text-[10px]'
+                            ? 'bg-emerald-600/20 text-emerald-400 text-[10px]'
                             : 'bg-red-500/20 text-red-400 text-[10px]'
                         }
                       >
@@ -168,7 +168,7 @@ export default function AdminUsersPage() {
                           <ShieldAlert className="w-3.5 h-3.5 mr-1" /> Suspend
                         </Button>
                       ) : (
-                        <Button size="sm" variant="outline" onClick={() => handleToggleStatus(u.id, 'ACTIVE')} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handleToggleStatus(u.id, 'ACTIVE')} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Activate
                         </Button>
                       )}

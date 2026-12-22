@@ -85,7 +85,7 @@ export default function DocumentUploadPage() {
           <select
             value={docCategory}
             onChange={(e) => setDocCategory(e.target.value)}
-            className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-600"
+            className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             <option value="Form 16">Form 16 / Salary Certificate</option>
             <option value="Form 26AS">Form 26AS / AIS / TIS</option>
@@ -108,14 +108,14 @@ export default function DocumentUploadPage() {
           onClick={() => fileInputRef.current?.click()}
           className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center space-y-4 bg-slate-50/50 dark:bg-slate-800/40 hover:border-primary transition-all cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-full bg-lime-600/10 text-lime-600 mx-auto flex items-center justify-center border border-lime-600/20">
+          <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-600 mx-auto flex items-center justify-center border border-emerald-600/20">
             <Upload className="w-6 h-6" />
           </div>
           <div>
             <p className="text-xs font-bold text-slate-900 dark:text-white">{selectedFile?.name ?? 'Choose a document file'}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">PDF, JPG, or PNG up to 10 MB</p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-lime-600/10 text-lime-600 dark:text-lime-400 rounded-full text-[10px] font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 rounded-full text-[10px] font-bold">
             <Sparkles className="w-3 h-3" /> Automatic Tesseract OCR Enabled
           </div>
         </button>

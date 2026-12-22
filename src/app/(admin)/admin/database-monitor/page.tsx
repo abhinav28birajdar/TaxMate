@@ -10,7 +10,7 @@ export default function AdminDatabaseMonitorPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-          <Database className="w-6 h-6 text-lime-500" /> Supabase Database & Connection Pool Monitor
+          <Database className="w-6 h-6 text-emerald-500" /> Supabase Database & Connection Pool Monitor
         </h1>
         <p className="text-sm text-slate-400">PostgreSQL health, connection pool utilization, disk space, and RLS policy performance</p>
       </div>
@@ -19,23 +19,23 @@ export default function AdminDatabaseMonitorPage() {
         <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-400">Database Size</span>
-            <span className="font-mono text-lime-400 font-bold">14.2 GB / 50 GB</span>
+            <span className="font-mono text-emerald-400 font-bold">14.2 GB / 50 GB</span>
           </div>
-          <Progress value={28} className="h-2 bg-slate-950 [&>div]:bg-lime-600" />
+          <Progress value={28} className="h-2 bg-slate-950 [&>div]:bg-emerald-600" />
         </Card>
         <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-400">PgBouncer Active Connections</span>
             <span className="font-mono text-slate-100 font-bold">42 / 200</span>
           </div>
-          <Progress value={21} className="h-2 bg-slate-950 [&>div]:bg-lime-600" />
+          <Progress value={21} className="h-2 bg-slate-950 [&>div]:bg-emerald-600" />
         </Card>
         <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-400">Cache Hit Ratio</span>
             <span className="font-mono text-slate-100 font-bold">99.4%</span>
           </div>
-          <Progress value={99.4} className="h-2 bg-slate-950 [&>div]:bg-lime-600" />
+          <Progress value={99.4} className="h-2 bg-slate-950 [&>div]:bg-emerald-600" />
         </Card>
       </div>
     </div>

@@ -38,14 +38,14 @@ export default function EmptyState({
         <div className="mt-6">
           {action.href ? (
             <Link href={action.href}>
-              <Button className="bg-lime-600 hover:bg-lime-700 text-white">
+              <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
                 {action.label}
               </Button>
             </Link>
           ) : (
             <Button
               onClick={action.onClick}
-              className="bg-lime-600 hover:bg-lime-700 text-white"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {action.label}
             </Button>

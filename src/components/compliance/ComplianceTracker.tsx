@@ -127,7 +127,7 @@ export default function ComplianceTracker({
               size="sm"
               variant="ghost"
               onClick={onViewDetails}
-              className="hover:bg-lime-50 hover:text-lime-600"
+              className="hover:bg-emerald-50 hover:text-emerald-600"
             >
               View
             </Button>
@@ -243,7 +243,7 @@ export default function ComplianceTracker({
             <div>
               <p className="text-xs font-medium text-slate-600 mb-1">Filed Date</p>
               <div className="flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-lime-600" />
+                <FileCheck className="w-4 h-4 text-emerald-600" />
                 <p className="text-sm font-semibold text-slate-900">{format(new Date(filingDate), 'd MMM, yyyy')}</p>
               </div>
               <p className="text-xs text-slate-500 mt-1">
@@ -255,9 +255,9 @@ export default function ComplianceTracker({
 
         {/* Acknowledgement Number */}
         {acknowledgementNumber && (
-          <div className="mb-4 p-3 bg-lime-50 rounded border border-lime-200">
+          <div className="mb-4 p-3 bg-emerald-50 rounded border border-emerald-200">
             <p className="text-xs font-medium text-slate-600 mb-1">Acknowledgement Number</p>
-            <p className="text-sm font-mono text-lime-700">{acknowledgementNumber}</p>
+            <p className="text-sm font-mono text-emerald-700">{acknowledgementNumber}</p>
           </div>
         )}
 
@@ -291,7 +291,7 @@ export default function ComplianceTracker({
           )}
           {onEdit && (
             <Button
-              className="flex-1 bg-lime-600 hover:bg-lime-700 text-white"
+              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
               onClick={onEdit}
             >
               <Edit className="w-4 h-4 mr-2" /> Edit

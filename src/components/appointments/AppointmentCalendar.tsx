@@ -154,11 +154,11 @@ export default function AppointmentCalendar({
                     className={cn(
                       'min-h-24 p-2 rounded border border-slate-200 bg-white cursor-pointer transition-colors',
                       isCurrentMonth ? 'hover:bg-slate-50' : 'bg-slate-50 opacity-50',
-                      isToday && 'border-lime-600 bg-lime-50'
+                      isToday && 'border-emerald-600 bg-emerald-50'
                     )}
                   >
                     {/* Date Number */}
-                    <div className={cn('text-xs font-bold mb-1', isToday ? 'text-lime-600' : 'text-slate-900')}>
+                    <div className={cn('text-xs font-bold mb-1', isToday ? 'text-emerald-600' : 'text-slate-900')}>
                       {format(day, 'd')}
                       {isToday && <span className="ml-1">◆</span>}
                     </div>

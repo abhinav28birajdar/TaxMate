@@ -190,7 +190,7 @@ export default function TaskCard({
             <Button
               size="sm"
               variant="outline"
-              className="flex-1 text-lime-600 border-lime-600 hover:bg-lime-50"
+              className="flex-1 text-emerald-600 border-emerald-600 hover:bg-emerald-50"
               onClick={() => onStatusChange('completed')}
             >
               <CheckCircle2 className="w-4 h-4 mr-1" />

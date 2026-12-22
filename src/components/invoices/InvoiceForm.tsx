@@ -320,9 +320,9 @@ export default function InvoiceForm({
                 <span className="font-semibold">₹{totals.taxes.toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between p-3 bg-lime-50 rounded border-2 border-lime-600">
+            <div className="flex justify-between p-3 bg-emerald-50 rounded border-2 border-emerald-600">
               <span className="font-bold text-slate-900">Total</span>
-              <span className="font-bold text-lg text-lime-700">₹{totals.total.toFixed(2)}</span>
+              <span className="font-bold text-lg text-emerald-700">₹{totals.total.toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -369,7 +369,7 @@ export default function InvoiceForm({
           </Button>
           <Button
             type="submit"
-            className="flex-1 bg-lime-600 hover:bg-lime-700 text-white"
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
             disabled={isLoading || lineItems.length === 0}
           >
             {isLoading ? 'Saving...' : initialData ? 'Update Invoice' : 'Create Invoice'}

@@ -20,7 +20,7 @@ export default function AdminSystemHealthPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-          <Activity className="w-6 h-6 text-lime-500" /> Platform System Health & Microservices
+          <Activity className="w-6 h-6 text-emerald-500" /> Platform System Health & Microservices
         </h1>
         <p className="text-sm text-slate-400">Real-time status monitoring for all connected APIs and edge functions</p>
       </div>
@@ -30,12 +30,12 @@ export default function AdminSystemHealthPage() {
           {services.map((s, idx) => (
             <div key={idx} className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-lime-400" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 <span className="font-semibold text-slate-100 text-sm">{s.name}</span>
               </div>
               <div className="flex items-center gap-4 text-xs">
                 <span className="font-mono text-slate-400">Latency: {s.latency}</span>
-                <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30">
+                <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30">
                   {s.status.toUpperCase()}
                 </Badge>
               </div>

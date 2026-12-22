@@ -228,9 +228,9 @@ export default function TaskDetail({
               </div>
             )}
             {actualHours && (
-              <div className="p-3 bg-lime-50 rounded border border-lime-200">
+              <div className="p-3 bg-emerald-50 rounded border border-emerald-200">
                 <p className="text-xs text-slate-600 mb-1">Actual Hours</p>
-                <p className="text-2xl font-bold text-lime-700">{actualHours}h</p>
+                <p className="text-2xl font-bold text-emerald-700">{actualHours}h</p>
               </div>
             )}
           </div>
@@ -246,7 +246,7 @@ export default function TaskDetail({
               <div className="flex items-center gap-2">
                 <div className="w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-lime-600 transition-all"
+                    className="h-full bg-emerald-600 transition-all"
                     style={{ width: `${completionPercentage}%` }}
                   />
                 </div>

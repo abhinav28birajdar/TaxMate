@@ -240,7 +240,7 @@ export default function ComplianceForm({
           </Button>
           <Button
             type="submit"
-            className="flex-1 bg-lime-600 hover:bg-lime-700 text-white"
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
             disabled={isLoading}
           >
             {isLoading ? 'Saving...' : initialData ? 'Update Item' : 'Create Item'}

@@ -43,7 +43,7 @@ export default function AdminResetPasswordPage() {
     <div className="min-h-[80vh] flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-slate-900 border-slate-800 p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-lime-600/15 border border-lime-500/30 flex items-center justify-center text-lime-400">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -84,7 +84,7 @@ export default function AdminResetPasswordPage() {
             </div>
           </div>
 
-          <Button type="submit" disabled={submitting} className="w-full bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold">
+          <Button type="submit" disabled={submitting} className="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold">
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Updating Password...

@@ -109,7 +109,7 @@ export default function CADocumentDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading document vault entry...
+        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading document vault entry...
       </div>
     );
   }
@@ -117,7 +117,7 @@ export default function CADocumentDetailPage() {
   if (error || !doc) {
     return (
       <div className="space-y-4">
-        <Link href="/ca/documents" className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-lime-600">
+        <Link href="/ca/documents" className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-emerald-600">
           <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Document Vault
         </Link>
         <div className="p-8 bg-slate-900 border border-rose-500/30 rounded-2xl text-center space-y-2">
@@ -141,7 +141,7 @@ export default function CADocumentDetailPage() {
         <div>
           <Link
             href="/ca/documents"
-            className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-lime-600 mb-2"
+            className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-emerald-600 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Document Vault
           </Link>
@@ -149,7 +149,7 @@ export default function CADocumentDetailPage() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               {displayName}
             </h1>
-            <Badge className="bg-lime-600/10 text-lime-700 dark:text-lime-400 border-lime-600/30 text-xs font-bold">
+            <Badge className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border-emerald-600/30 text-xs font-bold">
               {category}
             </Badge>
           </div>
@@ -173,13 +173,13 @@ export default function CADocumentDetailPage() {
               size="sm"
               disabled={markingSigned}
               onClick={handleMarkVerified}
-              className="bg-lime-600 hover:bg-lime-500 text-white font-bold text-xs rounded-xl shadow-md shadow-lime-600/20"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20"
             >
               <PenTool className="w-3.5 h-3.5 mr-1.5" />{' '}
               {markingSigned ? 'Verifying...' : 'Mark CA Verified'}
             </Button>
           ) : (
-            <Badge className="bg-lime-600 text-white text-xs px-3 py-1.5 font-bold flex items-center gap-1">
+            <Badge className="bg-emerald-600 text-white text-xs px-3 py-1.5 font-bold flex items-center gap-1">
               <ShieldCheck className="w-4 h-4" /> CA Verified
             </Badge>
           )}
@@ -214,7 +214,7 @@ export default function CADocumentDetailPage() {
                   />
                 ) : (
                   <div className="p-8 flex flex-col items-center">
-                    <div className="w-16 h-16 rounded-2xl bg-lime-600/10 text-lime-600 flex items-center justify-center mb-4">
+                    <div className="w-16 h-16 rounded-2xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center mb-4">
                       <FileText className="w-8 h-8" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -298,7 +298,7 @@ export default function CADocumentDetailPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Lifecycle Status:</span>
-                <span className="font-semibold text-lime-600">
+                <span className="font-semibold text-emerald-600">
                   {doc.metadata?.lifecycleStatus || doc.status || 'Active'}
                 </span>
               </div>

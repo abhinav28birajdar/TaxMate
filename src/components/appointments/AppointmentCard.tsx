@@ -60,7 +60,7 @@ const appointmentTypeConfig: Record<AppointmentType, { icon: React.ReactNode; la
 
 const statusConfig: Record<AppointmentStatus, { label: string; color: string; icon?: string }> = {
   scheduled: { label: 'Scheduled', color: 'bg-blue-100 text-blue-700', icon: '📅' },
-  confirmed: { label: 'Confirmed', color: 'bg-lime-100 text-lime-700', icon: '✓' },
+  confirmed: { label: 'Confirmed', color: 'bg-emerald-100 text-emerald-700', icon: '✓' },
   completed: { label: 'Completed', color: 'bg-slate-100 text-slate-700', icon: '✓' },
   cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-700', icon: '✕' },
   no_show: { label: 'No Show', color: 'bg-orange-100 text-orange-700', icon: '!' },
@@ -110,7 +110,7 @@ export default function AppointmentCard({
         className={cn(
           'flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 hover:shadow-sm',
           isPast && 'opacity-60',
-          isHappening && 'border-lime-600 bg-lime-50',
+          isHappening && 'border-emerald-600 bg-emerald-50',
           className
         )}
       >
@@ -160,7 +160,7 @@ export default function AppointmentCard({
       className={cn(
         'overflow-hidden transition-all',
         isPast && 'opacity-75',
-        isHappening && 'border-lime-600 bg-lime-50 ring-2 ring-lime-200',
+        isHappening && 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200',
         className
       )}
     >
@@ -197,7 +197,7 @@ export default function AppointmentCard({
         <div className="flex items-center gap-2 mb-4">
           <Badge className={statusConfig_.color}>{statusConfig_.label}</Badge>
           {client && <Badge variant="outline">{client}</Badge>}
-          {isHappening && <Badge className="bg-lime-600 text-white">🔴 LIVE NOW</Badge>}
+          {isHappening && <Badge className="bg-emerald-600 text-white">🔴 LIVE NOW</Badge>}
         </div>
 
         {/* Date/Time Section */}
@@ -230,7 +230,7 @@ export default function AppointmentCard({
                   <p className="text-sm font-medium text-blue-700">Meeting Link Available</p>
                 </div>
                 {onJoin && (
-                  <Button size="sm" className="bg-lime-600 hover:bg-lime-700 text-white" onClick={onJoin}>
+                  <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={onJoin}>
                     Join Now
                   </Button>
                 )}
@@ -280,12 +280,12 @@ export default function AppointmentCard({
             </Button>
           )}
           {meetingLink && onJoin && (
-            <Button className="flex-1 bg-lime-600 hover:bg-lime-700 text-white" onClick={onJoin}>
+            <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white" onClick={onJoin}>
               {isHappening ? '🔴 Join Meeting' : 'Join'}
             </Button>
           )}
           {onEdit && (
-            <Button className="flex-1 bg-lime-600 hover:bg-lime-700 text-white" onClick={onEdit}>
+            <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white" onClick={onEdit}>
               <Edit className="w-4 h-4 mr-2" /> Edit
             </Button>
           )}

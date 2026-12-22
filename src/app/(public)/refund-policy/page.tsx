@@ -26,13 +26,13 @@ export default function RefundPolicyPage() {
           <h2 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">3. Contact Us</h2>
           <p>
             If you have any questions regarding refunds or payments, please reach out to our support desk at{' '}
-            <a href="mailto:support@taxmate.in" className="text-lime-600 dark:text-lime-400 underline">support@taxmate.in</a>.
+            <a href="mailto:support@taxmate.in" className="text-emerald-600 dark:text-emerald-400 underline">support@taxmate.in</a>.
           </p>
         </section>
       </div>
 
       <div className="mt-8">
-        <Link href="/" className="inline-block px-4 py-2 bg-lime-600 hover:bg-lime-500 text-white rounded-lg text-sm font-semibold">
+        <Link href="/" className="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold">
           Return to Home
         </Link>
       </div>

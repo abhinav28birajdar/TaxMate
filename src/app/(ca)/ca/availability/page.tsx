@@ -24,11 +24,11 @@ export default function CAAvailabilityPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Clock className="w-6 h-6 text-lime-500" /> Consultation Availability Settings
+            <Clock className="w-6 h-6 text-emerald-500" /> Consultation Availability Settings
           </h1>
           <p className="text-sm text-slate-400">Configure online consultation hours, instant bookings, and buffer times</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2" onClick={handleSave}>
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2" onClick={handleSave}>
           <Save className="w-4 h-4" /> Save Schedule
         </Button>
       </div>
@@ -52,7 +52,7 @@ export default function CAAvailabilityPage() {
                 <span className="text-slate-500">to</span>
                 <span className="text-slate-400">06:00 PM</span>
               </div>
-              <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30">Active</Badge>
+              <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30">Active</Badge>
             </div>
           ))}
         </div>

@@ -66,7 +66,7 @@ export default function PricingPage() {
 
       <main className="flex-1 container mx-auto px-4 py-12 max-w-6xl space-y-10">
         <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <span className="px-3 py-1 bg-lime-600/10 text-lime-600 dark:text-lime-400 border border-lime-500/30 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+          <span className="px-3 py-1 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Simple, Transparent CA Practice Pricing
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -88,7 +88,7 @@ export default function PricingPage() {
             <button
               onClick={() => setBillingCycle('annual')}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
-                billingCycle === 'annual' ? 'bg-lime-600 text-white shadow-md shadow-lime-600/30' : 'text-slate-500'
+                billingCycle === 'annual' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' : 'text-slate-500'
               }`}
             >
               Annual Billing <span className="bg-white/20 text-[10px] px-1.5 py-0.5 rounded">Save 20%</span>
@@ -102,12 +102,12 @@ export default function PricingPage() {
               key={i}
               className={`bg-white dark:bg-slate-900 rounded-3xl p-6 border flex flex-col justify-between transition-all ${
                 p.highlighted
-                  ? 'border-lime-500 shadow-2xl ring-2 ring-lime-500/20 relative'
+                  ? 'border-emerald-500 shadow-2xl ring-2 ring-emerald-500/20 relative'
                   : 'border-slate-200 dark:border-slate-800 shadow-sm'
               }`}
             >
               {p.highlighted && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 bg-lime-600 text-white text-[10px] font-extrabold tracking-wider uppercase rounded-full shadow-md">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 bg-emerald-600 text-white text-[10px] font-extrabold tracking-wider uppercase rounded-full shadow-md">
                   Most Popular for CA Firms
                 </span>
               )}
@@ -126,7 +126,7 @@ export default function PricingPage() {
                 <ul className="space-y-2.5 text-xs">
                   {p.features.map((f, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
-                      <Check className="w-4 h-4 text-lime-600 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -138,7 +138,7 @@ export default function PricingPage() {
                   <Button
                     className={`w-full font-bold text-xs py-3 rounded-xl shadow-md ${
                       p.highlighted
-                        ? 'bg-lime-600 hover:bg-lime-500 text-white shadow-lime-600/30'
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30'
                         : 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800'
                     }`}
                   >

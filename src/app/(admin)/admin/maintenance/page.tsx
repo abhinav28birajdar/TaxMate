@@ -70,12 +70,12 @@ export default function AdminMaintenancePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Wrench className="w-6 h-6 text-lime-500" /> Platform Maintenance Control
+            <Wrench className="w-6 h-6 text-emerald-500" /> Platform Maintenance Control
           </h1>
           <p className="text-sm text-slate-400">Persist global maintenance mode banner and notify waitlisted subscribers</p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge className={enabled ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-lime-600/20 text-lime-400 border-lime-500/30'}>
+          <Badge className={enabled ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'}>
             {enabled ? 'MAINTENANCE ACTIVE' : 'SYSTEM LIVE'}
           </Badge>
           <Button variant="outline" size="sm" onClick={loadConfig} className="border-slate-800 bg-slate-900 text-slate-300">
@@ -86,7 +86,7 @@ export default function AdminMaintenancePage() {
 
       {loading ? (
         <div className="py-16 flex justify-center text-slate-400 gap-2">
-          <Loader2 className="w-5 h-5 animate-spin text-lime-500" /> Loading system_settings...
+          <Loader2 className="w-5 h-5 animate-spin text-emerald-500" /> Loading system_settings...
         </div>
       ) : (
         <>
@@ -126,7 +126,7 @@ export default function AdminMaintenancePage() {
             </div>
 
             <div className="flex justify-end">
-              <Button onClick={() => handleSave(enabled)} disabled={saving} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+              <Button onClick={() => handleSave(enabled)} disabled={saving} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
                 <Save className="w-4 h-4 mr-1.5" /> {saving ? 'Saving...' : 'Save Configuration'}
               </Button>
             </div>
@@ -134,7 +134,7 @@ export default function AdminMaintenancePage() {
 
           <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
             <h2 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
-              <Mail className="w-4 h-4 text-lime-500" /> Downtime Notification Subscribers ({subscribers.length})
+              <Mail className="w-4 h-4 text-emerald-500" /> Downtime Notification Subscribers ({subscribers.length})
             </h2>
             {subscribers.length === 0 ? (
               <p className="text-xs text-slate-400">No notification subscribers waiting right now.</p>

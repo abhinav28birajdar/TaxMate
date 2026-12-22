@@ -164,15 +164,15 @@ export default function ClientDetailPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-4 text-center">
-          <div className="text-2xl font-bold text-lime-500">{counts.filings}</div>
+          <div className="text-2xl font-bold text-emerald-500">{counts.filings}</div>
           <p className="text-slate-400 mt-1 text-xs">ITR Filings</p>
         </Card>
         <Card className="p-4 text-center">
-          <div className="text-2xl font-bold text-lime-500">{counts.invoices}</div>
+          <div className="text-2xl font-bold text-emerald-500">{counts.invoices}</div>
           <p className="text-slate-400 mt-1 text-xs">Invoices</p>
         </Card>
         <Card className="p-4 text-center">
-          <div className="text-2xl font-bold text-lime-500">{counts.documents}</div>
+          <div className="text-2xl font-bold text-emerald-500">{counts.documents}</div>
           <p className="text-slate-400 mt-1 text-xs">Documents</p>
         </Card>
       </div>

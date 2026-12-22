@@ -53,7 +53,7 @@ export default function ConfirmDialog({
           <Button
             onClick={handleConfirm}
             disabled={isLoading}
-            className={isDangerous ? 'bg-red-600 hover:bg-red-700' : 'bg-lime-600 hover:bg-lime-700'}
+            className={isDangerous ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}
             variant={isDangerous ? 'destructive' : 'default'}
           >
             {isLoading ? 'Loading...' : confirmLabel}

@@ -106,7 +106,7 @@ export default function EditCAProfilePage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading CA profile editor...
+        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading CA profile editor...
       </div>
     );
   }
@@ -279,7 +279,7 @@ export default function EditCAProfilePage() {
           <Button
             type="submit"
             disabled={saving}
-            className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2"
+            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Changes'}

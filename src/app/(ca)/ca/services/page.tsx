@@ -19,26 +19,26 @@ export default function CAServicesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-lime-600" /> Services Catalogue & Fee Structure
+            <Briefcase className="w-6 h-6 text-emerald-600" /> Services Catalogue & Fee Structure
           </h1>
           <p className="text-xs text-slate-500 mt-1">Configure service offerings, retainers, hourly consultation rates, and public marketplace listings.</p>
         </div>
-        <Button onClick={() => toast.success('New service package created!')} className="bg-lime-600 hover:bg-lime-500 text-white font-semibold text-xs shadow-md shadow-lime-600/20">
+        <Button onClick={() => toast.success('New service package created!')} className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-600/20">
           <Plus className="w-4 h-4 mr-1.5" /> Add Service Package
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {services.map((s) => (
-          <div key={s.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-lime-500/40 transition-all">
+          <div key={s.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-emerald-500/40 transition-all">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-lime-600 dark:text-lime-400 bg-lime-600/10 px-2 py-0.5 rounded">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-600/10 px-2 py-0.5 rounded">
                   {s.category}
                 </span>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base mt-1.5">{s.title}</h3>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-600/20 text-lime-600 dark:text-lime-400 border border-lime-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 Active Listing
               </span>
             </div>

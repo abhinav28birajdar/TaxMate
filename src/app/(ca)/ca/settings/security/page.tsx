@@ -21,7 +21,7 @@ export default function CASecuritySettingsPage() {
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-lime-500" /> Account Security & 2FA
+          <ShieldCheck className="w-6 h-6 text-emerald-500" /> Account Security & 2FA
         </h1>
         <p className="text-sm text-slate-400">Manage two-factor authentication, active login sessions, and password security</p>
       </div>
@@ -29,7 +29,7 @@ export default function CASecuritySettingsPage() {
       <Card className="bg-slate-900 border-slate-800 p-6 space-y-6">
         <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950 border border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-lime-600/10 text-lime-500 rounded-xl">
+            <div className="p-3 bg-emerald-600/10 text-emerald-500 rounded-xl">
               <Smartphone className="w-6 h-6" />
             </div>
             <div>
@@ -56,7 +56,7 @@ export default function CASecuritySettingsPage() {
               <Input type="password" className="bg-slate-950 border-slate-800 text-slate-100" />
             </div>
           </div>
-          <Button type="submit" className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+          <Button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
             <Lock className="w-4 h-4" /> Update Password
           </Button>
         </form>

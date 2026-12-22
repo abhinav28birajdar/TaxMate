@@ -102,7 +102,7 @@ export default function GSTCompliancePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-lime-600" /> GST Management Suite
+            <ShieldCheck className="w-6 h-6 text-emerald-600" /> GST Management Suite
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             GSTR-1, GSTR-3B, GSTR-9 returns tracking and GST compliance / notice items.
@@ -119,7 +119,7 @@ export default function GSTCompliancePage() {
             </Button>
           </Link>
           <Link href="/ca/gst/notices">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
               Analyze GST Notice
             </Button>
           </Link>
@@ -131,7 +131,7 @@ export default function GSTCompliancePage() {
           onClick={() => setActiveTab('returns')}
           className={`pb-3 text-sm font-bold border-b-2 transition-all ${
             activeTab === 'returns'
-              ? 'border-lime-600 text-lime-600 dark:text-lime-400'
+              ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -141,7 +141,7 @@ export default function GSTCompliancePage() {
           onClick={() => setActiveTab('notices')}
           className={`pb-3 text-sm font-bold border-b-2 transition-all ${
             activeTab === 'notices'
-              ? 'border-lime-600 text-lime-600 dark:text-lime-400'
+              ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -158,7 +158,7 @@ export default function GSTCompliancePage() {
           {returns.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-400 italic space-y-2">
               <p>No GSTR filings logged yet.</p>
-              <Link href="/ca/gst/returns" className="text-lime-500 hover:underline inline-block">
+              <Link href="/ca/gst/returns" className="text-emerald-500 hover:underline inline-block">
                 Create a GST Filing in the Tracker →
               </Link>
             </div>
@@ -234,7 +234,7 @@ export default function GSTCompliancePage() {
                     Due: {n.dueDate}
                   </span>
                   <Link href="/ca/ai-assistant">
-                    <Button size="sm" className="bg-lime-600 hover:bg-lime-500 text-white font-semibold">
+                    <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
                       AI Notice Draft
                     </Button>
                   </Link>

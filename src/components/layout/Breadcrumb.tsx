@@ -43,7 +43,7 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
         <div key={i} className="flex items-center gap-1">
           {i > 0 && <ChevronRight className="w-4 h-4 text-slate-400" />}
           {crumb.href ? (
-            <Link href={crumb.href} className="text-slate-600 hover:text-lime-600 transition">
+            <Link href={crumb.href} className="text-slate-600 hover:text-emerald-600 transition">
               {crumb.label}
             </Link>
           ) : (

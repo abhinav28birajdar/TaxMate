@@ -25,7 +25,7 @@ export default function LoadingSpinner({
 
   const spinner = (
     <div className={cn('flex flex-col items-center justify-center gap-3', className)}>
-      <Loader2 className={cn('animate-spin text-lime-600', sizeClasses[size])} />
+      <Loader2 className={cn('animate-spin text-emerald-600', sizeClasses[size])} />
       {message && <p className="text-sm text-slate-600">{message}</p>}
     </div>
   );

@@ -16,11 +16,11 @@ export default function SaaSPlansPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-lime-400" /> SaaS Subscription Plans
+            <CreditCard className="w-6 h-6 text-emerald-400" /> SaaS Subscription Plans
           </h1>
           <p className="text-xs text-slate-400 mt-1">Configure pricing tiers, features, client limits, and storage quotas.</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
           <Plus className="w-4 h-4 mr-2" /> Add New Plan
         </Button>
       </div>
@@ -31,7 +31,7 @@ export default function SaaSPlansPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">{p.name}</h3>
-                <Button size="sm" variant="ghost" className="text-slate-400 hover:text-lime-400">
+                <Button size="sm" variant="ghost" className="text-slate-400 hover:text-emerald-400">
                   <Edit className="w-4 h-4" />
                 </Button>
               </div>
@@ -41,7 +41,7 @@ export default function SaaSPlansPage() {
               </div>
 
               <div className="space-y-2 text-xs text-slate-300 border-t border-slate-800 pt-4">
-                <div className="font-semibold text-lime-400">{p.users}</div>
+                <div className="font-semibold text-emerald-400">{p.users}</div>
                 <div className="font-semibold">{p.clients}</div>
                 <div className="text-slate-400">{p.storage}</div>
               </div>
@@ -49,7 +49,7 @@ export default function SaaSPlansPage() {
               <div className="space-y-2 text-xs text-slate-300 border-t border-slate-800 pt-4">
                 {p.features.map((f, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-lime-400 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span>{f}</span>
                   </div>
                 ))}

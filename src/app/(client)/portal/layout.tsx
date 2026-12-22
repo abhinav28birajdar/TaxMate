@@ -12,12 +12,12 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     }
 
     return (
-        <div className="flex h-screen overflow-hidden bg-black text-foreground selection:bg-primary selection:text-black font-sans">
+        <div className="flex h-screen overflow-hidden bg-background text-foreground selection:bg-primary selection:text-black font-sans">
             <DashboardSidebar />
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
                 {/* Subtle radial glow in background */}
                 <div className="absolute inset-0 z-0 pointer-events-none opacity-5">
-                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-lime-600 rounded-full blur-[100px]" />
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-600 rounded-full blur-[100px]" />
                 </div>
 
                 <DashboardHeader />

@@ -38,7 +38,7 @@ const categoryColors: Record<string, { bg: string; text: string }> = {
   itr: { bg: 'bg-indigo-100', text: 'text-indigo-700' },
   balance_sheet: { bg: 'bg-amber-100', text: 'text-amber-700' },
   bank_statement: { bg: 'bg-cyan-100', text: 'text-cyan-700' },
-  invoice: { bg: 'bg-lime-100', text: 'text-lime-700' },
+  invoice: { bg: 'bg-emerald-100', text: 'text-emerald-700' },
   contract: { bg: 'bg-pink-100', text: 'text-pink-700' },
   other: { bg: 'bg-slate-100', text: 'text-slate-700' },
 };
@@ -223,7 +223,7 @@ export default function DocumentCard({
             variant="outline"
             size="sm"
             onClick={onShare}
-            className={isShared ? 'flex-1 text-lime-600 border-lime-600' : 'flex-1'}
+            className={isShared ? 'flex-1 text-emerald-600 border-emerald-600' : 'flex-1'}
           >
             <Share2 className="w-4 h-4 mr-2" />
             {isShared ? 'Shared' : 'Share'}

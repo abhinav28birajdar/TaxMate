@@ -81,7 +81,7 @@ export default function FileUpload({
         className={cn(
           'relative block rounded-lg border-2 border-dashed transition-colors cursor-pointer',
           isDragging
-            ? 'border-lime-600 bg-lime-50'
+            ? 'border-emerald-600 bg-emerald-50'
             : 'border-slate-200 bg-slate-50 hover:border-slate-300',
           disabled && 'opacity-50 cursor-not-allowed'
         )}

@@ -123,7 +123,7 @@ export default function ClientIncomeManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <IndianRupee className="w-6 h-6 text-lime-600" /> Income Sources &amp; Tax Disclosures
+            <IndianRupee className="w-6 h-6 text-emerald-600" /> Income Sources &amp; Tax Disclosures
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Declare Salary, Business, Freelance, Rental, and Capital Gains for your assigned CA.
@@ -135,7 +135,7 @@ export default function ClientIncomeManagementPage() {
           </Button>
           <Button
             onClick={() => setShowAdd((p) => !p)}
-            className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20"
           >
             <Plus className="w-4 h-4 mr-2" /> {showAdd ? 'Cancel' : 'Add Income Source'}
           </Button>
@@ -179,7 +179,7 @@ export default function ClientIncomeManagementPage() {
             <Input type="number" min="0" value={tds} onChange={(e) => setTds(e.target.value)} placeholder="0" />
           </div>
           <div className="sm:col-span-5 flex justify-end">
-            <Button type="submit" disabled={saving} className="bg-lime-600 hover:bg-lime-500 text-white font-semibold">
+            <Button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
               {saving ? 'Saving...' : 'Save Disclosure'}
             </Button>
           </div>
@@ -195,7 +195,7 @@ export default function ClientIncomeManagementPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-semibold text-slate-500">TDS Deducted (Form 26AS)</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
             ₹{totalTds.toLocaleString('en-IN')}
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function ClientIncomeManagementPage() {
             {loading ? (
               <tr>
                 <td colSpan={6} className="py-12 text-center text-slate-400">
-                  <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-600" /> Loading income disclosures...
+                  <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-600" /> Loading income disclosures...
                 </td>
               </tr>
             ) : incomes.length === 0 ? (
@@ -239,7 +239,7 @@ export default function ClientIncomeManagementPage() {
                   <td className="py-3.5 px-4 font-mono font-extrabold text-slate-900 dark:text-white">
                     ₹{Number(inc.amount || 0).toLocaleString('en-IN')}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-lime-600 dark:text-lime-400 font-bold">
+                  <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
                     ₹{Number(inc.tds || 0).toLocaleString('en-IN')}
                   </td>
                   <td className="py-3.5 px-4 text-right">

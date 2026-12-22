@@ -98,7 +98,7 @@ export default function AdminCommunicationPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <MessageSquare className="w-6 h-6 text-lime-500" /> Communications &amp; Inbound Enquiries
+            <MessageSquare className="w-6 h-6 text-emerald-500" /> Communications &amp; Inbound Enquiries
           </h1>
           <p className="text-sm text-slate-400">Broadcast system notifications and manage sales/contact submissions</p>
         </div>
@@ -128,7 +128,7 @@ export default function AdminCommunicationPage() {
               <option value="CA">CAs Only</option>
               <option value="CLIENT">Clients Only</option>
             </select>
-            <Button type="submit" disabled={sending} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold shrink-0">
+            <Button type="submit" disabled={sending} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold shrink-0">
               <Send className="w-4 h-4 mr-1" /> {sending ? 'Sending...' : 'Broadcast'}
             </Button>
           </div>
@@ -139,7 +139,7 @@ export default function AdminCommunicationPage() {
         <h2 className="font-semibold text-slate-100 text-sm">Inbound Contact &amp; Sales Enquiries ({inquiries.length})</h2>
         {loading ? (
           <div className="py-12 flex justify-center text-slate-400 gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-lime-500" /> Loading enquiries...
+            <Loader2 className="w-5 h-5 animate-spin text-emerald-500" /> Loading enquiries...
           </div>
         ) : inquiries.length === 0 ? (
           <p className="text-xs text-slate-400 py-8 text-center">No inbound contact or sales enquiries yet.</p>
@@ -150,8 +150,8 @@ export default function AdminCommunicationPage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-100 text-sm">{inq.subject || `${inq.inquiry_type.toUpperCase()} Enquiry`}</span>
-                    <Badge className="bg-slate-800 text-lime-400 border-slate-700 text-[10px]">{inq.inquiry_type}</Badge>
-                    <Badge className={inq.status === 'resolved' ? 'bg-lime-600/20 text-lime-400 text-[10px]' : 'bg-amber-500/20 text-amber-400 text-[10px]'}>
+                    <Badge className="bg-slate-800 text-emerald-400 border-slate-700 text-[10px]">{inq.inquiry_type}</Badge>
+                    <Badge className={inq.status === 'resolved' ? 'bg-emerald-600/20 text-emerald-400 text-[10px]' : 'bg-amber-500/20 text-amber-400 text-[10px]'}>
                       {inq.status}
                     </Badge>
                   </div>
@@ -161,7 +161,7 @@ export default function AdminCommunicationPage() {
                   </p>
                 </div>
                 {inq.status !== 'resolved' && (
-                  <Button size="sm" variant="outline" onClick={() => handleResolveInquiry(inq.id)} className="border-lime-500/30 text-lime-400 shrink-0">
+                  <Button size="sm" variant="outline" onClick={() => handleResolveInquiry(inq.id)} className="border-emerald-500/30 text-emerald-400 shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Mark Resolved
                   </Button>
                 )}

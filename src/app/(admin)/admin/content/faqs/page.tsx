@@ -16,11 +16,11 @@ export default function AdminFAQsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <HelpCircle className="w-6 h-6 text-lime-500" /> Platform FAQ Management
+            <HelpCircle className="w-6 h-6 text-emerald-500" /> Platform FAQ Management
           </h1>
           <p className="text-sm text-slate-400">Manage public support FAQs and onboarding guide items</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
           <Plus className="w-4 h-4" /> Add FAQ Item
         </Button>
       </div>

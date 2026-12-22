@@ -121,7 +121,7 @@ export default function CAProjectDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading project workspace...
+        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading project workspace...
       </div>
     );
   }
@@ -129,7 +129,7 @@ export default function CAProjectDetailPage() {
   if (error || !project) {
     return (
       <div className="space-y-4">
-        <Link href="/ca/projects" className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-lime-600">
+        <Link href="/ca/projects" className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-emerald-600">
           <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Projects
         </Link>
         <div className="p-8 bg-slate-900 border border-rose-500/30 rounded-2xl text-center space-y-2">
@@ -159,7 +159,7 @@ export default function CAProjectDetailPage() {
         <div>
           <Link
             href="/ca/projects"
-            className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-lime-600 mb-2"
+            className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-emerald-600 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Projects
           </Link>
@@ -167,7 +167,7 @@ export default function CAProjectDetailPage() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               {project.title}
             </h1>
-            <Badge className="bg-lime-600/10 text-lime-700 dark:text-lime-400 border-lime-600/30 text-xs font-bold">
+            <Badge className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border-emerald-600/30 text-xs font-bold">
               {upperStatus.replace(/_/g, ' ')}
             </Badge>
           </div>
@@ -191,13 +191,13 @@ export default function CAProjectDetailPage() {
           </select>
           <Link href="/ca/chat">
             <Button variant="outline" size="sm" className="text-xs rounded-xl border-slate-800">
-              <MessageSquare className="w-3.5 h-3.5 mr-1.5 text-lime-600" /> Client Chat
+              <MessageSquare className="w-3.5 h-3.5 mr-1.5 text-emerald-600" /> Client Chat
             </Button>
           </Link>
           <Link href="/ca/invoices/create">
             <Button
               size="sm"
-              className="bg-lime-600 hover:bg-lime-500 text-white font-bold text-xs rounded-xl shadow-md shadow-lime-600/20"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20"
             >
               <Receipt className="w-3.5 h-3.5 mr-1.5" /> Generate Invoice
             </Button>
@@ -209,7 +209,7 @@ export default function CAProjectDetailPage() {
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
           <div className="text-xs text-slate-500 flex items-center justify-between">
             <span>Overall Progress</span>
-            <span className="font-bold text-lime-600">{progress}%</span>
+            <span className="font-bold text-emerald-600">{progress}%</span>
           </div>
           <Progress value={progress} className="h-2 bg-slate-100 dark:bg-slate-800 mt-2" />
         </div>
@@ -255,12 +255,12 @@ export default function CAProjectDetailPage() {
               <Link
                 key={t.id}
                 href={`/tasks/${t.id}`}
-                className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-lime-500/40 text-xs"
+                className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <CheckCircle2
                     className={`w-4 h-4 ${
-                      t.status === 'COMPLETED' ? 'text-lime-500' : 'text-slate-500'
+                      t.status === 'COMPLETED' ? 'text-emerald-500' : 'text-slate-500'
                     }`}
                   />
                   <div>
@@ -288,7 +288,7 @@ export default function CAProjectDetailPage() {
                 className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs"
               >
                 <div className="flex items-center gap-3">
-                  <FileText className="w-4 h-4 text-lime-500" />
+                  <FileText className="w-4 h-4 text-emerald-500" />
                   <div>
                     <Link
                       href={`/ca/documents/${d.id}`}
@@ -306,7 +306,7 @@ export default function CAProjectDetailPage() {
                   variant="ghost"
                   onClick={() => handleDownloadDoc(d.id, d.file_name || d.name || 'document')}
                 >
-                  <Download className="w-4 h-4 text-lime-500" />
+                  <Download className="w-4 h-4 text-emerald-500" />
                 </Button>
               </div>
             ))

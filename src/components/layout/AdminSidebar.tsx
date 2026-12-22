@@ -54,9 +54,7 @@ export function AdminSidebar() {
     <div className="flex h-full w-64 flex-col border-r border-white/10 bg-[#0A0A0A] text-white">
       <div className="flex h-16 shrink-0 items-center px-6 border-b border-white/10 bg-[#0E0E0E]">
         <Link href="/admin/dashboard" className="font-bold text-xl tracking-tight text-white flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-sm font-extrabold shadow-[0_0_15px_rgba(5,150,105,0.4)]">
-            T
-          </span>
+          <img src="/logo.png" alt="" className="w-8 h-8 object-contain rounded-lg" />
           Tax<span className="text-emerald-500">Mate</span>
           <span className="text-[10px] uppercase tracking-wider font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 ml-1">
             Admin

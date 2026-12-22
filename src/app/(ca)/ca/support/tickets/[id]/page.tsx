@@ -46,7 +46,7 @@ export default function CASupportTicketDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading ticket details...
+        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading ticket details...
       </div>
     );
   }
@@ -89,7 +89,7 @@ export default function CASupportTicketDetailPage() {
             </p>
           </div>
         </div>
-        <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 uppercase px-3 py-1">
+        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 uppercase px-3 py-1">
           {String(ticket.status || 'open').replace(/_/g, ' ')}
         </Badge>
       </div>
@@ -98,7 +98,7 @@ export default function CASupportTicketDetailPage() {
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-lime-400">Your Ticket Description</span>
+              <span className="font-semibold text-emerald-400">Your Ticket Description</span>
               <span className="text-slate-500">
                 {new Date(ticket.created_at).toLocaleString('en-IN')}
               </span>

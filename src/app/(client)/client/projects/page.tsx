@@ -118,7 +118,7 @@ export default function ClientProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-lime-600" /> Active Tax & Audit Engagements
+            <Briefcase className="w-6 h-6 text-emerald-600" /> Active Tax & Audit Engagements
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Track ongoing CA projects, audit timelines, and service deliverables.
@@ -131,7 +131,7 @@ export default function ClientProjectsPage() {
 
       {loading ? (
         <div className="py-16 flex items-center justify-center text-slate-400 text-sm">
-          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading engagements...
+          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading engagements...
         </div>
       ) : projects.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
@@ -143,7 +143,7 @@ export default function ClientProjectsPage() {
             Once your Chartered Accountant opens an ITR, GST, audit, or advisory engagement for you, progress and deliverables will appear here.
           </p>
           <Link href="/client/find-ca/search" className="inline-block pt-2">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-white text-xs font-semibold">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
               Find & Hire a CA
             </Button>
           </Link>
@@ -154,11 +154,11 @@ export default function ClientProjectsPage() {
             <Link
               key={p.id}
               href={`/client/projects/${p.id}`}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-lime-500/40 transition-all block"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 hover:border-emerald-500/40 transition-all block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-lime-600 dark:text-lime-400 bg-lime-600/10 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-600/10 px-2 py-0.5 rounded">
                     {p.firm}
                   </span>
                   <h3 className="font-bold text-slate-900 dark:text-white text-base mt-1.5">
@@ -168,7 +168,7 @@ export default function ClientProjectsPage() {
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
                     p.status === 'COMPLETED'
-                      ? 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                      ? 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30'
                   }`}
                 >
@@ -183,7 +183,7 @@ export default function ClientProjectsPage() {
                 </div>
                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-lime-600 h-2 rounded-full transition-all"
+                    className="bg-emerald-600 h-2 rounded-full transition-all"
                     style={{ width: `${p.progress}%` }}
                   />
                 </div>
@@ -199,12 +199,12 @@ export default function ClientProjectsPage() {
                 <div>
                   <span className="text-slate-400 block text-[10px]">Target Deadline</span>
                   <span className="font-semibold text-slate-900 dark:text-white flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-lime-600" /> {p.deadline}
+                    <Calendar className="w-3 h-3 text-emerald-600" /> {p.deadline}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end text-xs font-semibold text-lime-500">
+              <div className="flex items-center justify-end text-xs font-semibold text-emerald-500">
                 View Deliverables <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </div>
             </Link>

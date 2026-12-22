@@ -26,7 +26,7 @@ function downloadGstInvoiceHtml(inv: CAInvoiceRow) {
   const html = `<!doctype html>
 <html><head><meta charset="utf-8"><title>${inv.invoice_number}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#111}
-.top{display:flex;justify-content:space-between;border-bottom:2px solid #65a30d;padding-bottom:14px;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:20px}
 table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left}
 .right{text-align:right}.total{font-weight:700;font-size:16px}</style></head>
 <body>
@@ -131,7 +131,7 @@ export default function CAInvoicesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-lime-600" /> Invoices & GST Billing
+            <Receipt className="w-6 h-6 text-emerald-600" /> Invoices & GST Billing
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Generate compliant GST invoices, collect online via Razorpay, and track outstanding balances.
@@ -143,7 +143,7 @@ export default function CAInvoicesPage() {
             Refresh
           </Button>
           <Link href="/ca/invoices/create">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
               <Plus className="w-4 h-4 mr-2" /> Create GST Invoice
             </Button>
           </Link>
@@ -159,7 +159,7 @@ export default function CAInvoicesPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-medium text-slate-500">Paid Invoices</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
             ₹{paidTotal.toLocaleString('en-IN')}
           </div>
         </div>
@@ -200,7 +200,7 @@ export default function CAInvoicesPage() {
             ) : (
               invoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-bold text-lime-600 dark:text-lime-400">
+                  <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
                     <Link href={`/invoices/${inv.id}`} className="hover:underline flex items-center gap-1">
                       {inv.invoice_number} <ExternalLink className="w-3 h-3 opacity-60" />
                     </Link>
@@ -247,7 +247,7 @@ export default function CAInvoicesPage() {
                         onClick={() => handleSendInvoice(inv)}
                         title={inv.status === 'DRAFT' ? 'Send Invoice' : 'Send Payment Reminder'}
                       >
-                        <Send className="w-4 h-4 text-lime-600" />
+                        <Send className="w-4 h-4 text-emerald-600" />
                       </Button>
                     )}
                   </td>

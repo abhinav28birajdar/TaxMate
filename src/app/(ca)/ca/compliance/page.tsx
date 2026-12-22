@@ -65,11 +65,11 @@ export default function CAComplianceCalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-lime-600" /> Statutory Compliance Calendar
+            <Calendar className="w-6 h-6 text-emerald-600" /> Statutory Compliance Calendar
           </h1>
           <p className="text-xs text-slate-500 mt-1">Automated 30/7/3/1 day deadline reminders for GST, TDS, ROC, and Advance Tax.</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20">
           <Plus className="w-4 h-4 mr-2" /> Add Custom Deadline
         </Button>
       </div>
@@ -85,7 +85,7 @@ export default function CAComplianceCalendarPage() {
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
           <span className="text-xs font-semibold text-slate-500">Automated Reminders</span>
-          <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 mt-1">Enabled</div>
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Enabled</div>
         </div>
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
           <span className="text-xs font-semibold text-slate-500">Filing Rate</span>
@@ -111,7 +111,7 @@ export default function CAComplianceCalendarPage() {
             {complianceItems.map((item) => (
               <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                 <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{item.title}</td>
-                <td className="py-3.5 px-4 font-semibold text-lime-600 dark:text-lime-400">{item.compliance_type}</td>
+                <td className="py-3.5 px-4 font-semibold text-emerald-600 dark:text-emerald-400">{item.compliance_type}</td>
                 <td className="py-3.5 px-4">{item.client_id}</td>
                 <td className="py-3.5 px-4 font-medium">{new Date(item.due_date).toLocaleDateString('en-IN')}</td>
                 <td className="py-3.5 px-4">

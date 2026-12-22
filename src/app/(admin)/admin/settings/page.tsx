@@ -21,7 +21,7 @@ export default function AdminGlobalSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Settings className="w-6 h-6 text-lime-500" /> Super Admin System Settings
+            <Settings className="w-6 h-6 text-emerald-500" /> Super Admin System Settings
           </h1>
           <p className="text-sm text-slate-400">Configure global platform version, system maintenance bypass keys, and rate limits</p>
         </div>
@@ -34,7 +34,7 @@ export default function AdminGlobalSettingsPage() {
             <Input className="bg-slate-950 border-slate-800 text-slate-100" value={appVersion} onChange={e => setAppVersion(e.target.value)} />
           </div>
           <div className="flex justify-end pt-4 border-t border-slate-800">
-            <Button type="submit" className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
               <Save className="w-4 h-4" /> Save System Settings
             </Button>
           </div>

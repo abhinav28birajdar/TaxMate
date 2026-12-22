@@ -52,7 +52,7 @@ export default function DigitalSignature({ onSave, title = 'Digital E-Signature'
 
     const { x, y } = getCanvasCoordinates(e);
     ctx.lineTo(x, y);
-    ctx.strokeStyle = '#84cc16'; // vibrant lime-500 stroke
+    ctx.strokeStyle = '#10b981'; // vibrant emerald-500 stroke
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -87,7 +87,7 @@ export default function DigitalSignature({ onSave, title = 'Digital E-Signature'
     <Card className="bg-slate-900/60 border-slate-800">
       <CardHeader>
         <CardTitle className="text-slate-100 flex items-center gap-2">
-          <Edit3 className="w-5 h-5 text-lime-400" /> {title}
+          <Edit3 className="w-5 h-5 text-emerald-400" /> {title}
         </CardTitle>
         <CardDescription className="text-slate-400 text-xs">Draw your digital signature below to sign tax filings or contracts.</CardDescription>
       </CardHeader>
@@ -122,7 +122,7 @@ export default function DigitalSignature({ onSave, title = 'Digital E-Signature'
             size="sm"
             onClick={handleSaveSignature}
             disabled={!hasSigned}
-            className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold shadow-sm shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold shadow-sm shadow-emerald-600/20"
           >
             <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> Save Signature
           </Button>

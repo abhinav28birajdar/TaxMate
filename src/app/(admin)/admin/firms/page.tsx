@@ -14,7 +14,7 @@ export default function AdminFirmsPage() {
     <div className="space-y-6 text-slate-100">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-          <Building2 className="w-6 h-6 text-lime-400" /> CA Firms Directory & Tenants
+          <Building2 className="w-6 h-6 text-emerald-400" /> CA Firms Directory & Tenants
         </h1>
         <p className="text-xs text-slate-400 mt-1">Manage multi-tenant CA firms, custom domain branding, employee seats, and subscription quotas.</p>
       </div>
@@ -35,15 +35,15 @@ export default function AdminFirmsPage() {
             {firms.map((f) => (
               <tr key={f.id} className="hover:bg-slate-800/40 transition-colors">
                 <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-lime-400" />
+                  <Building2 className="w-4 h-4 text-emerald-400" />
                   {f.name}
                 </td>
                 <td className="py-3.5 px-4 font-mono text-slate-400">/{f.slug}</td>
-                <td className="py-3.5 px-4 font-semibold text-lime-400">{f.plan}</td>
+                <td className="py-3.5 px-4 font-semibold text-emerald-400">{f.plan}</td>
                 <td className="py-3.5 px-4">{f.caCount} CAs</td>
                 <td className="py-3.5 px-4 font-semibold text-white">{f.clientsCount} Clients</td>
                 <td className="py-3.5 px-4">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-600/20 text-lime-400 border border-lime-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/20 text-emerald-400 border border-emerald-500/30">
                     {f.status}
                   </span>
                 </td>

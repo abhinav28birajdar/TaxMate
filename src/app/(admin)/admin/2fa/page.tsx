@@ -58,7 +58,7 @@ export default function Admin2FAPage() {
 
       <Card className="bg-slate-900 border-slate-800 p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-lime-600/15 border border-lime-500/30 flex items-center justify-center text-lime-400">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-600/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
@@ -80,7 +80,7 @@ export default function Admin2FAPage() {
               </>
             ) : (
               <>
-                <QrCode className="w-4 h-4 mr-2 text-lime-400" /> Generate New Authenticator Secret
+                <QrCode className="w-4 h-4 mr-2 text-emerald-400" /> Generate New Authenticator Secret
               </>
             )}
           </Button>
@@ -91,7 +91,7 @@ export default function Admin2FAPage() {
             )}
             {secret && (
               <div className="text-xs text-slate-400">
-                Manual Key: <code className="text-lime-400 font-mono font-bold select-all">{secret}</code>
+                Manual Key: <code className="text-emerald-400 font-mono font-bold select-all">{secret}</code>
               </div>
             )}
           </div>
@@ -118,7 +118,7 @@ export default function Admin2FAPage() {
           <Button
             type="submit"
             disabled={verifying}
-            className="w-full bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold"
+            className="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold"
           >
             {verifying ? (
               <>

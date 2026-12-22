@@ -115,7 +115,7 @@ export default function AdminBlogsEditorPage() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-lime-500" /> TaxMate Knowledge Hub CMS
+            <BookOpen className="w-6 h-6 text-emerald-500" /> TaxMate Knowledge Hub CMS
           </h1>
           <p className="text-sm text-slate-400">Compose and publish tax regulatory articles directly to `/blog`</p>
         </div>
@@ -124,7 +124,7 @@ export default function AdminBlogsEditorPage() {
       <Card className="bg-slate-900 border-slate-800 p-6">
         <form onSubmit={handleCreate} className="space-y-4">
           <h2 className="font-semibold text-slate-100 text-sm flex items-center gap-1.5">
-            <Plus className="w-4 h-4 text-lime-400" /> Author New Article
+            <Plus className="w-4 h-4 text-emerald-400" /> Author New Article
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input
@@ -168,7 +168,7 @@ export default function AdminBlogsEditorPage() {
               <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
               Publish immediately on `/blog`
             </label>
-            <Button type="submit" disabled={submitting} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+            <Button type="submit" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
               {submitting ? 'Saving...' : published ? 'Publish Article' : 'Save Draft'}
             </Button>
           </div>
@@ -179,7 +179,7 @@ export default function AdminBlogsEditorPage() {
         <h2 className="font-semibold text-slate-100 text-sm">All Articles ({posts.length})</h2>
         {loading ? (
           <div className="py-10 flex justify-center text-slate-400">
-            <Loader2 className="w-5 h-5 animate-spin text-lime-500" />
+            <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
           </div>
         ) : posts.length === 0 ? (
           <p className="text-xs text-slate-400">No articles created yet.</p>
@@ -189,14 +189,14 @@ export default function AdminBlogsEditorPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-slate-100 text-sm">{p.title}</span>
-                  <Badge className={p.published ? 'bg-lime-600/20 text-lime-400 text-[10px]' : 'bg-slate-800 text-slate-400 text-[10px]'}>
+                  <Badge className={p.published ? 'bg-emerald-600/20 text-emerald-400 text-[10px]' : 'bg-slate-800 text-slate-400 text-[10px]'}>
                     {p.published ? 'LIVE' : 'DRAFT'}
                   </Badge>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">Slug: /blog/{p.slug} • {p.category}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => handleToggle(p.id, p.published)} className="border-slate-700 text-lime-400 text-xs h-7">
+                <Button size="sm" variant="outline" onClick={() => handleToggle(p.id, p.published)} className="border-slate-700 text-emerald-400 text-xs h-7">
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> {p.published ? 'Draft' : 'Publish'}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => handleDelete(p.id)} className="text-red-400 h-7">

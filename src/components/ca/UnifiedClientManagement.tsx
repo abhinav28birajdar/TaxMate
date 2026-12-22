@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import {
   Users,
@@ -101,16 +102,25 @@ export function UnifiedClientManagement() {
 
   const caDisplayName = user?.name || user?.email?.split("@")[0] || "CA Partner";
 
-  const fetchClients = useCallback(async () => {
+  const revision = React.useRef(0);
+  const fetchClients = useCallback(async (quiet = false) => {
+    const request = ++revision.current;
     if (!user) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     try {
-      const res = await fetch("/api/clients?take=100");
+      const res = await fetch("/api/clients?take=100", { cache: "no-store" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(json.error || "Failed to fetch clients");
       }
 
+      while (json.clients?.length && json.clients.length < json.total) {
+        const next = await fetch("/api/clients?take=100&skip=" + json.clients.length, { cache: "no-store" });
+        if (!next.ok) throw new Error("Unable to load remaining clients.");
+        const page = await next.json();
+        if (!page.clients?.length) break;
+        json.clients.push(...page.clients);
+      }
       const mapped: Client[] = (json.clients || []).map((c: any) => ({
         id: c.id,
         name: c.display_name || c.full_name || c.email || "Client Entity",
@@ -129,7 +139,7 @@ export function UnifiedClientManagement() {
         portalAccess: Boolean(c.portal_access),
       }));
 
-      setClients(mapped);
+      if (request === revision.current) setClients(mapped);
     } catch (err: any) {
       console.error("Clients fetch error:", err);
       toast.error(err.message || "Could not load client portfolio.");
@@ -139,9 +149,21 @@ export function UnifiedClientManagement() {
   }, [user, caDisplayName]);
 
   useEffect(() => {
-    if (user) {
-      fetchClients();
-    }
+    if (!user) return;
+    const db = createClient();
+    const refresh = () => { if (!document.hidden) void fetchClients(true); };
+    const channel = db.channel("clients:" + user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "clients", filter: "assigned_ca_id=eq." + user.id }, refresh)
+      .subscribe();
+    void fetchClients();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      ++revision.current;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      void db.removeChannel(channel);
+    };
   }, [user, fetchClients]);
 
   const openClientDetails = async (cli: Client) => {
@@ -194,7 +216,7 @@ export function UnifiedClientManagement() {
           gstin: newClientGstin.trim().toUpperCase() || undefined,
           notes: newClientNotes.trim() || "Newly onboarded client dossier.",
           status: "active",
-          portalAccess: true,
+          portalAccess: false,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -249,7 +271,7 @@ export function UnifiedClientManagement() {
       setInviteName("");
       setInviteEmail("");
       setInvitePhone("");
-      toast.success(`Client record and portal access created for ${inviteName.trim()}.`);
+      toast.success(`Portal invitation sent to ${inviteName.trim()}.`);
       await fetchClients();
     } catch (err: any) {
       toast.error(err.message || "Could not send portal invite.");
@@ -320,23 +342,23 @@ export function UnifiedClientManagement() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <Users className="w-4 h-4" /> Module 5: Client Management & CRM
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
             Practice Client Management
           </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             Manage client profiles, KYC records, tax returns, communications, and retainers.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Button
-            onClick={fetchClients}
+            onClick={() => fetchClients()}
             variant="outline"
             disabled={loading}
-            className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
+            className="border-border text-muted-foreground hover:bg-white/5 text-xs rounded-xl"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -344,7 +366,7 @@ export function UnifiedClientManagement() {
           <Button
             onClick={() => setShowInviteModal(true)}
             variant="outline"
-            className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
+            className="border-border text-muted-foreground hover:bg-white/5 text-xs rounded-xl"
           >
             <Send className="w-3.5 h-3.5 mr-1.5" /> Invite Client
           </Button>
@@ -357,7 +379,7 @@ export function UnifiedClientManagement() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#111111] p-3 rounded-2xl border border-white/10">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border">
         <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
           <input
@@ -365,7 +387,7 @@ export function UnifiedClientManagement() {
             placeholder="Search by client name, PAN, GSTIN, or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#181818] border border-white/5 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-4 py-2 bg-muted border border-border rounded-xl text-xs text-foreground placeholder-gray-500 focus:outline-none focus:border-emerald-500"
           />
         </div>
 
@@ -381,8 +403,8 @@ export function UnifiedClientManagement() {
               onClick={() => setFilterType(f.id)}
               className={`whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                 filterType === f.id
-                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold"
-                  : "text-gray-400 hover:text-white bg-[#181818] border border-white/5"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold"
+                  : "text-muted-foreground hover:text-white bg-muted border border-border"
               }`}
             >
               {f.label}
@@ -391,16 +413,16 @@ export function UnifiedClientManagement() {
         </div>
       </div>
 
-      <div className="bg-[#111111] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+      <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-2xl">
         {loading ? (
-          <div className="p-12 flex items-center justify-center gap-2 text-xs text-gray-400">
-            <Loader2 className="w-4 h-4 animate-spin text-emerald-400" /> Loading client portfolio...
+          <div className="p-12 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-emerald-400" /> Loading client portfolio...
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <Users className="w-10 h-10 text-gray-600 mx-auto" />
-            <h3 className="text-base font-semibold text-white">No matching clients found</h3>
-            <p className="text-xs text-gray-400">
+            <h3 className="text-base font-semibold text-foreground">No matching clients found</h3>
+            <p className="text-xs text-muted-foreground">
               {clients.length === 0
                 ? "Add your first client or accept a client engagement request to build your practice portfolio."
                 : "Adjust your search or filter criteria."}
@@ -409,7 +431,7 @@ export function UnifiedClientManagement() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#1A1A1A] text-gray-300 font-semibold border-b border-white/10 uppercase tracking-wider text-[11px]">
+              <thead className="bg-muted text-muted-foreground font-semibold border-b border-border uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3.5 px-4">Client Name & Contact</th>
                   <th className="py-3.5 px-4">Entity Type</th>
@@ -425,22 +447,22 @@ export function UnifiedClientManagement() {
                     <td className="py-4 px-4">
                       <div
                         onClick={() => openClientDetails(cli)}
-                        className="font-bold text-white hover:text-emerald-400 cursor-pointer"
+                        className="font-bold text-foreground hover:text-emerald-700 dark:text-emerald-400 cursor-pointer"
                       >
                         {cli.name}
                       </div>
-                      <div className="text-[11px] text-gray-400 mt-0.5">
+                      <div className="text-[11px] text-muted-foreground mt-0.5">
                         {cli.email} {cli.phone !== "Not provided" ? `• ${cli.phone}` : ""}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-gray-300">{cli.typeLabel}</td>
+                    <td className="py-4 px-4 text-muted-foreground">{cli.typeLabel}</td>
                     <td className="py-4 px-4 font-mono">
-                      <div className="text-emerald-400 font-semibold">{cli.pan}</div>
+                      <div className="text-emerald-700 dark:text-emerald-400 font-semibold">{cli.pan}</div>
                       <div className="text-[10px] text-gray-500">{cli.gstin}</div>
                     </td>
                     <td className="py-4 px-4">
                       {cli.portalAccess ? (
-                        <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                        <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" /> Active
                         </span>
                       ) : (
@@ -448,7 +470,7 @@ export function UnifiedClientManagement() {
                       )}
                     </td>
                     <td className="py-4 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                         {cli.status}
                       </span>
                     </td>
@@ -457,7 +479,7 @@ export function UnifiedClientManagement() {
                         onClick={() => openClientDetails(cli)}
                         size="sm"
                         variant="ghost"
-                        className="h-8 text-xs text-gray-300 hover:text-white hover:bg-white/5"
+                        className="h-8 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5"
                       >
                         Details
                       </Button>
@@ -465,7 +487,7 @@ export function UnifiedClientManagement() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-8 text-xs text-emerald-400 hover:bg-emerald-500/10"
+                          className="h-8 text-xs text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                         </Button>
@@ -474,7 +496,7 @@ export function UnifiedClientManagement() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-8 text-xs text-emerald-400 hover:bg-emerald-500/10"
+                          className="h-8 text-xs text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
                         >
                           <Video className="w-3.5 h-3.5" />
                         </Button>
@@ -493,30 +515,30 @@ export function UnifiedClientManagement() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-[#141414] border border-white/10 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto scrollbar-thin"
+            className="bg-[#141414] border border-border rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto scrollbar-thin"
           >
             <button
               onClick={() => setSelectedClient(null)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-white"
+              className="absolute top-5 right-5 text-muted-foreground hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-start gap-4 border-b border-white/10 pb-5">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-lg">
+            <div className="flex items-start gap-4 border-b border-border pb-5">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-lg">
                 {selectedClient.name[0]}
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-white">{selectedClient.name}</h3>
-                  <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <h3 className="text-xl font-bold text-foreground">{selectedClient.name}</h3>
+                  <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">
                     {selectedClient.typeLabel}
                   </span>
                 </div>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   Assigned CA: <strong className="text-gray-200">{selectedClient.assignedCA}</strong>
                 </p>
-                <div className="flex gap-4 text-xs text-gray-400 pt-1">
+                <div className="flex gap-4 text-xs text-muted-foreground pt-1">
                   <span>
                     PAN: <strong className="text-gray-200 font-mono">{selectedClient.pan}</strong>
                   </span>
@@ -527,7 +549,7 @@ export function UnifiedClientManagement() {
               </div>
             </div>
 
-            <div className="flex border-b border-white/10 gap-4 text-xs font-semibold overflow-x-auto">
+            <div className="flex border-b border-border gap-4 text-xs font-semibold overflow-x-auto">
               {[
                 { id: "profile", label: "Profile & KYC" },
                 { id: "docs", label: `Documents (${clientDetails.documents.length})` },
@@ -540,8 +562,8 @@ export function UnifiedClientManagement() {
                   onClick={() => setClientDetailTab(t.id as any)}
                   className={`pb-2.5 whitespace-nowrap transition-colors ${
                     clientDetailTab === t.id
-                      ? "text-emerald-400 border-b-2 border-emerald-500"
-                      : "text-gray-400 hover:text-white"
+                      ? "text-emerald-700 dark:text-emerald-400 border-b-2 border-emerald-500"
+                      : "text-muted-foreground hover:text-white"
                   }`}
                 >
                   {t.label}
@@ -550,31 +572,31 @@ export function UnifiedClientManagement() {
             </div>
 
             {detailsLoading ? (
-              <div className="py-10 flex items-center justify-center gap-2 text-xs text-gray-400">
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-400" /> Loading client dossier...
+              <div className="py-10 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-emerald-400" /> Loading client dossier...
               </div>
             ) : (
               <>
                 {clientDetailTab === "profile" && (
                   <div className="space-y-4 text-xs">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#181818] border border-white/5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-muted border border-border">
                       <div>
-                        <span className="text-gray-400 block">Primary Email</span>
-                        <span className="font-semibold text-white">{selectedClient.email}</span>
+                        <span className="text-muted-foreground block">Primary Email</span>
+                        <span className="font-semibold text-foreground">{selectedClient.email}</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block">Phone Number</span>
-                        <span className="font-semibold text-white">{selectedClient.phone}</span>
+                        <span className="text-muted-foreground block">Phone Number</span>
+                        <span className="font-semibold text-foreground">{selectedClient.phone}</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block">Client Portal Access</span>
-                        <span className="font-semibold text-emerald-400">
+                        <span className="text-muted-foreground block">Client Portal Access</span>
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                           {selectedClient.portalAccess ? "Enabled" : "Not Enabled"}
                         </span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block">KYC Status</span>
-                        <span className="font-semibold text-emerald-400">
+                        <span className="text-muted-foreground block">KYC Status</span>
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                           {selectedClient.kycVerified ? "Verified" : "Pending Verification"}
                         </span>
                       </div>
@@ -589,9 +611,9 @@ export function UnifiedClientManagement() {
                       <Link href="/ca/calls" className="flex-1">
                         <Button
                           variant="outline"
-                          className="w-full border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
+                          className="w-full border-border text-muted-foreground hover:bg-white/5 text-xs rounded-xl"
                         >
-                          <Video className="w-3.5 h-3.5 mr-1 text-emerald-400" /> Consultation Call
+                          <Video className="w-3.5 h-3.5 mr-1 text-emerald-700 dark:text-emerald-400" /> Consultation Call
                         </Button>
                       </Link>
                       <Button
@@ -609,7 +631,7 @@ export function UnifiedClientManagement() {
                 {clientDetailTab === "docs" && (
                   <div className="space-y-3 text-xs">
                     <div className="flex justify-between items-center">
-                      <span className="text-gray-400">Client Document Vault</span>
+                      <span className="text-muted-foreground">Client Document Vault</span>
                       <Link href="/ca/documents">
                         <Button
                           size="sm"
@@ -620,7 +642,7 @@ export function UnifiedClientManagement() {
                       </Link>
                     </div>
                     {clientDetails.documents.length === 0 ? (
-                      <div className="p-6 text-center text-gray-500 bg-[#181818] rounded-xl">
+                      <div className="p-6 text-center text-gray-500 bg-muted rounded-xl">
                         No documents uploaded for this client yet.
                       </div>
                     ) : (
@@ -628,12 +650,12 @@ export function UnifiedClientManagement() {
                         {clientDetails.documents.map((doc: any) => (
                           <div
                             key={doc.id}
-                            className="p-3 rounded-xl bg-[#181818] border border-white/5 flex justify-between items-center"
+                            className="p-3 rounded-xl bg-muted border border-border flex justify-between items-center"
                           >
                             <div className="flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-emerald-400" />
+                              <FileText className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                               <div>
-                                <div className="font-bold text-white">
+                                <div className="font-bold text-foreground">
                                   {doc.file_name || doc.name || "Document"}
                                 </div>
                                 <div className="text-[10px] text-gray-500">
@@ -641,7 +663,7 @@ export function UnifiedClientManagement() {
                                 </div>
                               </div>
                             </div>
-                            <span className="text-emerald-400 text-[10px] font-bold uppercase">
+                            <span className="text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase">
                               {doc.status || "UPLOADED"}
                             </span>
                           </div>
@@ -654,27 +676,27 @@ export function UnifiedClientManagement() {
                 {clientDetailTab === "returns" && (
                   <div className="space-y-3 text-xs">
                     {clientDetails.returns.length === 0 ? (
-                      <div className="p-6 text-center text-gray-500 bg-[#181818] rounded-xl">
+                      <div className="p-6 text-center text-gray-500 bg-muted rounded-xl">
                         No tax returns filed for this client yet.
                       </div>
                     ) : (
                       clientDetails.returns.map((ret: any) => (
                         <div
                           key={ret.id}
-                          className="p-3.5 rounded-xl bg-[#181818] border border-white/5 flex justify-between items-center"
+                          className="p-3.5 rounded-xl bg-muted border border-border flex justify-between items-center"
                         >
                           <div>
-                            <div className="font-bold text-white">
+                            <div className="font-bold text-foreground">
                               {ret.filing_type || "ITR"} ({ret.financial_year || "FY 2025-26"})
                             </div>
-                            <div className="text-[10px] text-gray-400">
+                            <div className="text-[10px] text-muted-foreground">
                               Status: {ret.status} • Ack: {ret.acknowledgement_number || "Pending"}
                             </div>
                           </div>
                           <Link href="/ca/income-tax/itr">
                             <Button
                               size="sm"
-                              className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs rounded-xl"
+                              className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs rounded-xl"
                             >
                               Open Filing
                             </Button>
@@ -688,18 +710,18 @@ export function UnifiedClientManagement() {
                 {clientDetailTab === "tasks" && (
                   <div className="space-y-3 text-xs">
                     {clientDetails.tasks.length === 0 ? (
-                      <div className="p-6 text-center text-gray-500 bg-[#181818] rounded-xl">
+                      <div className="p-6 text-center text-gray-500 bg-muted rounded-xl">
                         No compliance tasks assigned yet.
                       </div>
                     ) : (
                       clientDetails.tasks.map((task: any) => (
                         <div
                           key={task.id}
-                          className="p-3 rounded-xl bg-[#181818] border border-white/5 flex justify-between items-center"
+                          className="p-3 rounded-xl bg-muted border border-border flex justify-between items-center"
                         >
                           <div>
-                            <div className="font-bold text-white">{task.title}</div>
-                            <div className="text-[10px] text-gray-400">
+                            <div className="font-bold text-foreground">{task.title}</div>
+                            <div className="text-[10px] text-muted-foreground">
                               Priority: {task.priority} • Due:{" "}
                               {task.due_date ? new Date(task.due_date).toLocaleDateString("en-IN") : "Flexible"}
                             </div>
@@ -720,7 +742,7 @@ export function UnifiedClientManagement() {
                       value={noteDraft}
                       onChange={(e) => setNoteDraft(e.target.value)}
                       placeholder="Write persistent advisory notes for this client..."
-                      className="w-full bg-[#181818] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-muted border border-border rounded-xl p-3 text-xs text-foreground focus:outline-none focus:border-emerald-500"
                     />
                     <div className="flex justify-end">
                       <Button
@@ -737,11 +759,11 @@ export function UnifiedClientManagement() {
               </>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-white/10">
+            <div className="flex justify-end pt-2 border-t border-border">
               <Button
                 onClick={() => setSelectedClient(null)}
                 variant="outline"
-                className="border-white/10 text-xs text-gray-300 rounded-xl"
+                className="border-border text-xs text-muted-foreground rounded-xl"
               >
                 Close Drawer
               </Button>
@@ -752,20 +774,20 @@ export function UnifiedClientManagement() {
 
       {showAddClientModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141414] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-4 text-white shadow-2xl relative">
+          <div className="bg-[#141414] border border-border rounded-2xl max-w-md w-full p-6 space-y-4 text-foreground shadow-2xl relative">
             <button
               onClick={() => setShowAddClientModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white"
+              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-400" /> Add New Practice Client
+            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <Plus className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Add New Practice Client
             </h3>
             <form onSubmit={handleAddClient} className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">
+                <label className="block mb-1 text-muted-foreground font-medium">
                   Client / Business Name *
                 </label>
                 <input
@@ -774,16 +796,16 @@ export function UnifiedClientManagement() {
                   placeholder="Legal or Individual Name"
                   value={newClientName}
                   onChange={(e) => setNewClientName(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Entity Type</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Entity Type</label>
                 <select
                   value={newClientType}
                   onChange={(e) => setNewClientType(e.target.value as any)}
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 >
                   <option value="company">Business / Corporate</option>
                   <option value="individual">Individual / Salaried</option>
@@ -796,61 +818,61 @@ export function UnifiedClientManagement() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 text-gray-300 font-medium">PAN Number</label>
+                  <label className="block mb-1 text-muted-foreground font-medium">PAN Number</label>
                   <input
                     type="text"
                     placeholder="ABCDE1234F"
                     maxLength={10}
                     value={newClientPan}
                     onChange={(e) => setNewClientPan(e.target.value.toUpperCase())}
-                    className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500 font-mono uppercase"
+                    className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500 font-mono uppercase"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 text-gray-300 font-medium">GSTIN (Optional)</label>
+                  <label className="block mb-1 text-muted-foreground font-medium">GSTIN (Optional)</label>
                   <input
                     type="text"
                     maxLength={15}
                     placeholder="15-char GSTIN"
                     value={newClientGstin}
                     onChange={(e) => setNewClientGstin(e.target.value.toUpperCase())}
-                    className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500 font-mono uppercase"
+                    className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500 font-mono uppercase"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1 text-gray-300 font-medium">Email *</label>
+                  <label className="block mb-1 text-muted-foreground font-medium">Email *</label>
                   <input
                     type="email"
                     required
                     placeholder="client@domain.com"
                     value={newClientEmail}
                     onChange={(e) => setNewClientEmail(e.target.value)}
-                    className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div>
-                  <label className="block mb-1 text-gray-300 font-medium">Phone</label>
+                  <label className="block mb-1 text-muted-foreground font-medium">Phone</label>
                   <input
                     type="text"
                     placeholder="+91 98XXXXXXXX"
                     value={newClientPhone}
                     onChange={(e) => setNewClientPhone(e.target.value)}
-                    className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Advisory Notes</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Advisory Notes</label>
                 <textarea
                   rows={2}
                   placeholder="Initial filing notes or scope..."
                   value={newClientNotes}
                   onChange={(e) => setNewClientNotes(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -859,7 +881,7 @@ export function UnifiedClientManagement() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddClientModal(false)}
-                  className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
+                  className="border-border text-muted-foreground hover:bg-white/5 text-xs rounded-xl"
                 >
                   Cancel
                 </Button>
@@ -878,63 +900,63 @@ export function UnifiedClientManagement() {
 
       {showInviteModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141414] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-4 text-white shadow-2xl relative">
+          <div className="bg-[#141414] border border-border rounded-2xl max-w-md w-full p-6 space-y-4 text-foreground shadow-2xl relative">
             <button
               onClick={() => setShowInviteModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white"
+              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Send className="w-4 h-4 text-emerald-400" /> Provision Client Portal Invite
+            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <Send className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Provision Client Portal Invite
             </h3>
-            <p className="text-xs text-gray-400">
-              Creates a client account with TaxMate portal access for document upload and review.
+            <p className="text-xs text-muted-foreground">
+              Sends an email invitation to a new TaxMate client.
             </p>
 
             <form onSubmit={handleInviteClient} className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Client Name *</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Client Name *</label>
                 <input
                   type="text"
                   required
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
                   placeholder="Full Name or Entity"
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Recipient Email *</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Recipient Email *</label>
                 <input
                   type="email"
                   required
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="client@company.com"
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Phone (Optional)</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Phone (Optional)</label>
                 <input
                   type="text"
                   value={invitePhone}
                   onChange={(e) => setInvitePhone(e.target.value)}
                   placeholder="+91..."
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 text-gray-300 font-medium">Assigned Scope</label>
+                <label className="block mb-1 text-muted-foreground font-medium">Assigned Scope</label>
                 <select
                   value={inviteService}
                   onChange={(e) => setInviteService(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-muted border border-border rounded-xl p-2.5 text-foreground focus:outline-none focus:border-emerald-500"
                 >
                   <option value="Annual Retainer & GST Compliance">Annual Retainer & GST Compliance</option>
                   <option value="Salaried ITR Filing Only">Salaried ITR Filing Only</option>
@@ -947,7 +969,7 @@ export function UnifiedClientManagement() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowInviteModal(false)}
-                  className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"
+                  className="border-border text-muted-foreground hover:bg-white/5 text-xs rounded-xl"
                 >
                   Cancel
                 </Button>

@@ -122,16 +122,16 @@ export function DashboardSidebar() {
     const avatarUrl = user?.avatarUrl;
 
     return (
-        <div className="hidden lg:flex flex-col h-full border-r border-lime-600/10 bg-black w-64 relative group">
+        <div className="hidden lg:flex flex-col h-full border-r border-emerald-600/10 bg-black w-64 relative group">
             {/* Header */}
-            <div className="h-16 flex items-center px-6 border-b border-lime-600/10 relative">
+            <div className="h-16 flex items-center px-6 border-b border-emerald-600/10 relative">
                 <Link href="/dashboard" className="flex items-center gap-3 font-black text-xl tracking-tighter uppercase italic text-foreground group/logo">
-                    <div className="relative w-8 h-8 bg-lime-600/10 border border-lime-600/30 rounded flex items-center justify-center group-hover/logo:border-lime-600 transition-colors">
-                        <CreditCard className="w-4 h-4 text-lime-500" />
-                        <div className="absolute -top-1 -left-1 w-1.5 h-1.5 border-t border-l border-lime-600" />
-                        <div className="absolute -bottom-1 -right-1 w-1.5 h-1.5 border-b border-r border-lime-600" />
+                    <div className="relative w-8 h-8 bg-emerald-600/10 border border-emerald-600/30 rounded flex items-center justify-center group-hover/logo:border-emerald-600 transition-colors">
+                        <CreditCard className="w-4 h-4 text-emerald-500" />
+                        <div className="absolute -top-1 -left-1 w-1.5 h-1.5 border-t border-l border-emerald-600" />
+                        <div className="absolute -bottom-1 -right-1 w-1.5 h-1.5 border-b border-r border-emerald-600" />
                     </div>
-                    <span className="text-foreground text-lime-500">
+                    <span className="text-foreground text-emerald-500">
                         TaxMate
                     </span>
                 </Link>
@@ -143,7 +143,7 @@ export function DashboardSidebar() {
                     {links.map((section) => (
                         <div key={section.section} className="space-y-1">
                             <div className="px-3 mb-2">
-                                <span className="text-[10px] uppercase tracking-[0.3em] font-black text-lime-600/50">
+                                <span className="text-[10px] uppercase tracking-[0.3em] font-black text-emerald-600/50">
                                     {section.section}
                                 </span>
                             </div>
@@ -157,17 +157,17 @@ export function DashboardSidebar() {
                                             className={cn(
                                                 "w-full justify-start gap-4 h-11 transition-all rounded-none border-l-2",
                                                 isActive
-                                                    ? "bg-lime-600/5 text-lime-500 border-lime-600 font-black italic uppercase tracking-widest text-[11px]"
+                                                    ? "bg-emerald-600/5 text-emerald-500 border-emerald-600 font-black italic uppercase tracking-widest text-[11px]"
                                                     : "text-muted-foreground border-transparent hover:text-foreground hover:bg-white/5 font-bold uppercase tracking-widest text-[11px]"
                                             )}
                                         >
                                             <link.icon className={cn(
                                                 "w-4 h-4",
-                                                isActive ? "text-lime-500 animate-pulse" : "text-muted-foreground"
+                                                isActive ? "text-emerald-500 animate-pulse" : "text-muted-foreground"
                                             )} />
                                             {link.label}
                                             {link.label === 'Messages' && (
-                                                <div className="ml-auto w-2 h-2 bg-lime-600 animate-ping rounded-full" />
+                                                <div className="ml-auto w-2 h-2 bg-emerald-600 animate-ping rounded-full" />
                                             )}
                                             {isActive && <ChevronRight className="ml-auto h-3 w-3 animate-in fade-in slide-in-from-left-2" />}
                                         </Button>
@@ -186,22 +186,22 @@ export function DashboardSidebar() {
             </ScrollArea>
 
             {/* User Section */}
-            <div className="p-4 border-t border-lime-600/10 space-y-4">
-                <div className="relative p-3 bg-white/5 border border-lime-600/5 hover:border-lime-600/20 transition-all rounded-none group/user overflow-hidden">
+            <div className="p-4 border-t border-emerald-600/10 space-y-4">
+                <div className="relative p-3 bg-white/5 border border-emerald-600/5 hover:border-emerald-600/20 transition-all rounded-none group/user overflow-hidden">
                     <div className="flex items-center gap-3 relative z-10">
                         <div className="relative">
-                            <Avatar className="h-10 w-10 border border-lime-600/20 rounded-none p-0.5">
+                            <Avatar className="h-10 w-10 border border-emerald-600/20 rounded-none p-0.5">
                                 <AvatarImage src={avatarUrl} className="rounded-none object-cover" />
-                                <AvatarFallback className="bg-lime-600/10 text-lime-500 font-black italic rounded-none">
+                                <AvatarFallback className="bg-emerald-600/10 text-emerald-500 font-black italic rounded-none">
                                     {displayName[0]?.toUpperCase()}
                                 </AvatarFallback>
                             </Avatar>
-                            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-lime-600 border-2 border-black rounded-full" />
+                            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-600 border-2 border-black rounded-full" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-xs font-black uppercase italic tracking-wider truncate text-foreground">{displayName}</p>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                                <div className="w-1 h-1 bg-lime-600 rounded-full animate-pulse" />
+                                <div className="w-1 h-1 bg-emerald-600 rounded-full animate-pulse" />
                                 <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold truncate">
                                     {String(role).toLowerCase() !== 'client' ? 'Operator: 01' : 'Level: 01'}
                                 </p>
@@ -212,7 +212,7 @@ export function DashboardSidebar() {
 
                 <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 h-10 text-muted-foreground hover:text-lime-500 hover:bg-lime-600/5 rounded-none font-bold uppercase tracking-widest text-[10px] transition-all"
+                    className="w-full justify-start gap-3 h-10 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-600/5 rounded-none font-bold uppercase tracking-widest text-[10px] transition-all"
                     onClick={signOut}
                 >
                     <LogOut className="w-3.5 h-3.5" />

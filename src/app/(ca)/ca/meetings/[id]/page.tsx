@@ -72,7 +72,7 @@ export default function CAMeetingDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400 gap-2">
-        <Loader2 className="w-5 h-5 animate-spin text-lime-500" /> Loading meeting details...
+        <Loader2 className="w-5 h-5 animate-spin text-emerald-500" /> Loading meeting details...
       </div>
     );
   }
@@ -102,7 +102,7 @@ export default function CAMeetingDetailPage() {
             <p className="text-xs font-mono text-slate-400">Meeting ID: {appointment.id}</p>
           </div>
         </div>
-        <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 uppercase px-3 py-1">
+        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 uppercase px-3 py-1">
           {appointment.status}
         </Badge>
       </div>
@@ -124,7 +124,7 @@ export default function CAMeetingDetailPage() {
           <div className="space-y-3">
             <div>
               <span className="text-slate-400 block text-xs">Scheduled Date &amp; Time</span>
-              <span className="font-semibold text-lime-400 text-base flex items-center gap-1.5">
+              <span className="font-semibold text-emerald-400 text-base flex items-center gap-1.5">
                 <Clock className="w-4 h-4" />{' '}
                 {appointment.scheduled_at
                   ? new Date(appointment.scheduled_at).toLocaleString('en-IN')
@@ -151,14 +151,14 @@ export default function CAMeetingDetailPage() {
             <p className="font-mono text-slate-300 break-all">{fullRoomUrl}</p>
           </div>
           <Button variant="outline" className="border-slate-800 text-slate-300 gap-2 shrink-0" onClick={copyRoomLink}>
-            <Copy className="w-4 h-4 text-lime-500" /> Copy Link
+            <Copy className="w-4 h-4 text-emerald-500" /> Copy Link
           </Button>
         </div>
 
         <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
           <div className="flex gap-2">
             {appointment.status === 'PENDING' && (
-              <Button disabled={updating} variant="outline" onClick={() => updateStatus('CONFIRMED')} className="border-lime-500/40 text-lime-400">
+              <Button disabled={updating} variant="outline" onClick={() => updateStatus('CONFIRMED')} className="border-emerald-500/40 text-emerald-400">
                 <CheckCircle2 className="w-4 h-4 mr-1.5" /> Confirm Slot
               </Button>
             )}
@@ -175,7 +175,7 @@ export default function CAMeetingDetailPage() {
           </div>
 
           <Link href={roomPath}>
-            <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2 py-5 px-6">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2 py-5 px-6">
               <Play className="w-4 h-4 fill-slate-950" /> Start Meeting Session
             </Button>
           </Link>

@@ -57,7 +57,7 @@ export default function AdminSupportTicketsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <LifeBuoy className="w-6 h-6 text-lime-500" /> Support Desk &amp; Escalations
+            <LifeBuoy className="w-6 h-6 text-emerald-500" /> Support Desk &amp; Escalations
           </h1>
           <p className="text-sm text-slate-400">Resolve customer and CA technical escalations across the platform</p>
         </div>
@@ -95,7 +95,7 @@ export default function AdminSupportTicketsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={6} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading tickets...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading tickets...
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
@@ -107,7 +107,7 @@ export default function AdminSupportTicketsPage() {
               ) : (
                 filtered.map((t) => (
                   <TableRow key={t.id} className="border-slate-800 hover:bg-slate-950/50">
-                    <TableCell className="font-mono text-xs text-lime-400">
+                    <TableCell className="font-mono text-xs text-emerald-400">
                       {t.ticket_number || t.id.slice(0, 8).toUpperCase()}
                     </TableCell>
                     <TableCell>
@@ -124,7 +124,7 @@ export default function AdminSupportTicketsPage() {
                       <Badge
                         className={
                           t.status === 'resolved'
-                            ? 'bg-lime-600/20 text-lime-400 text-[10px]'
+                            ? 'bg-emerald-600/20 text-emerald-400 text-[10px]'
                             : 'bg-amber-500/20 text-amber-400 text-[10px]'
                         }
                       >
@@ -138,7 +138,7 @@ export default function AdminSupportTicketsPage() {
                         </Button>
                       </Link>
                       {t.status !== 'resolved' && (
-                        <Button size="sm" variant="outline" onClick={() => handleUpdateTicket(t.id, 'resolved')} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handleUpdateTicket(t.id, 'resolved')} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve
                         </Button>
                       )}

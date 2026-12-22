@@ -151,7 +151,7 @@ export default function ClientAppointments() {
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+        <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
       </div>
     );
   }
@@ -159,22 +159,22 @@ export default function ClientAppointments() {
   return (
     <div className="space-y-8">
       <div>
-        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">
+        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">
           Advisory Scheduling
         </span>
-        <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
+        <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-foreground">
           Book Consultations
         </h1>
-        <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground mt-2 font-bold uppercase tracking-wide">
           SCHEDULE VIDEO CALLS OR IN-PERSON SESSIONS WITH CA OPERATORS
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-slate-900 border-slate-800 rounded-none">
-            <CardHeader className="border-b border-slate-800 pb-4">
-              <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+          <Card className="bg-card border-border rounded-none">
+            <CardHeader className="border-b border-border pb-4">
+              <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
                 Consultations Schedule
               </CardTitle>
               <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -197,49 +197,49 @@ export default function ClientAppointments() {
                     return (
                       <div
                         key={appt.id}
-                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-black border border-slate-800 hover:border-slate-700 transition-colors gap-4 rounded-none"
+                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-background border border-border hover:border-slate-700 transition-colors gap-4 rounded-none"
                       >
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-black uppercase text-white tracking-wider">
+                            <span className="text-xs font-black uppercase text-foreground tracking-wider">
                               {appt.title}
                             </span>
-                            <span className="bg-lime-950 text-lime-500 border border-lime-600/30 text-[8px] font-black uppercase tracking-widest px-2 py-0.5">
+                            <span className="bg-emerald-950 text-emerald-500 border border-emerald-600/30 text-[8px] font-black uppercase tracking-widest px-2 py-0.5">
                               {appt.status}
                             </span>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[9px] font-bold uppercase tracking-widest text-slate-500">
                             <span className="flex items-center gap-1">
-                              <User className="w-3.5 h-3.5 text-lime-500" />
+                              <User className="w-3.5 h-3.5 text-emerald-500" />
                               {appt.caName}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Calendar className="w-3.5 h-3.5 text-lime-500" />
+                              <Calendar className="w-3.5 h-3.5 text-emerald-500" />
                               {new Date(appt.startTime).toLocaleDateString('en-IN')}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-lime-500" />
+                              <Clock className="w-3.5 h-3.5 text-emerald-500" />
                               {new Date(appt.startTime).toLocaleTimeString('en-IN', {
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Video className="w-3.5 h-3.5 text-lime-500" />
+                              <Video className="w-3.5 h-3.5 text-emerald-500" />
                               {String(appt.type || 'VIDEO_CALL').replace(/_/g, ' ').toUpperCase()}
                             </span>
                           </div>
 
                           {appt.notes && (
-                            <p className="text-[10px] text-slate-400 italic font-medium">{appt.notes}</p>
+                            <p className="text-[10px] text-muted-foreground italic font-medium">{appt.notes}</p>
                           )}
                         </div>
 
                         {isVideo && !isCancel && (
                           <Button
                             onClick={() => handleJoinMeeting(appt)}
-                            className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-2 self-end sm:self-center transition-all"
+                            className="bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest text-[9px] px-4 h-9 rounded-none flex items-center gap-2 self-end sm:self-center transition-all"
                           >
                             <Video className="w-4 h-4" />
                             Launch Meeting
@@ -255,9 +255,9 @@ export default function ClientAppointments() {
         </div>
 
         <div className="space-y-6">
-          <Card className="bg-slate-900 border-slate-800 rounded-none">
-            <CardHeader className="border-b border-slate-800 pb-4">
-              <CardTitle className="text-xs font-black uppercase tracking-widest text-white">
+          <Card className="bg-card border-border rounded-none">
+            <CardHeader className="border-b border-border pb-4">
+              <CardTitle className="text-xs font-black uppercase tracking-widest text-foreground">
                 Request Consultation
               </CardTitle>
               <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">
@@ -268,13 +268,13 @@ export default function ClientAppointments() {
               <form onSubmit={handleCreateBooking} className="space-y-4">
                 {cas.length > 0 && (
                   <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                    <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                       Chartered Accountant
                     </Label>
                     <select
                       value={selectedCaId}
                       onChange={(e) => setSelectedCaId(e.target.value)}
-                      className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-300 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                      className="w-full bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                     >
                       {cas.map((ca) => (
                         <option key={ca.id} value={ca.id}>
@@ -287,7 +287,7 @@ export default function ClientAppointments() {
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     Session Topic / Title
                   </Label>
                   <Input
@@ -297,18 +297,18 @@ export default function ClientAppointments() {
                     minLength={3}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                    className="bg-background border-border focus:border-emerald-600/50 h-10 rounded-none text-xs text-foreground"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     Appointment Medium
                   </Label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as any)}
-                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-background border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="VIDEO_CALL">LIVE VIDEO CONFERENCE</option>
                     <option value="IN_PERSON">OFFICE VISIT (IN-PERSON)</option>
@@ -318,7 +318,7 @@ export default function ClientAppointments() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                    <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                       Date
                     </Label>
                     <Input
@@ -327,11 +327,11 @@ export default function ClientAppointments() {
                       value={date}
                       min={new Date().toISOString().split('T')[0]}
                       onChange={(e) => setDate(e.target.value)}
-                      className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                      className="bg-background border-border focus:border-emerald-600/50 h-10 rounded-none text-xs text-foreground"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                    <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                       Time Slot
                     </Label>
                     <Input
@@ -339,13 +339,13 @@ export default function ClientAppointments() {
                       required
                       value={time}
                       onChange={(e) => setTime(e.target.value)}
-                      className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                      className="bg-background border-border focus:border-emerald-600/50 h-10 rounded-none text-xs text-foreground"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-wider text-slate-300">
+                  <Label className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
                     Agenda / Context
                   </Label>
                   <textarea
@@ -353,14 +353,14 @@ export default function ClientAppointments() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
-                    className="w-full bg-black border border-slate-800 text-xs text-white px-3 py-2 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-background border border-border text-xs text-foreground px-3 py-2 rounded-none focus:border-emerald-600/50 outline-none"
                   />
                 </div>
 
                 <Button
                   type="submit"
                   disabled={booking}
-                  className="w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
                 >
                   {booking ? 'SUBMITTING REQUEST...' : 'SUBMIT REQUEST'}
                 </Button>

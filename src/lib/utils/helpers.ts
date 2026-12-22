@@ -160,7 +160,7 @@ export const getStatusColor = (status: string) => {
     FAILED: 'bg-red-100 text-red-800',
     DRAFT: 'bg-gray-100 text-gray-800',
     SENT: 'bg-blue-100 text-blue-800',
-    PAID: 'bg-lime-100 text-lime-800',
+    PAID: 'bg-emerald-100 text-emerald-800',
     OVERDUE: 'bg-red-100 text-red-800',
     TODO: 'bg-gray-100 text-gray-800',
     IN_PROGRESS: 'bg-blue-100 text-blue-800',

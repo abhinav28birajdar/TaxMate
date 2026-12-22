@@ -149,7 +149,7 @@ export default function ClientCard({
         </div>
         <div>
           <p className="text-xs text-slate-500">Total Billed</p>
-          <p className="text-lg font-bold text-lime-600">
+          <p className="text-lg font-bold text-emerald-600">
             ₹{typeof totalBilled === 'number' ? totalBilled.toLocaleString('en-IN') : totalBilled}
           </p>
         </div>

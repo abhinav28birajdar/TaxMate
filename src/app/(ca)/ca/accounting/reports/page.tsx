@@ -25,7 +25,7 @@ export default function CAFinancialReportsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-lime-500" /> Financial Statements & Audit Reports
+              <BarChart3 className="w-6 h-6 text-emerald-500" /> Financial Statements & Audit Reports
             </h1>
             <p className="text-sm text-slate-400">Generate P&L, Balance Sheet, Trial Balance, and Cash Flow statements</p>
           </div>
@@ -34,9 +34,9 @@ export default function CAFinancialReportsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {reportsList.map((rep, idx) => (
-          <Card key={idx} className="bg-slate-900 border-slate-800 p-6 space-y-4 hover:border-lime-500/40 transition-colors">
+          <Card key={idx} className="bg-slate-900 border-slate-800 p-6 space-y-4 hover:border-emerald-500/40 transition-colors">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-lime-600/10 text-lime-500 rounded-xl">
+              <div className="p-3 bg-emerald-600/10 text-emerald-500 rounded-xl">
                 <rep.icon className="w-6 h-6" />
               </div>
               <div>
@@ -48,7 +48,7 @@ export default function CAFinancialReportsPage() {
               <Button variant="outline" className="border-slate-800 text-slate-300 gap-1.5">
                 <Printer className="w-4 h-4 text-slate-400" /> Print
               </Button>
-              <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-1.5">
+              <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-1.5">
                 <Download className="w-4 h-4" /> Download PDF
               </Button>
             </div>

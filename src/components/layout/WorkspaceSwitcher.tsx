@@ -83,14 +83,14 @@ export function WorkspaceSwitcher() {
   return (
     <div className="flex items-center gap-3">
       {selectedClient && (
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-lime-600/20 text-lime-600 dark:text-lime-400 border border-lime-500/30 rounded-xl text-xs font-semibold animate-fade-in">
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold animate-fade-in">
           <span>
             Viewing Client Workspace: <strong>{selectedClient.name}</strong>
           </span>
           <button
             onClick={handleClearClient}
             title="Exit Client Workspace"
-            className="p-0.5 hover:bg-lime-600/30 rounded-full text-lime-600 dark:text-lime-400"
+            className="p-0.5 hover:bg-emerald-600/30 rounded-full text-emerald-600 dark:text-emerald-400"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -104,7 +104,7 @@ export function WorkspaceSwitcher() {
             size="sm"
             className="h-9 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold shadow-sm"
           >
-            <Building2 className="w-3.5 h-3.5 mr-1.5 text-lime-600 dark:text-lime-400" />
+            <Building2 className="w-3.5 h-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
             {selectedClient ? selectedClient.name : 'Switch Client Workspace'}
             <ChevronDown className="w-3.5 h-3.5 ml-1.5 text-slate-400" />
           </Button>
@@ -121,7 +121,7 @@ export function WorkspaceSwitcher() {
             className="text-xs font-bold text-slate-900 dark:text-white flex items-center justify-between cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800 py-2 rounded-lg"
           >
             <span>My CA Firm Dashboard</span>
-            {!selectedClient && <Check className="w-4 h-4 text-lime-600 dark:text-lime-400" />}
+            {!selectedClient && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
           </DropdownMenuItem>
 
           <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800 my-1.5" />
@@ -145,7 +145,7 @@ export function WorkspaceSwitcher() {
                   <div className="text-[10px] text-slate-400">{cli.type} Account</div>
                 </div>
                 {selectedClient?.id === cli.id && (
-                  <Check className="w-4 h-4 text-lime-600 dark:text-lime-400" />
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 )}
               </DropdownMenuItem>
             ))

@@ -350,7 +350,7 @@ export default function AppointmentForm({
           </Button>
           <Button
             type="submit"
-            className="flex-1 bg-lime-600 hover:bg-lime-700 text-white"
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
             disabled={isLoading}
           >
             {isLoading ? 'Saving...' : initialData ? 'Update Appointment' : 'Schedule Appointment'}

@@ -56,7 +56,7 @@ export default function CAMeetingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Video className="w-6 h-6 text-lime-500" /> Consultations &amp; Meetings
+            <Video className="w-6 h-6 text-emerald-500" /> Consultations &amp; Meetings
           </h1>
           <p className="text-sm text-slate-400">Manage client video meetings and consultation sessions</p>
         </div>
@@ -65,7 +65,7 @@ export default function CAMeetingsPage() {
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
           <Link href="/ca/meetings/schedule">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
               <Plus className="w-4 h-4" /> Schedule New Meeting
             </Button>
           </Link>
@@ -74,11 +74,11 @@ export default function CAMeetingsPage() {
 
       {loading ? (
         <div className="flex items-center justify-center py-16 text-slate-400 gap-2">
-          <Loader2 className="w-5 h-5 animate-spin text-lime-500" /> Loading scheduled meetings...
+          <Loader2 className="w-5 h-5 animate-spin text-emerald-500" /> Loading scheduled meetings...
         </div>
       ) : meetings.length === 0 ? (
         <Card className="p-10 bg-slate-900 border-slate-800 text-center space-y-3">
-          <Video className="w-9 h-9 text-lime-500 mx-auto opacity-80" />
+          <Video className="w-9 h-9 text-emerald-500 mx-auto opacity-80" />
           <h2 className="text-base font-semibold text-slate-100">No Scheduled Meetings</h2>
           <p className="text-xs text-slate-400">Schedule a consultation with any client to see it listed here.</p>
         </Card>
@@ -92,7 +92,7 @@ export default function CAMeetingsPage() {
                   <Badge
                     className={`text-xs ${
                       m.status === 'confirmed'
-                        ? 'bg-lime-600/20 text-lime-400 border-lime-500/30'
+                        ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'
                         : m.status === 'pending'
                         ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
                         : 'bg-slate-800 text-slate-400 border-slate-700'
@@ -103,7 +103,7 @@ export default function CAMeetingsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
                   <span className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-lime-500" /> {m.clientName}
+                    <User className="w-3.5 h-3.5 text-emerald-500" /> {m.clientName}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-slate-500" />{' '}
@@ -126,7 +126,7 @@ export default function CAMeetingsPage() {
                 </Link>
                 {m.status !== 'cancelled' && m.status !== 'completed' && (
                   <Link href={`/ca/calls/${m.id}`}>
-                    <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+                    <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
                       <Play className="w-4 h-4 fill-slate-950" /> Join Meeting Room
                     </Button>
                   </Link>

@@ -20,28 +20,28 @@ const statusConfig: Record<StatusType, { label: string; bg: string; text: string
   not_started: { label: 'Not Started', bg: 'bg-slate-100', text: 'text-slate-700' },
   in_progress: { label: 'In Progress', bg: 'bg-blue-100', text: 'text-blue-700' },
   review: { label: 'Review', bg: 'bg-amber-100', text: 'text-amber-700' },
-  completed: { label: 'Completed', bg: 'bg-lime-100', text: 'text-lime-700' },
+  completed: { label: 'Completed', bg: 'bg-emerald-100', text: 'text-emerald-700' },
   cancelled: { label: 'Cancelled', bg: 'bg-red-100', text: 'text-red-700' },
 
   // Invoice statuses
   draft: { label: 'Draft', bg: 'bg-slate-100', text: 'text-slate-700' },
   sent: { label: 'Sent', bg: 'bg-blue-100', text: 'text-blue-700' },
-  paid: { label: 'Paid', bg: 'bg-lime-100', text: 'text-lime-700' },
+  paid: { label: 'Paid', bg: 'bg-emerald-100', text: 'text-emerald-700' },
   overdue: { label: 'Overdue', bg: 'bg-red-100', text: 'text-red-700' },
 
   // Compliance statuses
   pending: { label: 'Pending', bg: 'bg-slate-100', text: 'text-slate-700' },
-  filed: { label: 'Filed', bg: 'bg-lime-100', text: 'text-lime-700' },
+  filed: { label: 'Filed', bg: 'bg-emerald-100', text: 'text-emerald-700' },
   rejected: { label: 'Rejected', bg: 'bg-red-100', text: 'text-red-700' },
 
   // Client statuses
-  active: { label: 'Active', bg: 'bg-lime-100', text: 'text-lime-700' },
+  active: { label: 'Active', bg: 'bg-emerald-100', text: 'text-emerald-700' },
   inactive: { label: 'Inactive', bg: 'bg-slate-100', text: 'text-slate-700' },
   prospect: { label: 'Prospect', bg: 'bg-blue-100', text: 'text-blue-700' },
 
   // Appointment statuses
   scheduled: { label: 'Scheduled', bg: 'bg-blue-100', text: 'text-blue-700' },
-  confirmed: { label: 'Confirmed', bg: 'bg-lime-100', text: 'text-lime-700' },
+  confirmed: { label: 'Confirmed', bg: 'bg-emerald-100', text: 'text-emerald-700' },
   no_show: { label: 'No Show', bg: 'bg-red-100', text: 'text-red-700' },
 };
 

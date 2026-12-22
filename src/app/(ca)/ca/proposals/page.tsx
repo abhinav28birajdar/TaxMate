@@ -23,7 +23,7 @@ function downloadProposalDocument(p: ProposalRow) {
   const html = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Proposal - ${p.title}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#111}
-.header{border-bottom:2px solid #65a30d;padding-bottom:14px;margin-bottom:20px}</style></head>
+.header{border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:20px}</style></head>
 <body>
 <div class="header">
 <strong>TaxMate Chartered Accountancy Engagement Letter</strong>
@@ -160,7 +160,7 @@ export default function CAProposalsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <FileText className="w-6 h-6 text-lime-600" /> Proposals & E-Signature Engagement Letters
+            <FileText className="w-6 h-6 text-emerald-600" /> Proposals & E-Signature Engagement Letters
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Generate CA fee proposals and client engagement letters backed by PostgreSQL.
@@ -173,7 +173,7 @@ export default function CAProposalsPage() {
           </Button>
           <Button
             onClick={() => setShowModal(true)}
-            className="bg-lime-600 hover:bg-lime-500 text-white font-semibold shadow-md shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20"
           >
             <Plus className="w-4 h-4 mr-1.5" /> Create Proposal
           </Button>
@@ -212,14 +212,14 @@ export default function CAProposalsPage() {
                     {p.client_name}
                   </td>
                   <td className="py-3.5 px-4">{p.title}</td>
-                  <td className="py-3.5 px-4 font-mono font-extrabold text-lime-600 dark:text-lime-400">
+                  <td className="py-3.5 px-4 font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
                     ₹{Number(p.retainer_amount || 0).toLocaleString('en-IN')} / {p.billing_frequency}
                   </td>
                   <td className="py-3.5 px-4">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase ${
                         p.status === 'accepted' || p.status === 'signed'
-                          ? 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                          ? 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                           : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
                       }`}
                     >
@@ -237,7 +237,7 @@ export default function CAProposalsPage() {
                         size="sm"
                         variant="ghost"
                         onClick={() => handleUpdateStatus(p.id, 'sent')}
-                        className="text-xs text-lime-500"
+                        className="text-xs text-emerald-500"
                       >
                         <Send className="w-3.5 h-3.5 mr-1" /> Send
                       </Button>
@@ -248,7 +248,7 @@ export default function CAProposalsPage() {
                       onClick={() => downloadProposalDocument(p)}
                       className="text-xs"
                     >
-                      <Download className="w-3.5 h-3.5 mr-1 text-lime-600" /> Letter
+                      <Download className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Letter
                     </Button>
                   </td>
                 </tr>
@@ -349,7 +349,7 @@ export default function CAProposalsPage() {
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="bg-lime-600 hover:bg-lime-500 text-white font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
                   {submitting ? 'Sending...' : 'Create & Send Proposal'}
                 </Button>

@@ -136,7 +136,7 @@ export default function CAJournalPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <FileText className="w-6 h-6 text-lime-500" /> Journal Entries
+              <FileText className="w-6 h-6 text-emerald-500" /> Journal Entries
             </h1>
             <p className="text-sm text-slate-400">Post balanced debit and credit journal voucher entries</p>
           </div>
@@ -145,7 +145,7 @@ export default function CAJournalPage() {
           <Button variant="outline" size="sm" onClick={loadEntries} className="border-slate-800 bg-slate-900 text-slate-300">
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
-          <Button onClick={() => setShowForm((prev) => !prev)} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+          <Button onClick={() => setShowForm((prev) => !prev)} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
             <Plus className="w-4 h-4" /> {showForm ? 'Close Form' : 'Create Journal Entry'}
           </Button>
         </div>
@@ -183,7 +183,7 @@ export default function CAJournalPage() {
                   <input type="radio" checked={status === 'draft'} onChange={() => setStatus('draft')} /> Save as Draft
                 </label>
               </div>
-              <Button type="submit" disabled={submitting} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+              <Button type="submit" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
                 {submitting ? 'Saving...' : 'Save Journal Voucher'}
               </Button>
             </div>
@@ -209,7 +209,7 @@ export default function CAJournalPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={7} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading journal entries...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading journal entries...
                   </TableCell>
                 </TableRow>
               ) : entries.length === 0 ? (
@@ -221,7 +221,7 @@ export default function CAJournalPage() {
               ) : (
                 entries.map((j) => (
                   <TableRow key={j.id} className="border-slate-800 hover:bg-slate-950/50">
-                    <TableCell className="font-mono text-xs text-lime-400 font-semibold">{j.voucherNumber}</TableCell>
+                    <TableCell className="font-mono text-xs text-emerald-400 font-semibold">{j.voucherNumber}</TableCell>
                     <TableCell className="text-slate-300 text-xs">{j.date}</TableCell>
                     <TableCell>
                       <div className="font-semibold text-slate-100 text-sm">{j.description}</div>
@@ -234,7 +234,7 @@ export default function CAJournalPage() {
                     <TableCell>
                       <Badge
                         className={`text-xs ${
-                          j.status === 'posted' ? 'bg-lime-600/20 text-lime-400 border-lime-500/30' : 'bg-slate-800 text-slate-400'
+                          j.status === 'posted' ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-400'
                         }`}
                       >
                         {j.status.toUpperCase()}
@@ -242,7 +242,7 @@ export default function CAJournalPage() {
                     </TableCell>
                     <TableCell className="text-right space-x-2">
                       {j.status === 'draft' && (
-                        <Button size="sm" variant="outline" onClick={() => handlePost(j.id)} className="border-slate-700 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handlePost(j.id)} className="border-slate-700 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Post
                         </Button>
                       )}

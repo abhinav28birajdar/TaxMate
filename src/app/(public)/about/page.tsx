@@ -11,7 +11,7 @@ export default function AboutPage() {
       <main className="flex-1 container mx-auto px-4 py-12 max-w-5xl space-y-12">
         {/* Hero */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <span className="px-3 py-1 bg-lime-600/10 text-lime-600 dark:text-lime-400 border border-lime-500/30 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+          <span className="px-3 py-1 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5" /> India&apos;s Premier CA Practice SaaS
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -25,7 +25,7 @@ export default function AboutPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-center shadow-sm">
-            <div className="text-3xl font-black text-lime-600 dark:text-lime-400">1,500+</div>
+            <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">1,500+</div>
             <div className="text-xs font-semibold text-slate-500 mt-1">Verified CA Firms</div>
           </div>
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-center shadow-sm">
@@ -33,7 +33,7 @@ export default function AboutPage() {
             <div className="text-xs font-semibold text-slate-500 mt-1">Clients Onboarded</div>
           </div>
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-center shadow-sm">
-            <div className="text-3xl font-black text-lime-600 dark:text-lime-400">₹450 Cr+</div>
+            <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">₹450 Cr+</div>
             <div className="text-xs font-semibold text-slate-500 mt-1">GST & Tax Processed</div>
           </div>
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-center shadow-sm">
@@ -45,7 +45,7 @@ export default function AboutPage() {
         {/* Mission Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-lime-600/10 text-lime-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold">
               <Lock className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-base text-slate-900 dark:text-white">256-bit Bank Security</h3>
@@ -55,7 +55,7 @@ export default function AboutPage() {
           </div>
 
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-lime-600/10 text-lime-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-base text-slate-900 dark:text-white">ICAI Guidelines Compliant</h3>
@@ -65,7 +65,7 @@ export default function AboutPage() {
           </div>
 
           <div className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-lime-600/10 text-lime-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold">
               <Award className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-base text-slate-900 dark:text-white">AI-Powered Automation</h3>

@@ -155,7 +155,7 @@ export default function CAITRFilingsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <FileSpreadsheet className="w-6 h-6 text-lime-500" /> Income Tax Returns (ITR) Filing
+              <FileSpreadsheet className="w-6 h-6 text-emerald-500" /> Income Tax Returns (ITR) Filing
             </h1>
             <p className="text-sm text-slate-400">Income Tax computation, filing tracker &amp; e-verification status</p>
           </div>
@@ -164,7 +164,7 @@ export default function CAITRFilingsPage() {
           <Button variant="outline" size="sm" onClick={loadData} className="border-slate-800 bg-slate-900 text-slate-300">
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
-          <Button onClick={() => setShowCreate((p) => !p)} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+          <Button onClick={() => setShowCreate((p) => !p)} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
             <Plus className="w-4 h-4" /> {showCreate ? 'Close' : 'Start New ITR Computation'}
           </Button>
         </div>
@@ -203,7 +203,7 @@ export default function CAITRFilingsPage() {
               <Input type="number" min="0" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} placeholder="0" className="bg-slate-950 border-slate-800 text-slate-100" />
             </div>
             <div className="md:col-span-5 flex justify-end">
-              <Button type="submit" disabled={submitting} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+              <Button type="submit" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
                 {submitting ? 'Creating...' : 'Create ITR Computation'}
               </Button>
             </div>
@@ -230,7 +230,7 @@ export default function CAITRFilingsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={8} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading ITR filings...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading ITR filings...
                   </TableCell>
                 </TableRow>
               ) : filings.length === 0 ? (
@@ -245,11 +245,11 @@ export default function CAITRFilingsPage() {
                     <TableCell className="font-semibold text-slate-100">{f.taxpayerName}</TableCell>
                     <TableCell className="font-mono text-xs text-slate-300">{f.pan}</TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700">{f.itrType}</Badge>
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700">{f.itrType}</Badge>
                     </TableCell>
                     <TableCell className="text-slate-300 text-xs">{f.assessmentYear}</TableCell>
                     <TableCell className="font-semibold text-slate-100">₹{Number(f.grossIncome || 0).toLocaleString('en-IN')}</TableCell>
-                    <TableCell className="text-lime-400 font-medium">
+                    <TableCell className="text-emerald-400 font-medium">
                       {f.refundAmount > 0 ? `Refund ₹${f.refundAmount.toLocaleString('en-IN')}` : `Tax ₹${Number(f.taxAmount || 0).toLocaleString('en-IN')}`}
                     </TableCell>
                     <TableCell>
@@ -261,7 +261,7 @@ export default function CAITRFilingsPage() {
                       {f.acknowledgeNumber ? (
                         f.acknowledgeNumber
                       ) : f.status !== 'submitted' && f.status !== 'completed' ? (
-                        <Button size="sm" variant="outline" onClick={() => handleMarkFiled(f.id)} className="border-slate-700 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => handleMarkFiled(f.id)} className="border-slate-700 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Mark Filed
                         </Button>
                       ) : (

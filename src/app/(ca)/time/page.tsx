@@ -285,7 +285,7 @@ export default function OperatorTimePage() {
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
+        <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
       </div>
     );
   }
@@ -294,7 +294,7 @@ export default function OperatorTimePage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500">
             Resource Ledger
           </span>
           <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
@@ -303,7 +303,7 @@ export default function OperatorTimePage() {
         </div>
         <Button
           onClick={handleExportCSV}
-          className="bg-transparent hover:bg-lime-600 hover:text-black border border-lime-600/30 hover:border-lime-600 text-lime-500 font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-none flex items-center gap-2"
+          className="bg-transparent hover:bg-emerald-600 hover:text-black border border-emerald-600/30 hover:border-emerald-600 text-emerald-500 font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-none flex items-center gap-2"
         >
           <FileSpreadsheet className="w-4 h-4" />
           Export Timesheet
@@ -324,8 +324,8 @@ export default function OperatorTimePage() {
             <div className="text-center space-y-2 py-4 bg-black border border-slate-800 relative">
               {timerActive && (
                 <div className="absolute top-2 right-2 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 bg-lime-500 rounded-full animate-ping" />
-                  <span className="text-[8px] font-black text-lime-500 uppercase tracking-widest">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
+                  <span className="text-[8px] font-black text-emerald-500 uppercase tracking-widest">
                     Active
                   </span>
                 </div>
@@ -346,7 +346,7 @@ export default function OperatorTimePage() {
                 <select
                   value={timerClient}
                   onChange={(e) => setTimerClient(e.target.value)}
-                  className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                  className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                 >
                   <option value="">General Practice</option>
                   {clients.map((c) => (
@@ -364,7 +364,7 @@ export default function OperatorTimePage() {
                 <select
                   value={timerTask}
                   onChange={(e) => setTimerTask(e.target.value)}
-                  className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                  className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                 >
                   <option value="">Select task...</option>
                   {tasks.map((t) => (
@@ -383,7 +383,7 @@ export default function OperatorTimePage() {
                   value={timerDesc}
                   onChange={(e) => setTimerDesc(e.target.value)}
                   placeholder="Brief task activity notes..."
-                  className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                  className="bg-black border-slate-800 focus:border-emerald-600/50 h-10 rounded-none text-xs text-white"
                 />
               </div>
 
@@ -392,7 +392,7 @@ export default function OperatorTimePage() {
                 className={
                   timerActive
                     ? 'w-full bg-red-600 hover:bg-red-500 text-white font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2'
-                    : 'w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2'
+                    : 'w-full bg-emerald-600 hover:bg-emerald-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all flex items-center justify-center gap-2'
                 }
               >
                 {timerActive ? (
@@ -431,7 +431,7 @@ export default function OperatorTimePage() {
                     value={manualClient}
                     onChange={(e) => setManualClient(e.target.value)}
                     required
-                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="">Select client...</option>
                     {clients.map((c) => (
@@ -448,7 +448,7 @@ export default function OperatorTimePage() {
                   <select
                     value={manualTask}
                     onChange={(e) => setManualTask(e.target.value)}
-                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-lime-600/50 outline-none"
+                    className="w-full bg-black border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 h-10 rounded-none focus:border-emerald-600/50 outline-none"
                   >
                     <option value="">Select task...</option>
                     {tasks.map((t) => (
@@ -473,7 +473,7 @@ export default function OperatorTimePage() {
                     value={manualHours}
                     onChange={(e) => setManualHours(e.target.value)}
                     placeholder="E.g. 2.5"
-                    className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                    className="bg-black border-slate-800 focus:border-emerald-600/50 h-10 rounded-none text-xs text-white"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -485,7 +485,7 @@ export default function OperatorTimePage() {
                     required
                     value={manualDate}
                     onChange={(e) => setManualDate(e.target.value)}
-                    className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                    className="bg-black border-slate-800 focus:border-emerald-600/50 h-10 rounded-none text-xs text-white"
                   />
                 </div>
               </div>
@@ -498,7 +498,7 @@ export default function OperatorTimePage() {
                   value={manualDesc}
                   onChange={(e) => setManualDesc(e.target.value)}
                   placeholder="Details of audit steps..."
-                  className="bg-black border-slate-800 focus:border-lime-600/50 h-10 rounded-none text-xs text-white"
+                  className="bg-black border-slate-800 focus:border-emerald-600/50 h-10 rounded-none text-xs text-white"
                 />
               </div>
 
@@ -508,7 +508,7 @@ export default function OperatorTimePage() {
                   id="manualBillable"
                   checked={manualBillable}
                   onChange={(e) => setManualBillable(e.target.checked)}
-                  className="rounded bg-black border-slate-800 text-lime-600 focus:ring-lime-500"
+                  className="rounded bg-black border-slate-800 text-emerald-600 focus:ring-emerald-500"
                 />
                 <Label
                   htmlFor="manualBillable"
@@ -521,7 +521,7 @@ export default function OperatorTimePage() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
+                className="w-full bg-emerald-600 hover:bg-emerald-500 text-black font-black uppercase tracking-widest italic rounded-none h-11 transition-all"
               >
                 {saving ? 'LOGGING HOURS...' : 'LOG MANUAL TIME ENTRY'}
               </Button>
@@ -567,7 +567,7 @@ export default function OperatorTimePage() {
               </p>
               <p className="text-xs font-black text-slate-400 font-mono">{day.getDate()}</p>
               <div className="h-px bg-slate-800/60" />
-              <p className="text-sm font-black text-lime-500 font-mono">
+              <p className="text-sm font-black text-emerald-500 font-mono">
                 {getLoggedHoursForDay(day)}h
               </p>
             </div>
@@ -615,7 +615,7 @@ export default function OperatorTimePage() {
             </span>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-black text-lime-500 font-mono">
+            <p className="text-2xl font-black text-emerald-500 font-mono">
               ₹{billableVal.toLocaleString('en-IN')}
             </p>
             <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">
@@ -647,7 +647,7 @@ export default function OperatorTimePage() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right font-mono">
-                    <p className="font-bold text-lime-500">
+                    <p className="font-bold text-emerald-500">
                       {(Number(entry.duration_minutes || 0) / 60).toFixed(2)}h
                     </p>
                     <p className="text-[10px] text-slate-400">

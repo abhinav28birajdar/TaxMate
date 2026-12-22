@@ -109,7 +109,7 @@ export default function FindCASearchPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Search className="w-6 h-6 text-lime-500" /> Search Verified Chartered Accountants
+            <Search className="w-6 h-6 text-emerald-500" /> Search Verified Chartered Accountants
           </h1>
           <p className="text-sm text-slate-400">
             Filter by specialization, location, ratings, and consultation fee
@@ -117,7 +117,7 @@ export default function FindCASearchPage() {
         </div>
         <Link href="/client/bookmarks">
           <Button variant="outline" size="sm" className="border-slate-800 text-slate-300 hover:bg-slate-800">
-            <Bookmark className="w-4 h-4 mr-2 text-lime-500" /> Saved Bookmarks ({bookmarkedIds.length})
+            <Bookmark className="w-4 h-4 mr-2 text-emerald-500" /> Saved Bookmarks ({bookmarkedIds.length})
           </Button>
         </Link>
       </div>
@@ -161,7 +161,7 @@ export default function FindCASearchPage() {
             <Button
               type="button"
               onClick={loadDirectory}
-              className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-1.5"
+              className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-1.5"
             >
               <Filter className="w-4 h-4" />
             </Button>
@@ -171,7 +171,7 @@ export default function FindCASearchPage() {
 
       {loading ? (
         <div className="py-16 flex items-center justify-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mr-2 text-lime-500" /> Loading CA directory...
+          <RefreshCw className="w-6 h-6 animate-spin mr-2 text-emerald-500" /> Loading CA directory...
         </div>
       ) : cas.length === 0 ? (
         <Card className="bg-slate-900 border-slate-800 p-12 text-center space-y-2">
@@ -188,33 +188,33 @@ export default function FindCASearchPage() {
             return (
               <Card
                 key={ca.id}
-                className="bg-slate-900 border-slate-800 p-6 space-y-4 hover:border-lime-500/40 transition-colors flex flex-col justify-between"
+                className="bg-slate-900 border-slate-800 p-6 space-y-4 hover:border-emerald-500/40 transition-colors flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-slate-100 text-lg">{ca.name}</h3>
-                        {ca.verified && <ShieldCheck className="w-4 h-4 text-lime-400 shrink-0" />}
+                        {ca.verified && <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />}
                       </div>
                       <p className="text-xs text-slate-400 flex items-center gap-1">
                         <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" /> {ca.firm}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-lime-400" /> {ca.rating}
+                      <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-emerald-400" /> {ca.rating}
                       </Badge>
                       <Button
                         variant="ghost"
                         size="icon"
                         disabled={togglingId === ca.id}
                         onClick={() => handleToggleBookmark(ca.id)}
-                        className="h-7 w-7 text-slate-400 hover:text-lime-400"
+                        className="h-7 w-7 text-slate-400 hover:text-emerald-400"
                         title={isBookmarked ? 'Remove bookmark' : 'Save bookmark'}
                       >
                         <Bookmark
-                          className={`w-4 h-4 ${isBookmarked ? 'fill-lime-400 text-lime-400' : ''}`}
+                          className={`w-4 h-4 ${isBookmarked ? 'fill-emerald-400 text-emerald-400' : ''}`}
                         />
                       </Button>
                     </div>
@@ -239,9 +239,9 @@ export default function FindCASearchPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-slate-800/60">
-                  <span className="font-bold text-lime-400 text-sm">{ca.fee}</span>
+                  <span className="font-bold text-emerald-400 text-sm">{ca.fee}</span>
                   <Link href={`/client/find-ca/${ca.id}`}>
-                    <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold text-xs">
+                    <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs">
                       View Profile & Hire
                     </Button>
                   </Link>

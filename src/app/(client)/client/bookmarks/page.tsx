@@ -67,7 +67,7 @@ export default function ClientBookmarksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Bookmark className="w-6 h-6 text-lime-600" /> Bookmarked Chartered Accountants
+            <Bookmark className="w-6 h-6 text-emerald-600" /> Bookmarked Chartered Accountants
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Saved CA profiles for quick consultation booking and tax advisory requests.
@@ -82,7 +82,7 @@ export default function ClientBookmarksPage() {
 
       {loading ? (
         <div className="py-16 flex items-center justify-center text-slate-400 text-sm">
-          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading saved bookmarks...
+          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading saved bookmarks...
         </div>
       ) : bookmarks.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
@@ -92,7 +92,7 @@ export default function ClientBookmarksPage() {
             Browse our verified Chartered Accountants directory and click the bookmark icon to shortlist practitioners here.
           </p>
           <Link href="/client/find-ca/search" className="inline-block pt-2">
-            <Button className="bg-lime-600 hover:bg-lime-500 text-white text-xs font-semibold">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
               Find Chartered Accountants
             </Button>
           </Link>
@@ -107,18 +107,18 @@ export default function ClientBookmarksPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-1.5">
-                    {b.name} <ShieldCheck className="w-4 h-4 text-lime-600" />
+                    {b.name} <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   </h3>
                   <p className="text-xs text-slate-400">
                     {b.firm} • {b.exp}
                   </p>
                 </div>
                 <div className="flex items-center text-xs font-bold text-slate-900 dark:text-white">
-                  <Star className="w-4 h-4 fill-lime-500 text-lime-500 mr-1" /> {b.rating}
+                  <Star className="w-4 h-4 fill-emerald-500 text-emerald-500 mr-1" /> {b.rating}
                 </div>
               </div>
 
-              <div className="text-xs font-semibold text-lime-600 dark:text-lime-400">
+              <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 Specialization: {b.spec}
               </div>
 
@@ -139,7 +139,7 @@ export default function ClientBookmarksPage() {
                     </Button>
                   </Link>
                   <Link href={`/client/hire/${b.caId}`}>
-                    <Button size="sm" className="bg-lime-600 hover:bg-lime-500 text-white font-semibold text-xs">
+                    <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs">
                       Hire / Proposal <ArrowRight className="w-3.5 h-3.5 ml-1" />
                     </Button>
                   </Link>

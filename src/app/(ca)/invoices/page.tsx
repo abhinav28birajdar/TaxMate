@@ -71,7 +71,7 @@ export default function InvoicesPage() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
           <Link href="/ca/invoices/create">
-            <Button className="gap-2 bg-lime-600 hover:bg-lime-700 text-white">
+            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
               <Plus className="w-4 h-4" /> Create Invoice
             </Button>
           </Link>
@@ -104,7 +104,7 @@ export default function InvoicesPage() {
 
       {loading ? (
         <div className="flex items-center justify-center py-16 text-slate-500 gap-2">
-          <Loader2 className="w-5 h-5 animate-spin text-lime-600" />
+          <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
           <span>Loading invoices...</span>
         </div>
       ) : (
@@ -119,7 +119,7 @@ export default function InvoicesPage() {
             <Card className="col-span-full p-12 text-center">
               <p className="text-slate-500 text-base">No matching invoices found. Create an invoice to get started.</p>
               <Link href="/ca/invoices/create">
-                <Button className="mt-4 bg-lime-600 hover:bg-lime-700 text-white gap-2">
+                <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
                   <Plus className="w-4 h-4" /> Create Invoice
                 </Button>
               </Link>

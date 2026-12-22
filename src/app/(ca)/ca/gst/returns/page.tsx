@@ -134,7 +134,7 @@ export default function CAGSTReturnsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <FileText className="w-6 h-6 text-lime-500" /> GST Returns Filing Management
+              <FileText className="w-6 h-6 text-emerald-500" /> GST Returns Filing Management
             </h1>
             <p className="text-sm text-slate-400">
               Track GSTR-1, GSTR-3B, GSTR-9 annual returns for all assigned clients
@@ -148,7 +148,7 @@ export default function CAGSTReturnsPage() {
           </Button>
           <Button
             onClick={() => setShowModal(true)}
-            className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2"
+            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2"
           >
             <Upload className="w-4 h-4" /> File New Return
           </Button>
@@ -198,7 +198,7 @@ export default function CAGSTReturnsPage() {
                     <TableCell className="font-semibold text-slate-100">{r.client}</TableCell>
                     <TableCell className="font-mono text-xs text-slate-300">{r.gstin}</TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700">
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700">
                         {r.returnType}
                       </Badge>
                     </TableCell>
@@ -211,7 +211,7 @@ export default function CAGSTReturnsPage() {
                       <Badge
                         className={`text-xs ${
                           r.status === 'completed'
-                            ? 'bg-lime-600/20 text-lime-400 border-lime-500/30'
+                            ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'
                             : r.status === 'in-progress'
                               ? 'bg-orange-500/20 text-orange-400 border-orange-500/30'
                               : 'bg-slate-800 text-slate-400 border-slate-700'
@@ -299,7 +299,7 @@ export default function CAGSTReturnsPage() {
                 <Button
                   type="submit"
                   disabled={submitting || !selectedClientId}
-                  className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold"
                 >
                   {submitting ? 'Saving...' : 'Create Filing'}
                 </Button>

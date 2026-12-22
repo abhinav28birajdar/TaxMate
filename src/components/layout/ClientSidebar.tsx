@@ -53,14 +53,12 @@ export function ClientSidebar() {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-full w-64 flex-col border-r border-white/10 bg-[#0A0A0A] text-white">
-      <div className="flex h-16 shrink-0 items-center px-6 border-b border-white/10 bg-[#111111]/50 backdrop-blur-sm">
+    <div className="flex h-full w-64 flex-col border-r border-border bg-card text-foreground">
+      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border bg-[#111111]/50 backdrop-blur-sm">
         <Link href="/client/dashboard" className="font-display font-bold text-xl tracking-tight flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-sm font-black shadow-[0_0_15px_rgba(5,150,105,0.4)]">
-            T
-          </span>
-          <span className="text-white">Tax<span className="text-emerald-500">Mate</span></span>
-          <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 ml-1">
+          <img src="/logo.png" alt="" className="w-8 h-8 object-contain rounded-lg" />
+          <span className="text-foreground">Tax<span className="text-emerald-500">Mate</span></span>
+          <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 ml-1">
             Client
           </span>
         </Link>
@@ -75,14 +73,14 @@ export function ClientSidebar() {
                 href={item.href}
                 className={cn(
                   isActive
-                    ? "bg-emerald-500/10 text-emerald-400 font-semibold border-l-4 border-emerald-500 pl-2 shadow-[inset_0_0_12px_rgba(16,185,129,0.1)]"
-                    : "text-gray-400 hover:bg-[#141414] hover:text-white",
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold border-l-4 border-emerald-500 pl-2 shadow-[inset_0_0_12px_rgba(16,185,129,0.1)]"
+                    : "text-muted-foreground hover:bg-[#141414] hover:text-white",
                   "group flex items-center rounded-xl px-3 py-2 text-xs font-medium transition-all"
                 )}
               >
                 <item.icon
                   className={cn(
-                    isActive ? "text-emerald-400" : "text-gray-500 group-hover:text-gray-300",
+                    isActive ? "text-emerald-700 dark:text-emerald-400" : "text-gray-500 group-hover:text-muted-foreground",
                     "mr-3 h-4 w-4 shrink-0 transition-colors"
                   )}
                   aria-hidden="true"

@@ -114,7 +114,7 @@ export default function InvoicePreview({
           {onEdit && (
             <Button
               size="sm"
-              className="bg-lime-600 hover:bg-lime-700 text-white gap-2"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
               onClick={onEdit}
             >
               Edit
@@ -135,7 +135,7 @@ export default function InvoicePreview({
               )}
             </div>
             <div className="text-right">
-              <p className="text-3xl font-bold text-lime-600">{invoiceNumber}</p>
+              <p className="text-3xl font-bold text-emerald-600">{invoiceNumber}</p>
               <p className="text-sm text-slate-600 mt-2">Invoice</p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function InvoicePreview({
               </div>
               <div className="flex justify-end gap-4 text-sm">
                 <span className="text-slate-600">Status:</span>
-                <span className="font-semibold text-lime-600">
+                <span className="font-semibold text-emerald-600">
                   {status.toUpperCase()}
                 </span>
               </div>
@@ -245,9 +245,9 @@ export default function InvoicePreview({
                 <span className="font-semibold">₹{totals.taxes.toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between py-3 bg-lime-50 px-4 rounded font-bold text-lg mt-2">
+            <div className="flex justify-between py-3 bg-emerald-50 px-4 rounded font-bold text-lg mt-2">
               <span className="text-slate-900">Total Amount</span>
-              <span className="text-lime-600">₹{totals.total.toFixed(2)}</span>
+              <span className="text-emerald-600">₹{totals.total.toFixed(2)}</span>
             </div>
           </div>
         </div>

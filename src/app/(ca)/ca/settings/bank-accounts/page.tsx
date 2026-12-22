@@ -12,11 +12,11 @@ export default function CABankAccountsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-lime-500" /> Payout Bank Accounts & UPI
+            <Building2 className="w-6 h-6 text-emerald-500" /> Payout Bank Accounts & UPI
           </h1>
           <p className="text-sm text-slate-400">Receiving accounts for client invoice payouts via Razorpay & Stripe</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
           <Plus className="w-4 h-4" /> Add Bank Account
         </Button>
       </div>
@@ -26,7 +26,7 @@ export default function CABankAccountsPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-100">HDFC Bank Ltd (Current A/c)</span>
-              <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30">PRIMARY PAYOUT</Badge>
+              <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30">PRIMARY PAYOUT</Badge>
             </div>
             <p className="text-xs text-slate-400 font-mono">A/c No: XXXXXX981240 | IFSC: HDFC0000128</p>
             <p className="text-xs text-slate-400">Account Holder: Sharma & Associates CA</p>

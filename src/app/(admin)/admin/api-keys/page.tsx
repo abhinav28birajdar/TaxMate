@@ -19,11 +19,11 @@ export default function AdminAPIKeysPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Key className="w-6 h-6 text-lime-500" /> Platform Integration API Keys
+            <Key className="w-6 h-6 text-emerald-500" /> Platform Integration API Keys
           </h1>
           <p className="text-sm text-slate-400">Manage third-party tokens for Gemini, LiveKit, Razorpay, Stripe, Resend & MSG91</p>
         </div>
-        <Button className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+        <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
           <Plus className="w-4 h-4" /> Generate Secret Key
         </Button>
       </div>
@@ -44,7 +44,7 @@ export default function AdminAPIKeysPage() {
               {keys.map((k, idx) => (
                 <TableRow key={idx} className="border-slate-800 hover:bg-slate-950/50">
                   <TableCell className="font-semibold text-slate-100">{k.name}</TableCell>
-                  <TableCell className="font-mono text-xs text-lime-400">{k.key}</TableCell>
+                  <TableCell className="font-mono text-xs text-emerald-400">{k.key}</TableCell>
                   <TableCell><Badge className="bg-slate-800 text-slate-300 border-slate-700">{k.scope}</Badge></TableCell>
                   <TableCell className="text-slate-300 text-xs">{k.created}</TableCell>
                   <TableCell className="text-right">

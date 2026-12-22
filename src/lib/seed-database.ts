@@ -218,7 +218,7 @@ export async function seedDatabase() {
     await supabase
       .from('tags')
       .insert([
-        { organization_id: orgId, name: 'VIP', color: '#65a30d', type: 'client' },
+        { organization_id: orgId, name: 'VIP', color: '#059669', type: 'client' },
         { organization_id: orgId, name: 'Urgent', color: '#ef4444', type: 'task' },
         { organization_id: orgId, name: 'Tax Return', color: '#3b82f6', type: 'document' }
       ]);

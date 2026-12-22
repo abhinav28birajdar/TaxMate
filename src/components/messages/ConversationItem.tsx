@@ -53,7 +53,7 @@ export default function ConversationItem({
       onClick={onClick}
       className={cn(
         'flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors',
-        active && 'border-lime-600 bg-lime-50',
+        active && 'border-emerald-600 bg-emerald-50',
         isArchived && 'opacity-60',
         className
       )}
@@ -84,7 +84,7 @@ export default function ConversationItem({
               </div>
             )}
             {isPinned && (
-              <Pin className="w-3 h-3 text-lime-600 flex-shrink-0" />
+              <Pin className="w-3 h-3 text-emerald-600 flex-shrink-0" />
             )}
           </div>
           <p className={cn('text-sm truncate', unreadCount > 0 ? 'text-slate-900' : 'text-slate-600')}>
@@ -98,7 +98,7 @@ export default function ConversationItem({
             {formatDistanceToNow(new Date(lastMessageTime), { addSuffix: false })}
           </span>
           {unreadCount > 0 && (
-            <Badge className="bg-lime-600 text-white text-xs px-2 py-0.5">
+            <Badge className="bg-emerald-600 text-white text-xs px-2 py-0.5">
               {unreadCount}
             </Badge>
           )}

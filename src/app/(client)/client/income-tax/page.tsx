@@ -15,7 +15,7 @@ export default function ClientIncomeTaxPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <FileSpreadsheet className="w-6 h-6 text-lime-600" /> Income Tax & Annual Return Filings
+          <FileSpreadsheet className="w-6 h-6 text-emerald-600" /> Income Tax & Annual Return Filings
         </h1>
         <p className="text-xs text-slate-500 mt-1">View annual ITR submissions, Form 26AS TDS credits, and IT Department refund status.</p>
       </div>
@@ -41,19 +41,19 @@ export default function ClientIncomeTaxPage() {
                 <td className="py-3.5 px-4">{f.form}</td>
                 <td className="py-3.5 px-4 font-mono">{f.grossIncome}</td>
                 <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">{f.taxLiability}</td>
-                <td className="py-3.5 px-4 font-mono text-lime-600 dark:text-lime-400 font-bold">{f.tds}</td>
+                <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">{f.tds}</td>
                 <td className="py-3.5 px-4 font-mono text-emerald-600 font-bold">{f.refund}</td>
                 <td className="py-3.5 px-4">
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                     f.status.includes('Filed')
-                      ? 'bg-lime-600/20 text-lime-600 dark:text-lime-400 border-lime-500/30'
+                      ? 'bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
                   }`}>
                     {f.status}
                   </span>
                 </td>
                 <td className="py-3.5 px-4 text-right">
-                  <Button size="sm" variant="ghost" className="text-lime-600">
+                  <Button size="sm" variant="ghost" className="text-emerald-600">
                     <Download className="w-4 h-4" />
                   </Button>
                 </td>

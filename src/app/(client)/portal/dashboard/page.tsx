@@ -147,8 +147,8 @@ export default function ClientDashboard() {
         return (
             <div className="flex h-[60vh] items-center justify-center">
                 <div className="flex flex-col items-center gap-2">
-                    <div className="w-8 h-8 border-2 border-t-lime-500 border-lime-600/10 animate-spin" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Retrieving Secure Feed...</span>
+                    <div className="w-8 h-8 border-2 border-t-emerald-500 border-emerald-600/10 animate-spin" />
+                    <span className="text-xs font-semibold tracking-wide text-slate-500">Retrieving Secure Feed...</span>
                 </div>
             </div>
         );
@@ -180,21 +180,21 @@ export default function ClientDashboard() {
     return (
         <div className="space-y-8">
             {/* Header Banner */}
-            <div className="relative p-6 md:p-8 bg-slate-900 border border-slate-800 overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-lime-600/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative p-6 md:p-8 bg-card border border-border overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-600/5 rounded-full blur-3xl pointer-events-none" />
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500">Authorized Portal Access</span>
-                        <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight italic mt-1 text-white">
+                        <span className="text-xs font-semibold tracking-[0.2em] text-emerald-500">Authorized Portal Access</span>
+                        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1 text-foreground">
                             Welcome, {user?.name || 'Client'}
                         </h1>
-                        <p className="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wide">
+                        <p className="text-xs text-muted-foreground mt-2 font-bold tracking-wide">
                             PAN: {clientData?.pan || 'N/A'} | GSTIN: {clientData?.gstin || 'N/A'}
                         </p>
                     </div>
                     <div className="flex gap-3">
                         <Link href="/portal/documents">
-                            <Button className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[10px] rounded-none h-10 flex items-center gap-2">
+                            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold tracking-wide text-xs rounded-xl h-10 flex items-center gap-2">
                                 <Upload className="w-3.5 h-3.5" />
                                 Send Document
                             </Button>
@@ -202,52 +202,52 @@ export default function ClientDashboard() {
                     </div>
                 </div>
                 {/* Cyber tech lines */}
-                <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-lime-600" />
-                <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-lime-600" />
+                <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-emerald-600" />
+                <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-emerald-600" />
             </div>
 
             {/* Metrics KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="bg-slate-900 border-slate-800 rounded-none shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                <Card className="bg-card border-border rounded-xl shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Outstanding Due</span>
-                        <DollarSign className="w-4 h-4 text-lime-500" />
+                        <span className="text-xs font-semibold tracking-wide text-muted-foreground">Total Outstanding Due</span>
+                        <DollarSign className="w-4 h-4 text-emerald-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-black tracking-tight text-white font-mono">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                             ₹{stats.outstanding.toLocaleString('en-IN')}
                         </div>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                        <p className="text-[9px] font-bold text-slate-500 tracking-wide mt-1">
                             Pending across active invoices
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="bg-slate-900 border-slate-800 rounded-none shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                <Card className="bg-card border-border rounded-xl shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Due Compliance Returns</span>
-                        <ShieldCheck className="w-4 h-4 text-lime-500" />
+                        <span className="text-xs font-semibold tracking-wide text-muted-foreground">Due Compliance Returns</span>
+                        <ShieldCheck className="w-4 h-4 text-emerald-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-black tracking-tight text-white font-mono">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                             {stats.dueCompliance}
                         </div>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                        <p className="text-[9px] font-bold text-slate-500 tracking-wide mt-1">
                             Needs document / filing actions
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="bg-slate-900 border-slate-800 rounded-none shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                <Card className="bg-card border-border rounded-xl shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Active Work Requests</span>
-                        <Clock className="w-4 h-4 text-lime-500" />
+                        <span className="text-xs font-semibold tracking-wide text-muted-foreground">Active Work Requests</span>
+                        <Clock className="w-4 h-4 text-emerald-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-black tracking-tight text-white font-mono">
+                        <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                             {stats.pendingTasks}
                         </div>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                        <p className="text-[9px] font-bold text-slate-500 tracking-wide mt-1">
                             In-progress operator tasks
                         </p>
                     </CardContent>
@@ -258,39 +258,39 @@ export default function ClientDashboard() {
                 {/* Left Columns (Main Panel) */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Active Invoices */}
-                    <Card className="bg-slate-900 border-slate-800 rounded-none">
-                        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-800 pb-4">
+                    <Card className="bg-card border-border rounded-xl">
+                        <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
                             <div>
-                                <CardTitle className="text-xs font-black uppercase tracking-widest text-white">Outstanding Invoices</CardTitle>
-                                <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">Unpaid billing invoices requiring settlement</CardDescription>
+                                <CardTitle className="text-xs font-semibold tracking-wide text-foreground">Outstanding Invoices</CardTitle>
+                                <CardDescription className="text-[9px] tracking-wider text-slate-500">Unpaid billing invoices requiring settlement</CardDescription>
                             </div>
                             <Link href="/portal/invoices">
-                                <Button variant="link" className="text-lime-500 hover:text-lime-400 text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
+                                <Button variant="link" className="text-emerald-500 hover:text-emerald-700 dark:text-emerald-400 text-xs font-semibold tracking-wide flex items-center gap-1">
                                     View All <ChevronRight className="w-3 h-3" />
                                 </Button>
                             </Link>
                         </CardHeader>
                         <CardContent className="pt-6">
                             {recentInvoices.length === 0 ? (
-                                <div className="text-center py-8 text-slate-500 text-[10px] font-bold uppercase tracking-widest italic">
+                                <div className="text-center py-8 text-slate-500 text-xs font-bold tracking-wide">
                                     No outstanding invoices. All clear!
                                 </div>
                             ) : (
                                 <div className="space-y-4">
                                     {recentInvoices.map((inv) => (
-                                        <div key={inv.id} className="flex items-center justify-between p-3 bg-black border border-slate-800 hover:border-slate-700 transition-colors">
+                                        <div key={inv.id} className="flex items-center justify-between p-3 bg-background border border-border hover:border-slate-700 transition-colors">
                                             <div className="space-y-1">
-                                                <p className="text-[11px] font-black text-white font-mono">{inv.invoice_number}</p>
-                                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                                <p className="text-[11px] font-semibold text-foreground tabular-nums">{inv.invoice_number}</p>
+                                                <p className="text-[9px] font-bold text-muted-foreground tracking-wide">
                                                     DUE: {inv.due_date}
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-4">
-                                                <span className="text-sm font-black text-white font-mono">
+                                                <span className="text-sm font-semibold text-foreground tabular-nums">
                                                     ₹{Number(inv.total_amount).toLocaleString('en-IN')}
                                                 </span>
                                                 <Link href={`/portal/invoices?pay=${inv.id}`}>
-                                                    <Button size="sm" className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-3 h-7 rounded-none">
+                                                    <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold tracking-wide text-[9px] px-3 h-7 rounded-xl">
                                                         View invoice
                                                     </Button>
                                                 </Link>
@@ -303,39 +303,39 @@ export default function ClientDashboard() {
                     </Card>
 
                     {/* Pending Compliance Deadlines */}
-                    <Card className="bg-slate-900 border-slate-800 rounded-none">
-                        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-800 pb-4">
+                    <Card className="bg-card border-border rounded-xl">
+                        <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
                             <div>
-                                <CardTitle className="text-xs font-black uppercase tracking-widest text-white">Compliance Timeline Radar</CardTitle>
-                                <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">Upcoming tax filing deadlines</CardDescription>
+                                <CardTitle className="text-xs font-semibold tracking-wide text-foreground">Compliance Timeline Radar</CardTitle>
+                                <CardDescription className="text-[9px] tracking-wider text-slate-500">Upcoming tax filing deadlines</CardDescription>
                             </div>
                             <Link href="/portal/compliance">
-                                <Button variant="link" className="text-lime-500 hover:text-lime-400 text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
+                                <Button variant="link" className="text-emerald-500 hover:text-emerald-700 dark:text-emerald-400 text-xs font-semibold tracking-wide flex items-center gap-1">
                                     View Calendar <ChevronRight className="w-3 h-3" />
                                 </Button>
                             </Link>
                         </CardHeader>
                         <CardContent className="pt-6">
                             {recentCompliance.length === 0 ? (
-                                <div className="text-center py-8 text-slate-500 text-[10px] font-bold uppercase tracking-widest italic">
+                                <div className="text-center py-8 text-slate-500 text-xs font-bold tracking-wide">
                                     No pending filings due immediately.
                                 </div>
                             ) : (
                                 <div className="space-y-3">
                                     {recentCompliance.map((comp) => (
-                                        <div key={comp.id} className="flex items-center justify-between p-3 bg-black border border-slate-800">
+                                        <div key={comp.id} className="flex items-center justify-between p-3 bg-background border border-border">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
+                                                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                                                 <div>
-                                                    <p className="text-[11px] font-black uppercase tracking-wider text-white">
+                                                    <p className="text-[11px] font-semibold tracking-wider text-foreground">
                                                         {comp.compliance_type.toUpperCase()} Return
                                                     </p>
-                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                                    <p className="text-[9px] font-bold text-muted-foreground tracking-wide">
                                                         DEADLINE: {comp.due_date}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <span className="text-[9px] font-black uppercase tracking-widest bg-lime-950 text-lime-500 border border-lime-600/30 px-2 py-0.5">
+                                            <span className="text-[9px] font-semibold tracking-wide bg-emerald-950 text-emerald-500 border border-emerald-600/30 px-2 py-0.5">
                                                 {comp.status}
                                             </span>
                                         </div>
@@ -349,39 +349,39 @@ export default function ClientDashboard() {
                 {/* Right Column (Sidebar Panel) */}
                 <div className="space-y-6">
                     {/* Primary Advisor profile */}
-                    <Card className="bg-slate-900 border-slate-800 rounded-none relative overflow-hidden">
-                        <CardHeader className="border-b border-slate-800 pb-4">
-                            <CardTitle className="text-xs font-black uppercase tracking-widest text-white">Assigned Tax Advisor</CardTitle>
-                            <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">Your direct point of contact</CardDescription>
+                    <Card className="bg-card border-border rounded-xl relative overflow-hidden">
+                        <CardHeader className="border-b border-border pb-4">
+                            <CardTitle className="text-xs font-semibold tracking-wide text-foreground">Assigned Tax Advisor</CardTitle>
+                            <CardDescription className="text-[9px] tracking-wider text-slate-500">Your direct point of contact</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 space-y-4">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-lime-600/10 border border-lime-600/20 flex items-center justify-center font-black italic text-lime-500 text-lg">
+                                <div className="w-10 h-10 bg-emerald-600/10 border border-emerald-600/20 flex items-center justify-center font-semibold text-emerald-500 text-lg">
                                     {caProfile?.full_name ? caProfile.full_name[0]?.toUpperCase() : 'CA'}
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-black uppercase tracking-wider text-white">
+                                    <p className="text-[11px] font-semibold tracking-wider text-foreground">
                                         {caProfile?.full_name || 'Rajesh Kumar'}
                                     </p>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <p className="text-[9px] font-bold text-muted-foreground tracking-wide">
                                         {caProfile?.organization_name || 'Kumar & Associates'}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="space-y-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 pt-2 border-t border-slate-800">
+                            <div className="space-y-2 text-xs font-bold tracking-wider text-muted-foreground pt-2 border-t border-border">
                                 <div className="flex items-center gap-2">
-                                    <Mail className="w-3.5 h-3.5 text-lime-500" />
+                                    <Mail className="w-3.5 h-3.5 text-emerald-500" />
                                     <span>{caProfile?.email || 'ca@taxmate.com'}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Phone className="w-3.5 h-3.5 text-lime-500" />
+                                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
                                     <span>{caProfile?.phone || '+91 99999 88888'}</span>
                                 </div>
                             </div>
 
                             <Link href="/portal/messages" className="block w-full pt-2">
-                                <Button className="w-full bg-transparent hover:bg-lime-600 hover:text-black border border-lime-600/50 hover:border-lime-600 text-lime-500 font-black uppercase tracking-widest text-[9px] rounded-none h-10 flex items-center justify-center gap-2 transition-all">
+                                <Button className="w-full bg-transparent hover:bg-emerald-600 hover:text-white border border-emerald-600/50 hover:border-emerald-600 text-emerald-500 font-semibold tracking-wide text-[9px] rounded-xl h-10 flex items-center justify-center gap-2 transition-all">
                                     <MessageSquare className="w-3.5 h-3.5" />
                                     Start Message Stream
                                 </Button>
@@ -390,22 +390,22 @@ export default function ClientDashboard() {
                     </Card>
 
                     {/* Quick Access Card */}
-                    <Card className="bg-slate-900 border-slate-800 rounded-none">
-                        <CardHeader className="border-b border-slate-800 pb-4">
-                            <CardTitle className="text-xs font-black uppercase tracking-widest text-white">Rapid Operations</CardTitle>
-                            <CardDescription className="text-[9px] uppercase tracking-wider text-slate-500">Quick links to core portal modules</CardDescription>
+                    <Card className="bg-card border-border rounded-xl">
+                        <CardHeader className="border-b border-border pb-4">
+                            <CardTitle className="text-xs font-semibold tracking-wide text-foreground">Rapid Operations</CardTitle>
+                            <CardDescription className="text-[9px] tracking-wider text-slate-500">Quick links to core portal modules</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 grid grid-cols-2 gap-3">
                             <Link href="/portal/appointments" className="block">
-                                <div className="p-3 bg-black border border-slate-800 hover:border-lime-600/30 transition-all text-center group cursor-pointer">
-                                    <Calendar className="w-5 h-5 mx-auto text-slate-500 group-hover:text-lime-500 transition-colors" />
-                                    <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors mt-2">Book Call</p>
+                                <div className="p-3 bg-background border border-border hover:border-emerald-600/30 transition-all text-center group cursor-pointer">
+                                    <Calendar className="w-5 h-5 mx-auto text-slate-500 group-hover:text-emerald-500 transition-colors" />
+                                    <p className="text-[9px] font-semibold tracking-wider text-muted-foreground group-hover:text-foreground transition-colors mt-2">Book Call</p>
                                 </div>
                             </Link>
                             <Link href="/portal/documents" className="block">
-                                <div className="p-3 bg-black border border-slate-800 hover:border-lime-600/30 transition-all text-center group cursor-pointer">
-                                    <FileText className="w-5 h-5 mx-auto text-slate-500 group-hover:text-lime-500 transition-colors" />
-                                    <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors mt-2">File Vault</p>
+                                <div className="p-3 bg-background border border-border hover:border-emerald-600/30 transition-all text-center group cursor-pointer">
+                                    <FileText className="w-5 h-5 mx-auto text-slate-500 group-hover:text-emerald-500 transition-colors" />
+                                    <p className="text-[9px] font-semibold tracking-wider text-muted-foreground group-hover:text-foreground transition-colors mt-2">File Vault</p>
                                 </div>
                             </Link>
                         </CardContent>

@@ -24,7 +24,7 @@ export default function AdminAnnouncementsPage() {
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-          <Megaphone className="w-6 h-6 text-lime-500" /> Platform Announcements & Broadcasts
+          <Megaphone className="w-6 h-6 text-emerald-500" /> Platform Announcements & Broadcasts
         </h1>
         <p className="text-sm text-slate-400">Broadcast maintenance notifications, statutory compliance alerts, and release notes</p>
       </div>
@@ -49,7 +49,7 @@ export default function AdminAnnouncementsPage() {
               onChange={e => setContent(e.target.value)}
             />
           </div>
-          <Button type="submit" className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+          <Button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
             <Send className="w-4 h-4" /> Broadcast Banner Now
           </Button>
         </form>

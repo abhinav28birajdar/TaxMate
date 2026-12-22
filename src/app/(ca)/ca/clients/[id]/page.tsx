@@ -196,7 +196,7 @@ export default function CAClientWorkspacePage() {
   if (loading) {
     return (
       <div className="p-12 flex items-center justify-center text-slate-400">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading client workspace...
+        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading client workspace...
       </div>
     );
   }
@@ -219,15 +219,15 @@ export default function CAClientWorkspacePage() {
 
   return (
     <div className="space-y-6">
-      <div className="p-4 bg-gradient-to-r from-lime-900/40 via-slate-900 to-slate-900 border border-lime-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white shadow-sm">
+      <div className="p-4 bg-gradient-to-r from-emerald-900/40 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-lime-600 flex items-center justify-center font-bold text-white shadow-md shadow-lime-600/30">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-white shadow-md shadow-emerald-600/30">
             {displayName.charAt(0).toUpperCase()}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-white">{displayName}</h2>
-              <span className="px-2 py-0.5 bg-lime-600/20 text-lime-400 border border-lime-500/30 text-[10px] font-bold rounded uppercase">
+              <span className="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold rounded uppercase">
                 {client.status || 'Active'}
               </span>
             </div>
@@ -249,7 +249,7 @@ export default function CAClientWorkspacePage() {
           <Button
             size="sm"
             onClick={() => setShowReqModal(true)}
-            className="bg-lime-600 hover:bg-lime-500 text-white font-semibold text-xs shadow-md shadow-lime-600/20"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
           >
             <Plus className="w-4 h-4 mr-1" /> Request Document
           </Button>
@@ -269,7 +269,7 @@ export default function CAClientWorkspacePage() {
             onClick={() => setActiveTab(tab.key as any)}
             className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-all ${
               activeTab === tab.key
-                ? 'border-lime-600 text-lime-600 dark:text-lime-400'
+                ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -320,7 +320,7 @@ export default function CAClientWorkspacePage() {
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-slate-400 block">PAN Number</span>
-                <span className="font-mono font-bold text-lime-600 dark:text-lime-400">
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                   {client.pan || 'N/A'}
                 </span>
               </div>
@@ -376,7 +376,7 @@ export default function CAClientWorkspacePage() {
                       ₹{Number(r.amount || 0).toLocaleString('en-IN')}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-600/10 text-lime-600 border border-lime-600/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/10 text-emerald-600 border border-emerald-600/20">
                         {r.status}
                       </span>
                     </td>
@@ -397,7 +397,7 @@ export default function CAClientWorkspacePage() {
             <Button
               size="sm"
               onClick={() => setShowReqModal(true)}
-              className="bg-lime-600 hover:bg-lime-500 text-white font-semibold"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
             >
               <Plus className="w-4 h-4 mr-1" /> Request New File
             </Button>
@@ -412,7 +412,7 @@ export default function CAClientWorkspacePage() {
                   className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs"
                 >
                   <div className="flex items-center gap-3">
-                    <FileText className="w-4 h-4 text-lime-600" />
+                    <FileText className="w-4 h-4 text-emerald-600" />
                     <div>
                       <Link
                         href={`/ca/documents/${d.id}`}
@@ -430,7 +430,7 @@ export default function CAClientWorkspacePage() {
                     size="sm"
                     variant="ghost"
                     onClick={() => handleDownloadDoc(d.id, d.file_name || d.name || 'document')}
-                    className="text-lime-600"
+                    className="text-emerald-600"
                   >
                     <Download className="w-4 h-4" />
                   </Button>
@@ -450,10 +450,10 @@ export default function CAClientWorkspacePage() {
               <Link
                 key={inv.id}
                 href={`/invoices/${inv.id}`}
-                className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs hover:border-lime-500/40"
+                className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs hover:border-emerald-500/40"
               >
                 <div>
-                  <span className="font-mono font-bold text-lime-500">{inv.invoice_number}</span>
+                  <span className="font-mono font-bold text-emerald-500">{inv.invoice_number}</span>
                   <p className="text-slate-400">{inv.description || 'Advisory Service'}</p>
                 </div>
                 <div className="text-right">
@@ -477,7 +477,7 @@ export default function CAClientWorkspacePage() {
               <Link
                 key={t.id}
                 href={`/tasks/${t.id}`}
-                className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs hover:border-lime-500/40"
+                className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs hover:border-emerald-500/40"
               >
                 <div>
                   <span className="font-bold text-slate-900 dark:text-white">{t.title}</span>
@@ -485,7 +485,7 @@ export default function CAClientWorkspacePage() {
                     Due: {t.due_date ? String(t.due_date).split('T')[0] : 'Flexible'}
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-lime-400">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-400">
                   {String(t.status || 'TODO').replace(/_/g, ' ')}
                 </span>
               </Link>
@@ -531,7 +531,7 @@ export default function CAClientWorkspacePage() {
                 <Button
                   type="submit"
                   disabled={submittingReq}
-                  className="bg-lime-600 hover:bg-lime-500 text-white"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white"
                 >
                   {submittingReq ? 'Sending...' : 'Send Request'}
                 </Button>

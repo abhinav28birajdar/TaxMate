@@ -39,7 +39,7 @@ export default function TasksPage() {
           <p className="text-slate-600 mt-1">Manage your team's tasks and assignments</p>
         </div>
         <Link href="/ca/tasks/kanban">
-          <Button className="gap-2 bg-lime-600 hover:bg-lime-700">
+          <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700">
             <Plus className="w-4 h-4" /> Kanban Board
           </Button>
         </Link>
@@ -82,7 +82,7 @@ export default function TasksPage() {
           <Card className="col-span-full p-12 text-center">
             <p className="text-slate-500 text-lg">No tasks found. Create your first task to get started.</p>
             <Link href="/ca/tasks/kanban">
-              <Button className="mt-4 bg-lime-600 hover:bg-lime-700 gap-2">
+              <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 gap-2">
                 <Plus className="w-4 h-4" /> Create Task
               </Button>
             </Link>

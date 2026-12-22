@@ -122,7 +122,7 @@ export default function ClientReviewsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Star className="w-6 h-6 text-lime-600 fill-lime-600" /> My Feedback & CA Reviews
+            <Star className="w-6 h-6 text-emerald-600 fill-emerald-600" /> My Feedback & CA Reviews
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Review ratings and feedback submitted for your Chartered Accountants.
@@ -130,7 +130,7 @@ export default function ClientReviewsPage() {
         </div>
         <Button
           onClick={() => setDrawerOpen(true)}
-          className="bg-lime-600 hover:bg-lime-500 text-white font-semibold text-xs shadow-md shadow-lime-600/20"
+          className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
         >
           <Plus className="w-4 h-4 mr-1.5" /> Rate a CA
         </Button>
@@ -138,7 +138,7 @@ export default function ClientReviewsPage() {
 
       {loading ? (
         <div className="py-12 flex items-center justify-center text-slate-400 text-sm">
-          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-lime-500" /> Loading reviews...
+          <RefreshCw className="w-5 h-5 animate-spin mr-2 text-emerald-500" /> Loading reviews...
         </div>
       ) : reviews.length === 0 ? (
         <div className="p-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center space-y-2">
@@ -158,11 +158,11 @@ export default function ClientReviewsPage() {
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
                   {r.caName}
-                  {r.isVerified && <ShieldCheck className="w-4 h-4 text-lime-600" />}
+                  {r.isVerified && <ShieldCheck className="w-4 h-4 text-emerald-600" />}
                 </h4>
-                <div className="flex text-lime-500">
+                <div className="flex text-emerald-500">
                   {[...Array(Math.min(5, Math.max(1, r.rating)))].map((_, idx) => (
-                    <Star key={idx} className="w-3.5 h-3.5 fill-lime-500" />
+                    <Star key={idx} className="w-3.5 h-3.5 fill-emerald-500" />
                   ))}
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default function ClientReviewsPage() {
                   >
                     <Star
                       className={`w-6 h-6 transition-colors ${
-                        star <= rating ? 'fill-lime-400 text-lime-400' : 'text-slate-600'
+                        star <= rating ? 'fill-emerald-400 text-emerald-400' : 'text-slate-600'
                       }`}
                     />
                   </button>
@@ -247,7 +247,7 @@ export default function ClientReviewsPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Share what worked well regarding timeliness, clarity, and tax savings..."
-                className="w-full p-3 rounded-md bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:border-lime-500"
+                className="w-full p-3 rounded-md bg-slate-950 border border-slate-800 text-xs text-white outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -258,7 +258,7 @@ export default function ClientReviewsPage() {
               <Button
                 type="submit"
                 disabled={submitting || !selectedCaId}
-                className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold"
+                className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold"
               >
                 {submitting ? 'Submitting...' : 'Submit Review'}
               </Button>

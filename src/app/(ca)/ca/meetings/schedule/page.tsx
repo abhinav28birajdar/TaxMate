@@ -229,7 +229,7 @@ export default function ScheduleMeetingPage() {
             <Button
               type="submit"
               disabled={submitting || !formData.clientId}
-              className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2"
+              className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2"
             >
               <Send className="w-4 h-4" />
               {submitting ? 'Scheduling...' : 'Send Meeting Invite'}

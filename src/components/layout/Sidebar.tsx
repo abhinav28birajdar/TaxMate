@@ -131,9 +131,7 @@ export default function Sidebar() {
       <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200">
         {!collapsed && (
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-lime-600 rounded-lg flex items-center justify-center text-white font-bold">
-              T
-            </div>
+            <img src="/logo.png" alt="" className="w-8 h-8 object-contain rounded-lg" />
             <span className="font-bold text-slate-900">TaxMate</span>
           </Link>
         )}
@@ -164,19 +162,19 @@ export default function Sidebar() {
                   className={cn(
                     'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors relative group',
                     isActive(item.href)
-                      ? 'bg-lime-50 text-lime-600 font-medium'
+                      ? 'bg-emerald-50 text-emerald-600 font-medium'
                       : 'text-slate-600 hover:bg-slate-50'
                   )}
                 >
-                  <span className={cn('flex-shrink-0', isActive(item.href) && 'text-lime-600')}>
+                  <span className={cn('flex-shrink-0', isActive(item.href) && 'text-emerald-600')}>
                     {item.icon}
                   </span>
                   {!collapsed && <span className="truncate">{item.label}</span>}
                   {!collapsed && isActive(item.href) && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-lime-600 rounded-r" />
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-emerald-600 rounded-r" />
                   )}
                   {!collapsed && item.badge && item.badge > 0 && (
-                    <span className="ml-auto text-xs bg-lime-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
+                    <span className="ml-auto text-xs bg-emerald-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
                       {item.badge}
                     </span>
                   )}
@@ -197,7 +195,7 @@ export default function Sidebar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className={cn('w-full', collapsed ? 'h-10 w-10 p-0' : 'justify-start')}>
-              <div className="w-8 h-8 rounded-full bg-lime-100 text-lime-600 font-bold flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center flex-shrink-0">
                 {(user?.email?.charAt(0) || 'U').toUpperCase()}
               </div>
               {!collapsed && (

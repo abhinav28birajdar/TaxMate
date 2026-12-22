@@ -64,7 +64,7 @@ export default function AdminSubscriptionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-lime-500" /> Active Subscriptions &amp; SaaS Billing
+            <CreditCard className="w-6 h-6 text-emerald-500" /> Active Subscriptions &amp; SaaS Billing
           </h1>
           <p className="text-sm text-slate-400">Monitor recurring plan entitlements and manage subscription lifecycles</p>
         </div>
@@ -91,7 +91,7 @@ export default function AdminSubscriptionsPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={7} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading subscriptions...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading subscriptions...
                   </TableCell>
                 </TableRow>
               ) : subscriptions.length === 0 ? (
@@ -108,7 +108,7 @@ export default function AdminSubscriptionsPage() {
                       <div className="text-xs text-slate-400">{s.subscriberEmail}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-slate-800 text-lime-400 border-slate-700">{s.plan}</Badge>
+                      <Badge className="bg-slate-800 text-emerald-400 border-slate-700">{s.plan}</Badge>
                     </TableCell>
                     <TableCell className="text-xs text-slate-300 uppercase">{s.billingCycle}</TableCell>
                     <TableCell className="text-slate-300 text-xs">
@@ -119,7 +119,7 @@ export default function AdminSubscriptionsPage() {
                       <Badge
                         className={
                           s.status === 'active'
-                            ? 'bg-lime-600/20 text-lime-400 border-lime-500/30 text-xs'
+                            ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30 text-xs'
                             : 'bg-slate-800 text-slate-400 text-xs'
                         }
                       >
@@ -132,7 +132,7 @@ export default function AdminSubscriptionsPage() {
                           <XCircle className="w-3.5 h-3.5 mr-1" /> Cancel
                         </Button>
                       ) : (
-                        <Button size="sm" variant="outline" onClick={() => updateSubStatus(s.id, 'ACTIVE')} className="border-lime-500/30 text-lime-400 h-7 text-xs">
+                        <Button size="sm" variant="outline" onClick={() => updateSubStatus(s.id, 'ACTIVE')} className="border-emerald-500/30 text-emerald-400 h-7 text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Reactivate
                         </Button>
                       )}

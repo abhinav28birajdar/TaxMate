@@ -20,9 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             href="/landing"
             className="inline-flex items-center gap-2.5 font-extrabold text-2xl tracking-tight text-white mb-12 hover:opacity-90 transition-opacity"
           >
-            <div className="w-9 h-9 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-black shadow-[0_0_20px_rgba(5,150,105,0.4)]">
-              T
-            </div>
+            <img src="/logo.png" alt="" className="w-9 h-9 object-contain rounded-lg" />
             <span>
               Tax<span className="text-emerald-500">Mate</span>
             </span>
@@ -89,9 +87,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         {/* Mobile Header */}
         <div className="flex lg:hidden items-center justify-between w-full max-w-md mx-auto mb-6 pb-4 border-b border-white/10">
           <Link href="/landing" className="flex items-center gap-2 font-extrabold text-xl tracking-tight text-white">
-            <div className="w-8 h-8 bg-emerald-600 text-white rounded-lg flex items-center justify-center font-black text-sm shadow-[0_0_16px_rgba(5,150,105,0.4)]">
-              T
-            </div>
+            <img src="/logo.png" alt="" className="w-8 h-8 object-contain rounded-lg" />
             <span>
               Tax<span className="text-emerald-500">Mate</span>
             </span>

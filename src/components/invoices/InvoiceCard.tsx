@@ -73,7 +73,7 @@ export default function InvoiceCard({
             </div>
             <p className="text-xs text-slate-600 truncate mt-1">{client}</p>
             <div className="flex items-center justify-between mt-2">
-              <p className="font-semibold text-lime-600">
+              <p className="font-semibold text-emerald-600">
                 {currency === 'INR' ? '₹' : currency}
                 {amount.toLocaleString('en-IN')}
               </p>
@@ -166,7 +166,7 @@ export default function InvoiceCard({
       {/* Amount */}
       <div className="mb-4">
         <p className="text-xs text-slate-600 mb-1">Total Amount</p>
-        <p className="text-3xl font-bold text-lime-600">
+        <p className="text-3xl font-bold text-emerald-600">
           {currency === 'INR' ? '₹' : currency}
           {amount.toLocaleString('en-IN')}
         </p>
@@ -213,7 +213,7 @@ export default function InvoiceCard({
         )}
         {onSend && (status === 'draft' || status === 'sent') && (
           <Button
-            className="flex-1 bg-lime-600 hover:bg-lime-700 text-white"
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
             size="sm"
             onClick={onSend}
           >

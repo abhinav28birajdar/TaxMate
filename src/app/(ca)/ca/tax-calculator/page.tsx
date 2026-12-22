@@ -92,7 +92,7 @@ export default function TaxCalculatorPage() {
       <div>
         <h1 className="text-2xl font-bold font-display text-slate-100 flex items-center gap-2">
           Income Tax Calculator (AY 2026-27)
-          <Badge className="bg-lime-500/20 text-lime-400 border-lime-500/30">Sec 115BAC Updated</Badge>
+          <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Sec 115BAC Updated</Badge>
         </h1>
         <p className="text-slate-400 text-sm mt-1">Compare tax liability between Old vs New Tax Regime with instant deduction analysis.</p>
       </div>
@@ -102,7 +102,7 @@ export default function TaxCalculatorPage() {
         <Card className="lg:col-span-1 bg-slate-900/50 border-slate-800 space-y-4">
           <CardHeader>
             <CardTitle className="text-slate-100 flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-lime-400" /> Income & Deductions
+              <Calculator className="w-5 h-5 text-emerald-400" /> Income & Deductions
             </CardTitle>
             <CardDescription className="text-slate-400">Enter annual financial figures</CardDescription>
           </CardHeader>
@@ -162,9 +162,9 @@ export default function TaxCalculatorPage() {
         {/* Results Comparison Grid */}
         <div className="lg:col-span-2 space-y-6">
           {/* Recommendation Banner */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-lime-950/40 via-slate-900 to-slate-900 border border-lime-500/30 flex items-center justify-between">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-lime-500/20 text-lime-400">
+              <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-400">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
@@ -172,22 +172,22 @@ export default function TaxCalculatorPage() {
                   {isNewBetter ? 'New Tax Regime is Recommended!' : 'Old Tax Regime is Recommended!'}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  You save <strong className="text-lime-400">₹{Math.abs(savings).toLocaleString('en-IN')}</strong> under the {isNewBetter ? 'New' : 'Old'} Regime.
+                  You save <strong className="text-emerald-400">₹{Math.abs(savings).toLocaleString('en-IN')}</strong> under the {isNewBetter ? 'New' : 'Old'} Regime.
                 </p>
               </div>
             </div>
-            <Badge className="bg-lime-600 text-slate-950 font-bold px-3 py-1 text-sm">
+            <Badge className="bg-emerald-600 text-slate-950 font-bold px-3 py-1 text-sm">
               Save ₹{Math.abs(savings).toLocaleString('en-IN')}
             </Badge>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Old Regime Card */}
-            <Card className={`bg-slate-900/50 border-slate-800 ${!isNewBetter ? 'ring-2 ring-lime-500' : ''}`}>
+            <Card className={`bg-slate-900/50 border-slate-800 ${!isNewBetter ? 'ring-2 ring-emerald-500' : ''}`}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-slate-100">Old Tax Regime</CardTitle>
-                  {!isNewBetter && <Badge className="bg-lime-500/20 text-lime-400 border-lime-500/30">Lowest Tax</Badge>}
+                  {!isNewBetter && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Lowest Tax</Badge>}
                 </div>
                 <CardDescription className="text-slate-400">With Chapter VI-A Deductions & HRA</CardDescription>
               </CardHeader>
@@ -216,11 +216,11 @@ export default function TaxCalculatorPage() {
             </Card>
 
             {/* New Regime Card */}
-            <Card className={`bg-slate-900/50 border-slate-800 ${isNewBetter ? 'ring-2 ring-lime-500' : ''}`}>
+            <Card className={`bg-slate-900/50 border-slate-800 ${isNewBetter ? 'ring-2 ring-emerald-500' : ''}`}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-slate-100">New Tax Regime</CardTitle>
-                  {isNewBetter && <Badge className="bg-lime-500/20 text-lime-400 border-lime-500/30">Lowest Tax</Badge>}
+                  {isNewBetter && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Lowest Tax</Badge>}
                 </div>
                 <CardDescription className="text-slate-400">Default Regime (₹75k Std Deduction)</CardDescription>
               </CardHeader>
@@ -243,7 +243,7 @@ export default function TaxCalculatorPage() {
                 </div>
                 <div className="border-t border-slate-800 pt-3 flex justify-between text-base font-bold">
                   <span className="text-slate-200">Total Tax Payable:</span>
-                  <span className="text-lime-400">₹{newRes.totalTax.toLocaleString('en-IN')}</span>
+                  <span className="text-emerald-400">₹{newRes.totalTax.toLocaleString('en-IN')}</span>
                 </div>
               </CardContent>
             </Card>

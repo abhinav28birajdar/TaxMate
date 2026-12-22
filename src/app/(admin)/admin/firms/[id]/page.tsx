@@ -34,7 +34,7 @@ export default function AdminFirmDetailPage(props: { params: Promise<{ id: strin
             <p className="text-sm text-slate-400">Firm Slug: {firm.slug}</p>
           </div>
         </div>
-        <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 uppercase px-3 py-1">
+        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 uppercase px-3 py-1">
           {firm.status}
         </Badge>
       </div>
@@ -43,7 +43,7 @@ export default function AdminFirmDetailPage(props: { params: Promise<{ id: strin
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
             <span className="text-slate-400 text-xs block">Active Plan</span>
-            <span className="font-bold text-lime-400 text-base">{firm.plan}</span>
+            <span className="font-bold text-emerald-400 text-base">{firm.plan}</span>
           </div>
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
             <span className="text-slate-400 text-xs block">Staff Seats</span>

@@ -64,7 +64,7 @@ export default function AdminUserDetailPage() {
   if (loading) {
     return (
       <div className="p-12 flex justify-center text-slate-400 gap-2">
-        <Loader2 className="w-5 h-5 animate-spin text-lime-500" /> Loading account details...
+        <Loader2 className="w-5 h-5 animate-spin text-emerald-500" /> Loading account details...
       </div>
     );
   }
@@ -89,7 +89,7 @@ export default function AdminUserDetailPage() {
       <Card className="bg-slate-900 border-slate-800 p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-lime-600/15 border border-lime-500/30 flex items-center justify-center text-lime-400">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <User className="w-6 h-6" />
             </div>
             <div>
@@ -98,8 +98,8 @@ export default function AdminUserDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge className="bg-slate-800 text-lime-400 border-slate-700">{user.role}</Badge>
-            <Badge className={user.status === 'ACTIVE' ? 'bg-lime-600/20 text-lime-400' : 'bg-red-500/20 text-red-400'}>
+            <Badge className="bg-slate-800 text-emerald-400 border-slate-700">{user.role}</Badge>
+            <Badge className={user.status === 'ACTIVE' ? 'bg-emerald-600/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}>
               {user.status}
             </Badge>
           </div>
@@ -116,7 +116,7 @@ export default function AdminUserDetailPage() {
           </div>
           {user.caProfile && (
             <div className="md:col-span-2 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-              <span className="text-lime-400 font-semibold flex items-center gap-1.5">
+              <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" /> CA Practice Profile
               </span>
               <p className="text-slate-200">
@@ -157,7 +157,7 @@ export default function AdminUserDetailPage() {
         </div>
 
         <div className="flex justify-end">
-          <Button onClick={handleSaveChanges} disabled={saving} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+          <Button onClick={handleSaveChanges} disabled={saving} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
             <Save className="w-4 h-4 mr-1.5" /> {saving ? 'Saving...' : 'Update Access Controls'}
           </Button>
         </div>

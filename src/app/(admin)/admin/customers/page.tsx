@@ -60,7 +60,7 @@ export default function AdminCustomersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Users className="w-6 h-6 text-lime-500" /> Customer &amp; Taxpayer Directory
+            <Users className="w-6 h-6 text-emerald-500" /> Customer &amp; Taxpayer Directory
           </h1>
           <p className="text-sm text-slate-400">Live roster of registered businesses and individual taxpayers assigned across CAs</p>
         </div>
@@ -96,7 +96,7 @@ export default function AdminCustomersPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={6} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading customers...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading customers...
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
@@ -113,10 +113,10 @@ export default function AdminCustomersPage() {
                       <div className="text-xs text-slate-400">{c.email}</div>
                     </TableCell>
                     <TableCell className="text-xs text-slate-300 uppercase">{c.clientType}</TableCell>
-                    <TableCell className="text-xs text-lime-400 font-medium">{c.assignedCA}</TableCell>
+                    <TableCell className="text-xs text-emerald-400 font-medium">{c.assignedCA}</TableCell>
                     <TableCell className="text-xs text-slate-400">{c.location}</TableCell>
                     <TableCell>
-                      <Badge className="bg-lime-600/20 text-lime-400 border-lime-500/30 text-[10px]">
+                      <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 text-[10px]">
                         {c.status.toUpperCase()}
                       </Badge>
                     </TableCell>

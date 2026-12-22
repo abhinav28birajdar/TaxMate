@@ -145,7 +145,7 @@ export default function MessageInput({
             onClick={handleSend}
             disabled={!canSend}
             className={cn(
-              'bg-lime-600 hover:bg-lime-700 text-white',
+              'bg-emerald-600 hover:bg-emerald-700 text-white',
               !canSend && 'opacity-50 cursor-not-allowed'
             )}
             title="Send message (Ctrl+Enter)"

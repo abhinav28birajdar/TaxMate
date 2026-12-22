@@ -149,7 +149,7 @@ export default function CAGSTNoticesPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <AlertCircle className="w-6 h-6 text-lime-500" /> GST Notices &amp; Scrutiny Management
+              <AlertCircle className="w-6 h-6 text-emerald-500" /> GST Notices &amp; Scrutiny Management
             </h1>
             <p className="text-sm text-slate-400">Track and respond to ASMT-10, DRC-01, and departmental notices</p>
           </div>
@@ -158,7 +158,7 @@ export default function CAGSTNoticesPage() {
           <Button variant="outline" size="sm" onClick={loadData} className="border-slate-800 bg-slate-900 text-slate-300">
             <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
-          <Button onClick={() => setShowAdd((p) => !p)} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-2">
+          <Button onClick={() => setShowAdd((p) => !p)} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
             <Plus className="w-4 h-4" /> {showAdd ? 'Cancel' : 'Log GST Notice'}
           </Button>
         </div>
@@ -188,7 +188,7 @@ export default function CAGSTNoticesPage() {
               <Input type="date" required value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="bg-slate-950 border-slate-800 text-slate-100" />
             </div>
             <div className="md:col-span-4 flex justify-end">
-              <Button type="submit" disabled={submitting} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold">
+              <Button type="submit" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">
                 {submitting ? 'Saving...' : 'Save Notice'}
               </Button>
             </div>
@@ -213,7 +213,7 @@ export default function CAGSTNoticesPage() {
               {loading ? (
                 <TableRow className="border-slate-800">
                   <TableCell colSpan={6} className="py-12 text-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-lime-500" /> Loading GST compliance notices...
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-emerald-500" /> Loading GST compliance notices...
                   </TableCell>
                 </TableRow>
               ) : notices.length === 0 ? (
@@ -225,7 +225,7 @@ export default function CAGSTNoticesPage() {
               ) : (
                 notices.map((n) => (
                   <TableRow key={n.id} className="border-slate-800 hover:bg-slate-950/50">
-                    <TableCell className="font-mono text-xs text-lime-400 font-semibold">{n.title}</TableCell>
+                    <TableCell className="font-mono text-xs text-emerald-400 font-semibold">{n.title}</TableCell>
                     <TableCell className="font-semibold text-slate-100">{n.clientName}</TableCell>
                     <TableCell className="text-slate-300 text-xs">{n.description || 'GST Compliance Item'}</TableCell>
                     <TableCell className="text-slate-300 text-xs">{n.due_date ? String(n.due_date).slice(0, 10) : '-'}</TableCell>
@@ -233,7 +233,7 @@ export default function CAGSTNoticesPage() {
                       <Badge
                         className={`text-xs ${
                           n.status === 'completed'
-                            ? 'bg-lime-600/20 text-lime-400 border-lime-500/30'
+                            ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30'
                             : 'bg-orange-500/20 text-orange-400 border-orange-500/30'
                         }`}
                       >
@@ -245,7 +245,7 @@ export default function CAGSTNoticesPage() {
                         <Download className="w-3.5 h-3.5" /> Brief
                       </Button>
                       {n.status !== 'completed' && (
-                        <Button size="sm" onClick={() => handleMarkResponded(n)} className="bg-lime-600 hover:bg-lime-500 text-slate-950 font-semibold gap-1">
+                        <Button size="sm" onClick={() => handleMarkResponded(n)} className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-1">
                           <Send className="w-3.5 h-3.5" /> Mark Responded
                         </Button>
                       )}

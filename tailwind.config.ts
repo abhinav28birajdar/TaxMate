@@ -62,19 +62,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        lime: {
-          50: '#f7fee7',
-          100: '#ecfccb',
-          200: '#d9f99d',
-          300: '#bef264',
-          400: '#a3e635',
-          500: '#84cc16',
-          600: '#65a30d',
-          700: '#4d7c0f',
-          800: '#3f6212',
-          900: '#365314',
-          950: '#1a2e05',
-        },
+
       },
       borderRadius: {
         lg: "var(--radius-lg)",
@@ -82,9 +70,9 @@ const config: Config = {
         sm: "var(--radius-sm)",
       },
       fontFamily: {
-        sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-jetbrains-mono)', 'monospace'],
+        sans: ['var(--font-dm-sans, system-ui)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-inter, system-ui)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-jetbrains-mono, system-ui)', 'monospace'],
       },
       keyframes: {
         "accordion-down": {
