@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
         .from('clients')
         .select('id, full_name, email, portal_user_id, client_type')
         .eq('assigned_ca_id', auth.userId)
-        .limit(50);
+        .eq('portal_access',true).not('portal_user_id','is',null).limit(50);
       contacts = (clients || []).map((c: any) => ({
         id: c.portal_user_id || c.id,
         clientId: c.id,
@@ -103,7 +103,8 @@ export async function GET(request: NextRequest) {
         .eq('client_id', auth.userId)
         .in('status', ['accepted', 'active']);
 
-      const caIds = (rels || []).map((r: any) => r.ca_id).filter(Boolean);
+      const {data: linked} = await supabase.from('clients').select('assigned_ca_id').eq('portal_user_id',auth.userId).eq('portal_access',true);
+      const caIds = [...new Set([...(rels || []).map(r=>r.ca_id), ...(linked || []).map(r=>r.assigned_ca_id)].filter(Boolean))];
       if (caIds.length > 0) {
         const [{ data: caUsers }, { data: caProfs }] = await Promise.all([
           supabase.from('users').select('id, name, email').in('id', caIds),
@@ -169,11 +170,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const allowed =
-      auth.isAdmin ||
-      (await canAccessClientRecord(auth, targetParticipantId)) ||
-      (body.clientId ? await canAccessClientRecord(auth, body.clientId) : false);
-
+    if (typeof targetParticipantId !== 'string' || !/^[a-f0-9-]{36}$/i.test(targetParticipantId) || targetParticipantId === auth.userId) {
+      return NextResponse.json({error:'Choose a linked contact.'},{status:400});
+    }
+    const ca = auth.isCAOrStaff ? auth.userId : targetParticipantId;
+    const client = auth.isCAOrStaff ? targetParticipantId : auth.userId;
+    const {data: link} = await getServiceClient().from('clients').select('id').eq('assigned_ca_id',ca)
+      .eq('portal_user_id',client).eq('portal_access',true).limit(1).maybeSingle();
+    const allowed = Boolean(link);
     // Also allow client messaging an accepted/assigned CA
     const supabase = getServiceClient();
     let isConnectedCa = false;
@@ -196,7 +200,7 @@ export async function POST(request: NextRequest) {
     const { data: existingList } = await supabase
       .from('conversations')
       .select('*')
-      .contains('participant_ids', participantIds)
+      .eq('ca_id',ca).eq('client_id',client)
       .limit(1);
 
     if (existingList && existingList.length > 0) {
@@ -211,7 +215,7 @@ export async function POST(request: NextRequest) {
           title: body.title || null,
           subject: body.subject || null,
           ca_id: auth.isCAOrStaff ? auth.userId : targetParticipantId,
-          client_id: body.clientId || (auth.isCAOrStaff ? targetParticipantId : auth.userId),
+          client_id: client,
           participant_ids: participantIds,
           last_message_at: new Date().toISOString(),
         },

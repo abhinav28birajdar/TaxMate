@@ -1,5 +1,6 @@
 'use client';
 
+import { useMultipleRealtimeSubscriptions } from "@/hooks/use-realtime";
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar as CalendarIcon,
@@ -127,6 +128,7 @@ export default function CACalendarPage() {
     }
   }, []);
 
+  useMultipleRealtimeSubscriptions(["workspace_deadlines","appointments","tasks"].map(table => ({table, onInsert: () => void loadCalendar(), onUpdate: () => void loadCalendar(), onDelete: () => void loadCalendar()})));
   useEffect(() => {
     loadCalendar();
   }, [loadCalendar]);

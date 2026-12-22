@@ -1,5 +1,6 @@
 "use client";
 
+import { useMultipleRealtimeSubscriptions } from "@/hooks/use-realtime";
 import React, { useEffect, useState } from "react";
 import {
   HelpCircle,
@@ -87,6 +88,7 @@ export function UnifiedSupportSystem() {
     }
   };
 
+  useMultipleRealtimeSubscriptions(["support_tickets"].map(table => ({table, onInsert: () => void fetchTickets(), onUpdate: () => void fetchTickets(), onDelete: () => void fetchTickets()})));
   useEffect(() => {
     if (user) {
       fetchTickets();

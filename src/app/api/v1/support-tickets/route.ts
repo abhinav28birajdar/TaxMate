@@ -1,11 +1,18 @@
 import { NextRequest } from 'next/server';
 import { fail, ok } from '@/lib/backend/response';
-import { requireAuth, supabaseAdmin } from '@/lib/backend/supabase';
+import { getSessionUser } from '@/lib/api/server-auth';
+import { unauthorized } from '@/lib/backend/errors';
+import { supabaseAdmin } from '@/lib/backend/supabase';
 import { supportTicketSchema } from '@/lib/backend/validation';
 import { ensureRole } from '@/lib/backend/rbac';
 import { badRequest } from '@/lib/backend/errors';
 
-const STAFF_OR_ADMIN = ['SUPER_ADMIN', 'ADMIN', 'STAFF'];
+const STAFF_OR_ADMIN = ['SUPER_ADMIN', 'ADMIN'];
+async function requireAuth(request: NextRequest) {
+  const user = await getSessionUser(request);
+  if (!user) throw unauthorized();
+  return { userId: user.userId, roles: [user.role] };
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,11 +23,10 @@ export async function GET(request: NextRequest) {
     let query = supabaseAdmin
       .from('support_tickets')
       .select('*')
-      .eq('is_deleted', false)
       .order('created_at', { ascending: false });
 
     if (!isPrivileged) {
-      query = query.or(`user_id.eq.${auth.userId},created_by.eq.${auth.userId}`);
+      query = query.eq('user_id', auth.userId);
     }
 
     if (status) {
@@ -33,7 +39,7 @@ export async function GET(request: NextRequest) {
       throw error;
     }
 
-    return ok({ tickets: data || [] }, 'Support tickets fetched');
+    return ok({ tickets: (data || []).map(ticket => ({...ticket, priority: ['low','medium','high','urgent'][ticket.priority - 1] || 'medium'})) }, 'Support tickets fetched');
   } catch (error) {
     return fail(error);
   }
@@ -49,12 +55,11 @@ export async function POST(request: NextRequest) {
       .from('support_tickets')
       .insert({
         user_id: auth.userId,
-        created_by: auth.userId,
         ticket_number: `TKT-${Date.now().toString(36).toUpperCase()}`,
         category: parsed.category || 'general',
         subject: parsed.subject,
         description: parsed.body,
-        priority: parsed.priority || 'medium',
+        priority: ['low','medium','high','urgent'].indexOf(parsed.priority || 'medium') + 1,
         status: 'open',
       })
       .select('*')

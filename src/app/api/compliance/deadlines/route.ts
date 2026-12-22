@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 
     const supabase = getServiceClient();
     let query = supabase
-      .from('compliance_deadlines')
+      .from('workspace_deadlines')
       .select('*')
       .order('due_date', { ascending: true });
 
@@ -31,7 +31,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
       query = query.eq('client_id', clientId);
-    } else if (!auth.isAdmin) {
+    }
+    if (!auth.isAdmin) {
       if (auth.role === 'CLIENT') {
         const clientIds = await getResolvedClientIdsForUser(auth.userId);
         query = query.in('client_id', clientIds);
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
 
     const supabase = getServiceClient();
     const { data, error } = await supabase
-      .from('compliance_deadlines')
+      .from('workspace_deadlines')
       .insert([
         {
           title,
