@@ -122,42 +122,20 @@ export async function GET(request: NextRequest) {
 
       if (error) throw error;
 
-      // Persist read state through the normalized read-receipts table.
-      const { data: unreadMessages, error: unreadError } = await supabase
-        .from('messages')
-        .select('id')
-        .eq('conversation_id', conversationId)
-        .is('deleted_at', null)
-        .neq('sender_id', user.sub);
-
-      if (unreadError) throw unreadError;
-
-      let toMarkRead = (unreadMessages || []).map(({ id }) => id);
-      if (toMarkRead.length > 0) {
-        const { data: existingReceipts, error: receiptsError } = await supabase
-          .from('message_read_receipts')
-          .select('message_id')
-          .eq('user_id', user.sub)
-          .in('message_id', toMarkRead);
-
-        if (receiptsError) throw receiptsError;
-
-        const readMessageIds = new Set((existingReceipts || []).map(({ message_id }) => message_id));
-        toMarkRead = toMarkRead.filter((id) => !readMessageIds.has(id));
-      }
-
-      if (toMarkRead.length > 0) {
-        const { error: receiptError } = await supabase
-          .from('message_read_receipts')
-          .upsert(
-            toMarkRead.map((id) => ({
-              message_id: id,
-              user_id: user.sub,
-            })),
-            { onConflict: 'message_id,user_id' }
-          );
-
-        if (receiptError) throw receiptError;
+      // Only acknowledge rows the authenticated participant actually received.
+      const receipts = (data || [])
+        .filter(row => row.sender_id !== user.sub)
+        .map(row => ({ message_id: row.id, user_id: user.sub }));
+      if (receipts.length) {
+        try {
+          const { getServiceClient } = await import('@/lib/backend/supabase');
+          const { error: receiptError } = await getServiceClient()
+            .from('message_read_receipts')
+            .upsert(receipts, { onConflict: 'message_id,user_id', ignoreDuplicates: true });
+          if (receiptError) console.warn('Read receipt unavailable', receiptError.code);
+        } catch {
+          console.warn('Read receipt unavailable');
+        }
       }
 
       return {
