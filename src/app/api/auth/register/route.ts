@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const userInsert = await supabase.from('users').insert([
+    const userInsert = await supabase.from('users').upsert(
       {
         id: userId,
         email,
@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
         password_hash: passwordHash,
         email_verified: false,
       },
-    ]);
+      { onConflict: 'id' },
+    );
 
     if (userInsert.error) {
       console.error('Profile creation error:', userInsert.error);

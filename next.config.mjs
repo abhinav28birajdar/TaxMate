@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Compiler options
-  swcMinify: true,
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
 
@@ -43,11 +42,6 @@ const nextConfig = {
     pagesBufferLength: 5,
   },
 
-  // Webpack configuration
-  webpack: (config) => {
-    return config;
-  },
-
   // Environment variables
   env: {
     APP_VERSION: process.env.npm_package_version || '1.0.0',
@@ -80,8 +74,13 @@ const nextConfig = {
         source, destination, permanent: false,
       })),
       {
-        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)/:path*',
-        destination: '/ca/:section/:path*',
+        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)',
+        destination: '/ca/:section',
+        permanent: false,
+      },
+      {
+        source: '/dashboard/:section(clients|documents|tasks|invoices|settings|appointments|compliance|notifications|messages|analytics)/:path+',
+        destination: '/ca/:section/:path+',
         permanent: false,
       },
       {
@@ -120,32 +119,31 @@ const nextConfig = {
           },
         ],
       },
+      ...['/client/calls/:path*', '/ca/calls/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Permissions-Policy', value: 'geolocation=(), microphone=(self), camera=(self), display-capture=(self)' }],
+      })),
     ];
   },
 
   // Experimental features (minimal config for stability)
   experimental: {
-    esmExternals: true,
     cpus: 1,
-    serverComponentsExternalPackages: [
-      '@sentry/nextjs',
-      '@opentelemetry/api',
-      '@opentelemetry/instrumentation',
-      '@opentelemetry/sdk-node',
-      'bullmq',
-      'ioredis',
-    ],
   },
+  serverExternalPackages: [
+    '@sentry/nextjs',
+    '@opentelemetry/api',
+    '@opentelemetry/instrumentation',
+    '@opentelemetry/sdk-node',
+    'bullmq',
+    'ioredis',
+  ],
 
   // Skip type checks during build (TypeScript already checked)
   typescript: {
     ignoreBuildErrors: false,
   },
 
-  // Skip ESLint during build if configured
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
 };
 
 export default nextConfig;

@@ -18,7 +18,8 @@ function cleanupExpired(): void {
 
 function scheduleCleanup(): void {
   // Clean up expired entries every 5 minutes
-  setInterval(cleanupExpired, 5 * 60 * 1000);
+  const timer = setInterval(cleanupExpired, 5 * 60 * 1000);
+  timer.unref?.();
 }
 
 // Initialize cleanup on module load (only once)

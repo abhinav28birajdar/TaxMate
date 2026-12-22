@@ -1,5 +1,6 @@
 import { ModulePage } from "@/components/shared/ModulePage";
 
-export default function CAModulePage({ params }: { params: { path: string[] } }) {
+export default async function CAModulePage(props: { params: Promise<{ path: string[] }> }) {
+  const params = await props.params;
   return <ModulePage portal="CA" path={params.path} />;
 }

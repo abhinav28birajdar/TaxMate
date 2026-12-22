@@ -291,7 +291,7 @@ export default function ClientDashboard() {
                                                 </span>
                                                 <Link href={`/portal/invoices?pay=${inv.id}`}>
                                                     <Button size="sm" className="bg-lime-600 hover:bg-lime-500 text-black font-black uppercase tracking-widest text-[9px] px-3 h-7 rounded-none">
-                                                        Pay Now
+                                                        View invoice
                                                     </Button>
                                                 </Link>
                                             </div>

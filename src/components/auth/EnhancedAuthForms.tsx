@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -212,12 +213,12 @@ export default function EnhancedAuthForms({ initialMode = 'login' }: EnhancedAut
               <label className="block text-sm font-medium" htmlFor="password">
                 Password
               </label>
-              <a 
+              <Link
                 href="/forgot-password" 
                 className="text-sm font-medium text-primary-600 hover:text-primary-500"
               >
                 Forgot password?
-              </a>
+              </Link>
             </div>
             <input
               {...registerLogin('password')}
