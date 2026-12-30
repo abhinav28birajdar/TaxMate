@@ -47,3 +47,21 @@ test('metered exposes only temporary credentials and supports TURN over TLS', as
   expect(servers[1].urls).toContain('turns:standard.relay.metered.ca:443?transport=tcp');
   expect(JSON.stringify(servers)).not.toMatch(/private-key|other-key/);
 });
+
+test('a rejoin uses only an active credential for the same appointment', async () => {
+  process.env.METERED_APP = 'taxmate-test';
+  process.env.METERED_SECRET_KEY = 'private-key';
+  global.fetch = jest.fn().mockImplementationOnce(async (url: string) => {
+    const label = new URL(url).searchParams.get('label');
+    expect(label).toMatch(/^tm-[0-9a-f]{32}$/);
+    return Response.json({data:[
+      {label:'different',expired:false,apiKey:'wrong-room'},
+      {label,expired:true,apiKey:'expired'},
+      {label,expired:false,apiKey:'active'},
+    ]});
+  }).mockResolvedValueOnce(Response.json([{urls:'turn:global.relay.metered.ca:80',username:'session',credential:'temporary'}]));
+  const servers = await getIceServers(Date.now()+1000,'private-room');
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(global.fetch).toHaveBeenLastCalledWith(expect.stringContaining('apiKey=active'),expect.anything());
+  expect(servers[1].credential).toBe('temporary');
+});

@@ -10,6 +10,7 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
   const peer = useRef<RTCPeerConnection | null>(null);
   const display = useRef<MediaStream | null>(null);
   const [message,setMessage] = useState('Checking your appointment…');
+  const [directOnly,setDirectOnly] = useState(false);
   const [audio,setAudio] = useState(true);
   const [video,setVideo] = useState(true);
   const [sharing,setSharing] = useState(false);
@@ -48,6 +49,7 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
       if(stopped) { stream.getTracks().forEach(t=>t.stop()); return; }
       media.current = stream;
       if(local.current) local.current.srcObject=stream;
+      setDirectOnly(!iceServers?.some((s:RTCIceServer) => [s.urls].flat().some(url=>/^turns?:/.test(url))));
       const pc = new RTCPeerConnection({iceServers});
       peer.current=pc;
       stream.getTracks().forEach(t=>pc.addTrack(t,stream));
@@ -126,6 +128,9 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
   return <section className="rounded-2xl border border-border bg-card p-4 space-y-4 text-foreground">
     <h1 className="text-xl font-semibold">Video consultation</h1>
     <p role="status">{message}</p>
+    {directOnly && message !== 'Connected' && <p className="text-sm text-amber-600 dark:text-amber-400">
+      The video relay is unavailable. Direct calls can still connect. If the call stalls, try a different network or rejoin later.
+    </p>}
     <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
       <video controls autoPlay playsInline ref={remote} className="h-full w-full object-contain"/>
       <video muted autoPlay playsInline ref={local} className="absolute right-3 top-3 w-1/4 rounded-lg"/>
