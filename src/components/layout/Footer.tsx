@@ -5,7 +5,7 @@ import { Brand } from "./Brand";
 const sections = [
   { title: "Platform Navigation", links: [
     ["/for-individuals", "For Individuals"], ["/for-chartered-accountants", "For Chartered Accountants"],
-    ["/about", "About Us"], ["/pricing", "Pricing & Plans"],
+    ["/tour", "Product tour"], ["/about", "About Us"], ["/pricing", "Pricing & Plans"],
     ["/faq", "Frequently Asked Questions"], ["/talk-sales", "Talk to Sales"],
   ] },
   { title: "Legal & Compliance", links: [

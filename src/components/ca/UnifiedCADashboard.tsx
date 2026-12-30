@@ -28,7 +28,7 @@ export function UnifiedCADashboard() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [firmInfo, setFirmInfo] = useState<{ firmName: string; icaiNumber: string }>({
     firmName: "Chartered Accountancy Practice",
-    icaiNumber: "ICAI Practice OS",
+    icaiNumber: "TaxMate practice",
   });
   const [metrics, setMetrics] = useState({
     clients: 0,
@@ -38,7 +38,7 @@ export function UnifiedCADashboard() {
   });
   const [upcomingDeadlines, setUpcomingDeadlines] = useState<any[]>([]);
   const [filingDistribution, setFilingDistribution] = useState([
-    { status: "Completed & E-Verified", count: 0, pct: 0, color: "bg-emerald-500" },
+    { status: "Submitted or completed", count: 0, pct: 0, color: "bg-emerald-500" },
     { status: "Draft Ready / Approval", count: 0, pct: 0, color: "bg-blue-500" },
     { status: "Income Verification / Review", count: 0, pct: 0, color: "bg-amber-500" },
     { status: "Document Collection Pending", count: 0, pct: 0, color: "bg-rose-500" },
@@ -71,11 +71,11 @@ export function UnifiedCADashboard() {
         ] = await Promise.all([
           supabase.from("ca_profiles").select("firm_name, icai_membership_number").eq("user_id", caId).maybeSingle(),
           supabase.from("clients").select("*", { count: "exact", head: true }).eq("assigned_ca_id", caId),
-          supabase.from("tasks").select("*", { count: "exact", head: true }).or(`ca_id.eq.${caId},assigned_to.eq.${caId}`).not("status", "in", '("DONE","CANCELLED","completed","cancelled")'),
+          supabase.from("tasks").select("*", { count: "exact", head: true }).or(`ca_id.eq.${caId},assigned_to.eq.${caId}`).not("status", "in", '(DONE,CANCELLED,COMPLETED)'),
           supabase.from("documents").select("*", { count: "exact", head: true }).eq("ca_id", caId),
-          supabase.from("payments").select("amount").eq("ca_id", caId).in("status", ["SUCCESS", "success", "paid", "PAID"]),
+          supabase.from("payments").select("amount").eq("ca_id", caId).in("status", ["SUCCESS", "COMPLETED"]),
           supabase.from("tax_filings").select("status").eq("ca_id", caId),
-          supabase.from("compliance_calendar").select("*").gte("due_date", new Date().toISOString().split("T")[0]).order("due_date", { ascending: true }).limit(4),
+          supabase.from("workspace_deadlines").select("*").eq("ca_id", caId).gte("due_date", new Date().toISOString().split("T")[0]).order("due_date", { ascending: true }).limit(4),
           supabase.from("documents").select("id, file_name, category, created_at").eq("ca_id", caId).order("created_at", { ascending: false }).limit(5),
         ]);
 
@@ -84,10 +84,10 @@ export function UnifiedCADashboard() {
         if (caProfile) {
           setFirmInfo({
             firmName: caProfile.firm_name || user?.name || "CA Practice",
-            icaiNumber: caProfile.icai_membership_number ? `ICAI #${caProfile.icai_membership_number}` : "ICAI Verified Practice",
+            icaiNumber: caProfile.icai_membership_number ? `ICAI #${caProfile.icai_membership_number}` : "CA practice",
           });
         } else if (user?.name) {
-          setFirmInfo({ firmName: `${user.name} Practice`, icaiNumber: "ICAI Practice OS" });
+          setFirmInfo({ firmName: `${user.name} Practice`, icaiNumber: "TaxMate practice" });
         }
 
         const totalRevenue = (paymentsData || []).reduce((acc: number, curr: any) => acc + (Number(curr.amount) || 0), 0);
@@ -103,12 +103,12 @@ export function UnifiedCADashboard() {
         const filings = filingsData || [];
         const totalFilings = filings.length || 1;
         const completed = filings.filter((f: any) => ["COMPLETED", "ACKNOWLEDGED", "SUBMITTED"].includes(f.status)).length;
-        const approval = filings.filter((f: any) => ["UNDER_REVIEW"].includes(f.status)).length;
-        const review = filings.filter((f: any) => ["IN_PROGRESS"].includes(f.status)).length;
+        const approval = filings.filter((f: any) => ["UNDER_REVIEW", "CLIENT_APPROVAL_PENDING", "CLIENT_APPROVED"].includes(f.status)).length;
+        const review = filings.filter((f: any) => ["IN_PROGRESS", "CHANGES_REQUESTED"].includes(f.status)).length;
         const pending = filings.filter((f: any) => ["NOT_STARTED", "DOCUMENT_COLLECTION"].includes(f.status)).length;
 
         setFilingDistribution([
-          { status: "Completed & E-Verified", count: completed, pct: filings.length ? Math.round((completed / totalFilings) * 100) : 0, color: "bg-emerald-500" },
+          { status: "Submitted or completed", count: completed, pct: filings.length ? Math.round((completed / totalFilings) * 100) : 0, color: "bg-emerald-500" },
           { status: "Draft Ready / Approval", count: approval, pct: filings.length ? Math.round((approval / totalFilings) * 100) : 0, color: "bg-blue-500" },
           { status: "Income Verification / Review", count: review, pct: filings.length ? Math.round((review / totalFilings) * 100) : 0, color: "bg-amber-500" },
           { status: "Document Collection Pending", count: pending, pct: filings.length ? Math.round((pending / totalFilings) * 100) : 0, color: "bg-rose-500" },
@@ -158,7 +158,7 @@ export function UnifiedCADashboard() {
     { title: "Total Clients", value: String(metrics.clients), change: "Active roster", icon: Users, link: "/ca/clients" },
     { title: "Pending Tasks", value: String(metrics.tasks), change: "Open workflow", icon: CheckSquare, link: "/ca/tasks" },
     { title: "Vault Documents", value: String(metrics.documents), change: "Client uploads", icon: FileText, link: "/ca/documents" },
-    { title: "FY 26-27 Revenue", value: formatINR(metrics.revenue), change: "Verified collections", icon: IndianRupee, link: "/ca/payments" },
+    { title: "Payments received", value: formatINR(metrics.revenue), change: "Recorded collections", icon: IndianRupee, link: "/ca/payments" },
   ];
 
   if (loading) {
@@ -362,10 +362,10 @@ export function UnifiedCADashboard() {
           {/* Quick Hub Navigation */}
           <div className="bg-gradient-to-br from-emerald-950/40 via-[#111111] to-[#111111] border border-emerald-500/20 rounded-2xl p-6 space-y-3">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" /> Compliance Gateway Status
+              <ShieldCheck className="w-4 h-4 text-emerald-400" /> Filing records
             </h4>
             <p className="text-xs text-gray-400 leading-relaxed">
-              CBDT Income Tax 2.0 API and GSTN Invoice Registration Portals (IRP) are synchronized with your active client roster.
+              Track return preparation here. Confirm submission on the relevant government portal and keep the acknowledgement with the client record.
             </p>
             <div className="pt-2">
               <Link href="/ca/compliance">

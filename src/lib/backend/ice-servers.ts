@@ -25,12 +25,23 @@ export async function getIceServers(expires: number): Promise<RTCIceServer[]> {
         cache:'no-store', signal:AbortSignal.timeout(4500), body:JSON.stringify({expiryInSeconds:ttl}),
       });
       if (!res.ok) throw new Error();
-      const {username,password} = await res.json();
-      if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) throw new Error();
-      return [stun, {username, credential:password, urls:[
-        'turn:standard.relay.metered.ca:80', 'turn:standard.relay.metered.ca:80?transport=tcp',
-        'turn:standard.relay.metered.ca:443', 'turns:standard.relay.metered.ca:443?transport=tcp',
-      ]}];
+      const {apiKey} = await res.json();
+      if (typeof apiKey !== 'string' || !apiKey) throw new Error();
+      // Metered assigns different hosts by plan and region. Use the ICE list
+      // bound to this short-lived credential, never the workspace key.
+      const ice = await fetch(endpoint+'s?apiKey='+encodeURIComponent(apiKey),{
+        cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4500)
+      });
+      if (!ice.ok) throw new Error();
+      const servers: RTCIceServer[]=[];
+      for (const {urls,username,credential} of await ice.json()){
+        const list=(Array.isArray(urls)?urls:[urls]).filter(validRelay);
+        if(list.length && typeof username==='string' && username && typeof credential==='string' && credential){
+          servers.push({urls:list,username,credential});
+        }
+      }
+      if(!servers.length) throw new Error();
+      return [stun,...servers];
     } catch {
       console.warn('TURN unavailable. Falling back to direct connections.');
       return [stun];

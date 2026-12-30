@@ -39,7 +39,8 @@ test('provider outage still permits a direct call', async () => {
 test('metered exposes only temporary credentials and supports TURN over TLS', async () => {
   process.env.METERED_APP = 'taxmate-test';
   process.env.METERED_SECRET_KEY = 'private-key';
-  global.fetch = jest.fn().mockResolvedValue(Response.json({username:'session',password:'temporary',apiKey:'other-key'}));
+  global.fetch = jest.fn().mockResolvedValueOnce(Response.json({apiKey:'other-key'}))
+    .mockResolvedValueOnce(Response.json([{urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'session',credential:'temporary'}]));
   const servers = await getIceServers(Date.now()+1000);
   expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('taxmate-test.metered.live/'),expect.objectContaining({body:'{"expiryInSeconds":60}'}));
   expect(servers[1].credential).toBe('temporary');

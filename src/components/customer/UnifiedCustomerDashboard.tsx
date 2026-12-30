@@ -229,7 +229,7 @@ export function UnifiedCustomerDashboard() {
   const getFilingStep = (status: string) => {
     const s = status.toLowerCase();
     if (s.includes("filed") || s.includes("ack") || s.includes("completed") || s.includes("submitted")) return 4;
-    if (s.includes("approval") || s.includes("ready") || s.includes("otp")) return 3;
+    if (s.includes("approval") || s.includes("approved") || s.includes("changes_requested") || s.includes("ready") || s.includes("otp")) return 3;
     if (s.includes("review") || s.includes("progress")) return 2;
     if (s.includes("draft") || s.includes("doc")) return 1;
     return 0;
@@ -303,7 +303,7 @@ export function UnifiedCustomerDashboard() {
             {formatINR(taxSummary.tdsPaid)}
           </div>
           <div className="flex items-center gap-1 text-[11px] text-emerald-400 mt-2 font-medium">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Verified against Form 16 / 26AS
+            <CheckCircle2 className="w-3.5 h-3.5" /> Check against Form 16 and 26AS
           </div>
         </div>
 
@@ -364,10 +364,10 @@ export function UnifiedCustomerDashboard() {
             {/* Stage Stepper */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs pt-1">
               {[
-                { step: 1, label: "1. Docs Ingested" },
-                { step: 2, label: "2. CA Reviewed" },
-                { step: 3, label: "3. OTP Sign-off" },
-                { step: 4, label: "4. ITD E-filed" },
+                { step: 1, label: "1. Draft created" },
+                { step: 2, label: "2. In preparation" },
+                { step: 3, label: "3. Client review" },
+                { step: 4, label: "4. Submission recorded" },
               ].map((st) => (
                 <div
                   key={st.step}

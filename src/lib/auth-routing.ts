@@ -80,6 +80,7 @@ export const PUBLIC_ROUTES = [
   '/landing',
   '/about',
   '/security',
+  '/tour',
   '/for-individuals',
   '/for-chartered-accountants',
   '/services',
