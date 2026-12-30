@@ -118,13 +118,15 @@ export async function sendEmailNotification(payload: EmailNotificationPayload) {
   }
 
   try {
+    if (!process.env.RESEND_FROM_EMAIL || !htmlContent) throw new Error('Email sender or content missing');
     const result = await getResendClient().emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'noreply@taxmate.com',
+      from: process.env.RESEND_FROM_EMAIL,
       to: payload.userEmail,
       subject: payload.subject,
       html: htmlContent || `<p>Mail sent successfully</p>`,
     });
 
+    if (result.error || !result.data?.id) throw new Error('Email was rejected');
     // Persist notification with valid DB notification_type enum value
     const notificationTypeMap: Record<EmailNotificationPayload['type'], string> = {
       TASK_ASSIGNED: 'TASK_ASSIGNED',

@@ -39,7 +39,7 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
 
     async function start(){
       const response = await fetch('/api/calls/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-      const {room,host,expires,error} = await response.json();
+      const {room,host,expires,iceServers,error} = await response.json();
       if(stopped) return;
       if(!response.ok) return stop(error || 'Could not join.');
       if(!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return stop('Use a browser with camera and microphone support.');
@@ -48,7 +48,7 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
       if(stopped) { stream.getTracks().forEach(t=>t.stop()); return; }
       media.current = stream;
       if(local.current) local.current.srcObject=stream;
-      const pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+      const pc = new RTCPeerConnection({iceServers});
       peer.current=pc;
       stream.getTracks().forEach(t=>pc.addTrack(t,stream));
       const waiting: RTCIceCandidateInit[]=[];

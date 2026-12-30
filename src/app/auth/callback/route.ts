@@ -6,7 +6,8 @@ export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url)
     const code = searchParams.get('code')
     // if "next" is in param, use it as the redirect URL
-    const next = searchParams.get('next')
+    const destination = searchParams.get('next')
+    const next = destination && /^\/(?!\/)[a-zA-Z0-9_/-]*$/.test(destination) ? destination : null
 
     if (code) {
         const supabase = await createClient()
@@ -16,13 +17,8 @@ export async function GET(request: Request) {
 
             if (!redirectPath) {
                 const { data } = await supabase.auth.getUser()
-                const role = normalizeRole(
-                    data.user?.app_metadata?.role ||
-                    data.user?.app_metadata?.user_role ||
-                    data.user?.user_metadata?.role ||
-                    data.user?.user_metadata?.user_role ||
-                    null
-                );
+                const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user?.id).maybeSingle()
+                const role = normalizeRole(data.user?.app_metadata?.role || profile?.role || null);
                 redirectPath = getDashboardPathForRole(role);
             }
 

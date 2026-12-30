@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { fail, ok } from '@/lib/backend/response';
-import { requireAuth, supabaseAdmin } from '@/lib/backend/supabase';
+import { requireWorkspaceAuth as requireAuth } from '@/lib/api/workspace-auth';
+import { supabaseAdmin } from '@/lib/backend/supabase';
 import { notificationCreateSchema } from '@/lib/backend/validation';
 import { ensureRole } from '@/lib/backend/rbac';
 

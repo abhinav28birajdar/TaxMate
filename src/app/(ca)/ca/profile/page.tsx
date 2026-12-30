@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -89,6 +90,8 @@ export default function CAProfilePage() {
       setLoading(false);
     }
   }, []);
+
+  useWorkspaceRefresh(["ca_profiles"], loadProfile);
 
   useEffect(() => {
     loadProfile();

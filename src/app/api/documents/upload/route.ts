@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     const isSharedWithCa = isSharedWithCaRaw === null ? true : String(isSharedWithCaRaw) !== 'false';
     const description = (formData.get('description') as string) || '';
 
-    if (!file) {
+    if (!file || typeof file === 'string' || file.size === 0) {
       return NextResponse.json(
         { error: 'File is required' },
         { status: 400 }
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
           name: file.name,
           file_name: file.name,
           original_name: file.name,
-          file_url: signedUrl || uploadData.path,
+          file_url: uploadData.path,
           file_path: uploadData.path,
           file_type: mimeType.split('/')[1] || safeExt,
           mime_type: mimeType,
@@ -166,6 +166,7 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (docError) {
+      await serviceClient.storage.from('documents').remove([uploadData.path]);
       throw new Error(docError.message);
     }
 
@@ -247,7 +248,7 @@ export async function GET(req: NextRequest) {
         const signedUrl = pathOrUrl ? await createSignedStorageUrl('documents', pathOrUrl, 3600) : null;
         return {
           ...doc,
-          signedUrl: signedUrl || doc.file_url,
+          signedUrl,
         };
       })
     );

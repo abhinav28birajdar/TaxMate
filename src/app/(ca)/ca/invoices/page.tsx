@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Receipt, Download, Send, RefreshCw, ExternalLink } from 'lucide-react';
@@ -82,6 +83,8 @@ export default function CAInvoicesPage() {
       setLoading(false);
     }
   }, []);
+
+  useWorkspaceRefresh(["invoices","payments"], loadInvoices);
 
   useEffect(() => {
     loadInvoices();

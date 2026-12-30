@@ -25,7 +25,7 @@ export function InvoicePDF({ invoice }: { invoice: any }) {
     const color = invoice.templateColor || '#2563EB';
     const styles = s(color);
     const fmt = (n: number) =>
-        new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(n);
+        `INR ${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)}`;
 
     return (
         <Document>
@@ -111,6 +111,12 @@ export function InvoicePDF({ invoice }: { invoice: any }) {
                                 <Text style={{ fontSize: 9 }}>{fmt(invoice.igstAmount)}</Text>
                             </View>
                         )}
+                        {invoice.taxAmount > 0 && !invoice.cgstAmount && !invoice.sgstAmount && !invoice.igstAmount && (
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '4 0' }}>
+                                <Text style={styles.partyText}>GST</Text>
+                                <Text>{fmt(invoice.taxAmount)}</Text>
+                            </View>
+                        )}
                         {invoice.discountAmount > 0 && (
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: '4 0', borderBottomWidth: 1, borderBottomColor: '#f3f4f6' }}>
                                 <Text style={{ color: '#16a34a', fontSize: 9 }}>Discount</Text>
@@ -118,9 +124,12 @@ export function InvoicePDF({ invoice }: { invoice: any }) {
                             </View>
                         )}
                         <View style={styles.totalRow}>
-                            <Text style={styles.totalText}>Total Due</Text>
+                            <Text style={styles.totalText}>Invoice Total</Text>
                             <Text style={[styles.totalText, { fontSize: 14 }]}>{fmt(invoice.totalAmount)}</Text>
                         </View>
+                        {invoice.paidAmount > 0 && (
+                            <Text style={[styles.partyText, { marginTop: 8 }]}>Paid: {fmt(invoice.paidAmount)} | Balance: {fmt(Math.max(0, invoice.totalAmount - invoice.paidAmount))}</Text>
+                        )}
                     </View>
                 </View>
 

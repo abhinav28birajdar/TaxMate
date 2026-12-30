@@ -12,8 +12,12 @@ test('keeps deadlines, workspace summaries and the API key out of model input', 
   try {
     process.env.GEMINI_API_KEY = 'synthetic-test-value';
     (getSessionUser as jest.Mock).mockResolvedValue({ role: 'CA', userId: 'user' });
-    const query: Record<string, unknown> = { count: 731, data: [{ title: 'private deadline' }] };
-    for (const method of ['select','in','neq','or','eq','order','limit']) query[method] = () => query;
+    const query: Record<string, unknown> = {};
+    for (const method of ['select','eq','order','limit','insert','single','maybeSingle']) query[method] = () => query;
+    query.returns = jest.fn()
+      .mockResolvedValueOnce({data:null})
+      .mockResolvedValueOnce({data:[]})
+      .mockResolvedValueOnce({data:{source:'gemini', reply:'Test reply'}});
     (getServiceClient as jest.Mock).mockReturnValue({ from: () => query });
     const send = jest.fn().mockResolvedValue({ ok: true, json: async () => ({
       candidates: [{ content: { parts: [{ text: 'Test reply' }] } }],

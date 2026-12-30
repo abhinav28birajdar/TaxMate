@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from 'next/link';
 import {
   FileSpreadsheet,
   ShieldCheck,
@@ -18,20 +19,18 @@ import {
   Sparkles,
   Calculator,
   IndianRupee,
-  RefreshCw,
   Globe,
   Award,
   Receipt,
   FileCheck,
-  Send,
   Eye,
-  Printer,
-  X,
   History,
   FileDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useAuth } from '@/hooks/UnifiedAuthContext';
+import { useRealtimeSubscription } from '@/hooks/use-realtime';
 
 interface SavedReturnRecord {
   id: string;
@@ -52,6 +51,8 @@ interface SavedReturnRecord {
   pan: string;
   taxpayerName: string;
   eVerified: boolean;
+  selfFiled?: boolean;
+  updatedAt?: string;
   computation?: Record<string, number> | null;
 }
 
@@ -79,7 +80,7 @@ function downloadItrVDocument(record: {
 }) {
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>ITR-V ${escapeHtml(record.ackNo)}</title>
+<head><meta charset="utf-8"><title>TaxMate Return Summary ${escapeHtml(record.ay)}</title>
 <style>
   body { font-family: ui-monospace, SFMono-Regular, monospace; max-width: 720px; margin: 40px auto; padding: 24px; color: #111; border: 2px solid #111; }
   .center { text-align: center; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
@@ -89,7 +90,7 @@ function downloadItrVDocument(record: {
 </style></head>
 <body>
   <div class="center">
-    <h2>TaxMate Electronic Tax Filing Acknowledgement [ITR-V]</h2>
+    <h2>TaxMate Return Summary</h2>
     <p>${escapeHtml(record.ay)} &bull; Form ${escapeHtml(record.form)} &bull; ${escapeHtml(record.regime)}</p>
   </div>
   <div class="grid">
@@ -108,7 +109,7 @@ function downloadItrVDocument(record: {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `ITR-V-${record.ay.replace(/[^a-zA-Z0-9_-]/g, "_")}.html`;
+  a.download = `TaxMate-Return-${record.ay.replace(/[^a-zA-Z0-9_-]/g, "_")}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -116,28 +117,24 @@ function downloadItrVDocument(record: {
 }
 
 export function UnifiedTaxReturnManager() {
+  const { user } = useAuth();
   const [activeView, setActiveView] = useState<
     | "dashboard"
     | "create-wizard"
     | "return-details"
     | "review-approval"
-    | "filing-receipt"
     | "history"
   >("dashboard");
   const [returnsList, setReturnsList] = useState<SavedReturnRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedReturnId, setSelectedReturnId] = useState<string>("");
   const [wizardStep, setWizardStep] = useState<number>(1);
-  const [showApprovalModal, setShowApprovalModal] = useState<boolean>(false);
-  const [otpCode, setOtpCode] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [savingDraft, setSavingDraft] = useState<boolean>(false);
-  const [filingReceiptData, setFilingReceiptData] = useState<any>(null);
 
   const [taxpayerInfo, setTaxpayerInfo] = useState({
     name: "",
     pan: "",
-    phoneLast4: "••••",
+
   });
 
   // Income details state (defaults to 0 until loaded/entered)
@@ -220,11 +217,11 @@ export function UnifiedTaxReturnManager() {
 
       if (profRes.ok) {
         const pJson = await profRes.json();
-        const phoneStr = String(pJson.data?.phone || "");
+
         setTaxpayerInfo({
           name: pJson.data?.fullName || pJson.data?.email || "Taxpayer",
           pan: pJson.data?.pan || "",
-          phoneLast4: phoneStr.length >= 4 ? phoneStr.slice(-4) : "registered",
+
         });
       }
 
@@ -249,6 +246,8 @@ export function UnifiedTaxReturnManager() {
           pan: item.pan || "",
           taxpayerName: item.taxpayerName || "",
           eVerified: Boolean(item.eVerified),
+          selfFiled: item.selfFiled === true,
+          updatedAt: item.updatedAt,
           computation: item.computation || null,
         }));
 
@@ -268,6 +267,7 @@ export function UnifiedTaxReturnManager() {
   useEffect(() => {
     loadTaxReturns();
   }, [loadTaxReturns]);
+  useRealtimeSubscription('tax_filings', undefined, loadTaxReturns, loadTaxReturns, undefined, [], Boolean(user));
 
   const totalPrepaidTaxes = tdsPaid + tcsPaid + advanceTaxPaid;
   const netRental = Math.max(0, rentalIncome - municipalTaxes);
@@ -369,7 +369,7 @@ export function UnifiedTaxReturnManager() {
           : "ITR_1";
 
     const payload = {
-      ...(targetId ? { id: targetId } : {}),
+      ...(targetId ? { id: targetId, updatedAt: returnsList.find((record) => record.id === targetId)?.updatedAt } : {}),
       itrType: inferredForm,
       financialYear: "2025-26",
       assessmentYear: "AY 2026-27",
@@ -402,12 +402,12 @@ export function UnifiedTaxReturnManager() {
   const handleSaveDraft = async () => {
     try {
       setSavingDraft(true);
-      const currentRecord = returnsList.find((r) => r.id === selectedReturnId && !r.eVerified);
+      const currentRecord = returnsList.find((r) => r.id === selectedReturnId && r.selfFiled && ['not-started', 'in-progress', 'document-collection', 'under-review'].includes(r.status));
       const saved = await persistDraftReturn(currentRecord?.id || null);
       if (saved) {
         setSelectedReturnId(saved.id);
       }
-      toast.success("Tax return computation saved to Supabase.");
+      toast.success("Tax return draft saved.");
       await loadTaxReturns();
       setActiveView("dashboard");
     } catch (err: any) {
@@ -417,66 +417,9 @@ export function UnifiedTaxReturnManager() {
     }
   };
 
-  const handleSubmitEFile = async () => {
-    if (!/^\d{6}$/.test(otpCode.trim())) {
-      toast.error("Enter the 6-digit numeric Aadhaar/EVC OTP before submitting.");
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-      const currentRecord = returnsList.find((r) => r.id === selectedReturnId && !r.eVerified);
-      const baseRecord = await persistDraftReturn(currentRecord?.id || null);
-      if (!baseRecord?.id) throw new Error("Unable to resolve return record ID");
-
-      const generatedAck = `ACK-${Date.now().toString().slice(-10)}`;
-      const todayIso = new Date().toISOString().split("T")[0];
-
-      const submitRes = await fetch("/api/itr", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          id: baseRecord.id,
-          status: "submitted",
-          filingDate: todayIso,
-          acknowledgeNumber: generatedAck,
-          eVerified: true,
-        }),
-      });
-      const submitJson = await submitRes.json();
-      if (!submitRes.ok || !submitJson.success) {
-        throw new Error(submitJson.error || "E-file submission failed");
-      }
-
-      setShowApprovalModal(false);
-      setOtpCode("");
-      setFilingReceiptData({
-        ackNo: generatedAck,
-        ay: baseRecord.assessmentYear || "AY 2026-27",
-        form: baseRecord.itrType || "ITR-2",
-        pan: taxpayerInfo.pan || "Verified PAN",
-        taxpayer: taxpayerInfo.name || "Taxpayer",
-        timestamp: new Date().toLocaleString("en-IN"),
-        grossIncome,
-        taxLiability: finalTaxLiability,
-        prepaidTaxes: totalPrepaidTaxes,
-        refundDue: isRefund ? refundAmount : 0,
-        taxPayable: !isRefund ? payableAmount : 0,
-        regime: selectedRegime === "new" ? "New Regime Sec 115BAC" : "Old Regime",
-      });
-      setActiveView("filing-receipt");
-      toast.success("Income tax return filed & recorded successfully!");
-      await loadTaxReturns();
-    } catch (err: any) {
-      toast.error(err.message || "E-filing failed");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const selectedReturn =
     returnsList.find((r) => r.id === selectedReturnId) || returnsList[0] || null;
+  const pendingReturn = returnsList.find((record) => record.rawStatus === 'CLIENT_APPROVAL_PENDING');
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
@@ -488,7 +431,7 @@ export function UnifiedTaxReturnManager() {
             Computation Engine
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Compute, compare New vs Old tax regimes, save drafts, and record verified filings.
+            Compare tax regimes, save drafts, and review returns prepared by your CA.
           </p>
         </div>
 
@@ -543,13 +486,9 @@ export function UnifiedTaxReturnManager() {
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                   {selectedReturn ? selectedReturn.status : "Ready to Start"}
                 </span>
-                <Button
-                  size="sm"
-                  onClick={() => setActiveView("review-approval")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3 rounded-lg"
-                >
-                  <FileCheck className="w-3.5 h-3.5 mr-1" /> Review &amp; Approve
-                </Button>
+                {pendingReturn && <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3 rounded-lg">
+                  <Link href={`/client/returns/${pendingReturn.id}`}><FileCheck className="w-3.5 h-3.5 mr-1" /> Review Pending Return</Link>
+                </Button>}
               </div>
             </div>
 
@@ -572,14 +511,14 @@ export function UnifiedTaxReturnManager() {
                 },
                 {
                   title: "4. Customer Approval",
-                  desc: "Aadhaar OTP e-Verify",
-                  active: Boolean(selectedReturn && !selectedReturn.eVerified),
-                  done: Boolean(selectedReturn?.eVerified),
+                  desc: "Review your CA's draft",
+                  active: selectedReturn?.rawStatus === "CLIENT_APPROVAL_PENDING",
+                  done: ["CLIENT_APPROVED", "SUBMITTED", "ACKNOWLEDGED", "COMPLETED"].includes(selectedReturn?.rawStatus || ""),
                 },
                 {
-                  title: "5. E-Filing & ITR-V",
-                  desc: "Official Submission",
-                  done: Boolean(selectedReturn?.eVerified),
+                  title: "5. Filing Record",
+                  desc: "Acknowledgement recorded by CA",
+                  done: ["SUBMITTED", "ACKNOWLEDGED", "COMPLETED"].includes(selectedReturn?.rawStatus || ""),
                 },
               ].map((step, i) => (
                 <div
@@ -735,6 +674,9 @@ export function UnifiedTaxReturnManager() {
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
+                          {r.rawStatus === 'CLIENT_APPROVAL_PENDING' && <Button asChild size="sm" variant="ghost" className="text-emerald-400 text-xs">
+                            <Link href={`/client/returns/${r.id}`}>Review &amp; Approve</Link>
+                          </Button>}
                           <Button
                             size="sm"
                             variant="ghost"
@@ -765,10 +707,10 @@ export function UnifiedTaxReturnManager() {
                                 taxPayable: Math.max(0, r.taxAmount - r.prepaidTaxes),
                                 regime: r.regime,
                               });
-                              toast.success(`Downloaded ITR-V receipt for ${r.assessmentYear}`);
+                              toast.success(`Downloaded return summary for ${r.assessmentYear}`);
                             }}
                             className="text-gray-300 hover:text-white"
-                            title="Download ITR-V Receipt"
+                            title="Download Return Summary"
                           >
                             <Download className="w-4 h-4" />
                           </Button>
@@ -1215,11 +1157,10 @@ export function UnifiedTaxReturnManager() {
               <div className="p-5 rounded-2xl bg-[#141414] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-white flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" /> Return Draft Ready for
-                    Persistence &amp; Approval
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" /> Return Draft Ready
                   </h4>
                   <p className="text-xs text-gray-400">
-                    Save your draft to Supabase or verify with 6-digit OTP to record submission.
+                    Review your estimates and save the computation as a draft.
                   </p>
                 </div>
 
@@ -1232,10 +1173,11 @@ export function UnifiedTaxReturnManager() {
                     <Eye className="w-3.5 h-3.5 mr-1.5" /> Full Review
                   </Button>
                   <Button
-                    onClick={() => setShowApprovalModal(true)}
+                    onClick={handleSaveDraft}
+                    disabled={savingDraft}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-6 rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.4)]"
                   >
-                    <Send className="w-3.5 h-3.5 mr-1.5" /> Approve &amp; E-File Return
+                    {savingDraft ? 'Saving…' : 'Save Draft'}
                   </Button>
                 </div>
               </div>
@@ -1315,10 +1257,11 @@ export function UnifiedTaxReturnManager() {
                 <Download className="w-3.5 h-3.5 mr-1.5" /> Export Computation
               </Button>
               <Button
-                onClick={() => setShowApprovalModal(true)}
+                onClick={handleSaveDraft}
+                disabled={savingDraft}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
               >
-                <FileCheck className="w-3.5 h-3.5 mr-1.5" /> Approve &amp; E-File
+                {savingDraft ? 'Saving…' : 'Save Draft'}
               </Button>
             </div>
           </div>
@@ -1385,14 +1328,14 @@ export function UnifiedTaxReturnManager() {
             </Button>
           </div>
 
-          {returnsList.filter((r) => r.eVerified).length === 0 ? (
+          {returnsList.filter((r) => r.filingDate && r.acknowledgeNumber).length === 0 ? (
             <p className="text-xs text-gray-500 text-center py-8">
               No completed/e-verified returns recorded yet.
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {returnsList
-                .filter((r) => r.eVerified)
+                .filter((r) => r.filingDate && r.acknowledgeNumber)
                 .map((item) => (
                   <div
                     key={item.id}
@@ -1428,77 +1371,12 @@ export function UnifiedTaxReturnManager() {
                       }
                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
                     >
-                      <Download className="w-3.5 h-3.5 mr-1" /> Download ITR-V
+                      <Download className="w-3.5 h-3.5 mr-1" /> Download Return Summary
                     </Button>
                   </div>
                 ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* FILING RECEIPT VIEW */}
-      {activeView === "filing-receipt" && filingReceiptData && (
-        <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl max-w-3xl mx-auto">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
-                <CheckCircle2 className="w-7 h-7" />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-emerald-400 font-mono uppercase">
-                  Filing Recorded
-                </span>
-                <h2 className="text-xl font-bold text-white">ITR-V Electronic Acknowledgement</h2>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.print()}
-                className="border-white/10 text-xs text-gray-300"
-              >
-                <Printer className="w-3.5 h-3.5 mr-1" /> Print
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => downloadItrVDocument(filingReceiptData)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-              >
-                <Download className="w-3.5 h-3.5 mr-1" /> Download ITR-V
-              </Button>
-            </div>
-          </div>
-
-          <div className="bg-white text-black p-6 rounded-xl font-mono text-xs space-y-4">
-            <div className="border-b-2 border-black pb-3 text-center">
-              <h3 className="font-extrabold text-sm uppercase">
-                TaxMate Electronic Filing Record [ITR-V]
-              </h3>
-              <p className="text-[10px] font-bold mt-1">
-                {filingReceiptData.ay} • Form {filingReceiptData.form}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-[11px]">
-              <div>
-                <span className="text-gray-500">Acknowledgement Number:</span>
-                <p className="font-extrabold text-sm">{filingReceiptData.ackNo}</p>
-              </div>
-              <div>
-                <span className="text-gray-500">Timestamp:</span>
-                <p className="font-bold">{filingReceiptData.timestamp}</p>
-              </div>
-              <div>
-                <span className="text-gray-500">PAN:</span>
-                <p className="font-bold">{filingReceiptData.pan}</p>
-              </div>
-              <div>
-                <span className="text-gray-500">Assessee:</span>
-                <p className="font-bold">{filingReceiptData.taxpayer}</p>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
@@ -1515,7 +1393,8 @@ export function UnifiedTaxReturnManager() {
               </h2>
             </div>
             <div className="flex items-center gap-2">
-              {!selectedReturn.eVerified && (
+              {selectedReturn.rawStatus === 'CLIENT_APPROVAL_PENDING' && <Button asChild size="sm"><Link href={`/client/returns/${selectedReturn.id}`}>Review Return</Link></Button>}
+              {selectedReturn.selfFiled && ['not-started', 'document-collection', 'in-progress', 'under-review'].includes(selectedReturn.status) && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -1573,86 +1452,6 @@ export function UnifiedTaxReturnManager() {
         </div>
       )}
 
-      {/* APPROVAL & E-VERIFICATION MODAL */}
-      {showApprovalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5 text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                <h3 className="font-bold text-base">Tax Return Approval &amp; E-Verification</h3>
-              </div>
-              <button
-                onClick={() => setShowApprovalModal(false)}
-                className="text-gray-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-gray-300">
-              Enter your 6-digit EVC / Aadhaar verification OTP ({taxpayerInfo.phoneLast4}) to
-              record your approved return submission in Supabase.
-            </p>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-gray-300">
-                Enter 6-digit Verification Code:
-              </label>
-              <input
-                type="text"
-                maxLength={6}
-                placeholder="000000"
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                className="w-full bg-[#18181b] border border-white/10 rounded-xl p-3 text-center text-lg font-mono tracking-widest text-emerald-400 focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="p-3 bg-[#18181b] rounded-xl border border-white/5 text-[11px] text-gray-300 space-y-1">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Total Tax Liability:</span>
-                <span className="font-mono font-bold text-white">
-                  ₹{finalTaxLiability.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">
-                  {isRefund ? "Refund Credited:" : "Tax Payable:"}
-                </span>
-                <span className="font-mono font-bold text-emerald-400">
-                  ₹{(isRefund ? refundAmount : payableAmount).toLocaleString("en-IN")}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowApprovalModal(false)}
-                className="border-white/10 text-xs"
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                disabled={isSubmitting}
-                onClick={handleSubmitEFile}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-1.5">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Submitting...
-                  </span>
-                ) : (
-                  "Verify & Submit ITR"
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

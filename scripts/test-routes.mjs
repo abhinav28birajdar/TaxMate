@@ -8,7 +8,7 @@ const redirects = {
   '/dashboard/clients': '/ca/clients', '/portal/support': '/client/support',
   '/privacy': '/privacy-policy', '/updates': '/features', '/client/ca': '/client/my-ca',
 };
-const paths = ['/', '/about', '/faq', '/features', '/pricing', '/privacy-policy', '/terms-of-service',
+const paths = ['/', '/security', '/for-individuals', '/for-chartered-accountants', '/about', '/faq', '/features', '/pricing', '/privacy-policy', '/terms-of-service',
   '/refund-policy', '/talk-sales', '/login', '/portal/login', '/admin/login', '/register',
   '/favicon.ico', '/logo.png', ...Object.keys(redirects), '/api/admin/stripe-test',
   '/api/payments/create-order', '/api/ai/chat'];

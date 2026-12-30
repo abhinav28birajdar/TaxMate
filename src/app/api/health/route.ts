@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
         status: 'ok',
         timestamp: new Date().toISOString(),
         database: 'connected',
-        version: '1.0.0',
+        version: '3.0.0',
       },
       'System is operational',
       200

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { fail, ok } from '@/lib/backend/response';
-import { requireAuth } from '@/lib/backend/supabase';
+import { requireWorkspaceAuth as requireAuth } from '@/lib/api/workspace-auth';
 import { getSettings, updateSettings } from '@/lib/backend/settings-service';
 import { settingsSchema } from '@/lib/backend/validation';
 

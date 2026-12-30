@@ -1,5 +1,6 @@
 "use client";
 
+import { ReviewExtraction } from "./ReviewExtraction";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   FileText,
@@ -163,7 +164,7 @@ function mapDbDoc(doc: any): VaultDocument {
     assessmentYear: doc.financial_year || "2026-27",
     tags: Array.isArray(doc.tags) ? doc.tags : [],
     rejectionReason: meta.rejectionReason || undefined,
-    ocrStatus: meta.ocrStatus || "Uploaded & Encrypted",
+    ocrStatus: meta.ocrStatus || "Uploaded",
     mimeType: doc.mime_type || meta.mime_type || "",
     signedUrl: doc.signed_url || doc.file_url || "",
     clientId: doc.client_id || undefined,
@@ -1069,7 +1070,7 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
                 ) : (
                   <div className="p-6 font-mono text-xs text-gray-300 space-y-2">
                     <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                      <span className="font-bold text-white">ENCRYPTED VAULT FILE RECORD</span>
+                      <span className="font-bold text-white">DOCUMENT RECORD</span>
                       <span className="text-emerald-400">{previewDoc.lifecycleStatus}</span>
                     </div>
                     <p>Title: {previewDoc.name}</p>
@@ -1094,6 +1095,7 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
             {detailsTab === "details" && (
               <div className="space-y-4 text-xs">
                 <div className="p-4 bg-[#18181b] rounded-xl border border-white/5 space-y-2">
+                  <ReviewExtraction key={previewDoc.id} id={previewDoc.id} />
                   <h4 className="font-bold text-white">Stored Metadata:</h4>
                   <div className="grid grid-cols-2 gap-2 text-gray-300">
                     <div>

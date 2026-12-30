@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   FileSpreadsheet,
   Plus,
@@ -9,13 +9,14 @@ import {
   Download,
   X,
   ArrowRight,
-  Send,
   RefreshCw,
   Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/UnifiedAuthContext";
+import { useRealtimeSubscription } from '@/hooks/use-realtime';
+import { PractitionerReturnActions } from '@/components/tax/PractitionerReturnActions';
 
 interface TaxCase {
   id: string;
@@ -25,7 +26,14 @@ interface TaxCase {
   formType: string;
   ay: string;
   status: string;
+  rawStatus: string;
+  updatedAt: string;
   grossIncome: number;
+  taxableIncome: number;
+  prepaidTaxes: number;
+  taxAmount: number;
+  refundAmount: number;
+  reviewNote: string | null;
   taxPayable: number;
   tdsCredits: number;
   refundOrBalance: number;
@@ -41,19 +49,20 @@ interface ClientOption {
 }
 
 function downloadItrVReceipt(taxCase: TaxCase) {
+  const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const receiptHtml = `<!DOCTYPE html>
 <html>
-<head><meta charset="utf-8" /><title>ITR-V Receipt - ${taxCase.clientName}</title>
+<head><meta charset="utf-8" /><title>TaxMate Return Summary - ${escape(taxCase.clientName)}</title>
 <style>body{font-family:monospace;padding:32px;color:#111}h2{border-bottom:2px solid #000;padding-bottom:8px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ddd}</style>
 </head>
 <body>
-<h2>Government of India • Income Tax Filing Acknowledgement [ITR-V]</h2>
-<div class="row"><span>Client / Assessee</span><strong>${taxCase.clientName}</strong></div>
-<div class="row"><span>PAN</span><strong>${taxCase.pan || "N/A"}</strong></div>
-<div class="row"><span>Assessment Year</span><strong>${taxCase.ay}</strong></div>
-<div class="row"><span>Form</span><strong>${taxCase.formType}</strong></div>
-<div class="row"><span>Acknowledgement No</span><strong>${taxCase.ackNumber || "Pending"}</strong></div>
-<div class="row"><span>Filing Date</span><strong>${taxCase.filingDate || new Date().toISOString().split("T")[0]}</strong></div>
+<h2>TaxMate Return Summary</h2>
+<div class="row"><span>Client / Assessee</span><strong>${escape(taxCase.clientName)}</strong></div>
+<div class="row"><span>PAN</span><strong>${escape(taxCase.pan || "N/A")}</strong></div>
+<div class="row"><span>Assessment Year</span><strong>${escape(taxCase.ay)}</strong></div>
+<div class="row"><span>Form</span><strong>${escape(taxCase.formType)}</strong></div>
+<div class="row"><span>Acknowledgement No</span><strong>${escape(taxCase.ackNumber || "Pending")}</strong></div>
+<div class="row"><span>Filing Date</span><strong>${escape(taxCase.filingDate || 'Pending')}</strong></div>
 <div class="row"><span>Gross Total Income</span><strong>₹${taxCase.grossIncome.toLocaleString("en-IN")}</strong></div>
 <div class="row"><span>Total Tax Liability</span><strong>₹${taxCase.taxPayable.toLocaleString("en-IN")}</strong></div>
 <div class="row"><span>Pre-Paid Taxes / TDS</span><strong>₹${taxCase.tdsCredits.toLocaleString("en-IN")}</strong></div>
@@ -63,7 +72,7 @@ function downloadItrVReceipt(taxCase: TaxCase) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `ITR-V_${(taxCase.pan || taxCase.clientName).replace(/\s+/g, "_")}_${taxCase.ay.replace(/\s+/g, "")}.html`;
+  a.download = `TaxMate-Return-${taxCase.id}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -83,9 +92,7 @@ export function UnifiedCATaxFilingWorkflow() {
   const [newPan, setNewPan] = useState("");
   const [newForm, setNewForm] = useState("ITR_2");
   const [newFinancialYear, setNewFinancialYear] = useState("2025-26");
-  const [ackInput, setAckInput] = useState("");
-
-  const loadWorkflowData = async () => {
+  const loadWorkflowData = useCallback(async () => {
     setLoading(true);
     try {
       const [itrRes, clientsRes] = await Promise.all([
@@ -94,6 +101,7 @@ export function UnifiedCATaxFilingWorkflow() {
       ]);
 
       const itrJson = await itrRes.json().catch(() => ({}));
+      if (!itrRes.ok) throw new Error(itrJson.error || 'Could not load filings.');
       const clientsJson = await clientsRes.json().catch(() => ({}));
 
       const loadedClients: ClientOption[] = clientsJson.clients || clientsJson.data || [];
@@ -131,6 +139,13 @@ export function UnifiedCATaxFilingWorkflow() {
             .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
             .join(" "),
           grossIncome: gross,
+          rawStatus: row.rawStatus,
+          updatedAt: row.updatedAt,
+          reviewNote: row.reviewNote,
+          taxableIncome: Number(row.taxableIncome || 0),
+          prepaidTaxes: tds,
+          taxAmount: tax,
+          refundAmount: refund,
           taxPayable: tax,
           tdsCredits: tds,
           refundOrBalance: refund > 0 ? refund : tax - tds,
@@ -141,19 +156,21 @@ export function UnifiedCATaxFilingWorkflow() {
       });
 
       setCases(mappedCases);
+      setSelectedCase((previous) => previous ? mappedCases.find((filing) => filing.id === previous.id) || null : null);
     } catch (error: any) {
       console.error("Failed to load CA tax workflow:", error);
       toast.error(error?.message || "Failed to load tax filing engagements");
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClientId]);
 
   useEffect(() => {
     if (user) {
       loadWorkflowData();
     }
-  }, [user]);
+  }, [user, loadWorkflowData]);
+  useRealtimeSubscription('tax_filings', user ? `ca_id=eq.${user.id}` : undefined, loadWorkflowData, loadWorkflowData, undefined, [], Boolean(user));
 
   const handleCreateNewCase = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,41 +217,6 @@ export function UnifiedCATaxFilingWorkflow() {
     }
   };
 
-  const handleConfirmEFiling = async (taxCase: TaxCase) => {
-    const cleanAck = ackInput.trim() || `ITD-ACK-${Date.now()}`;
-    setSaving(true);
-    try {
-      const today = new Date().toISOString().split("T")[0];
-      const res = await fetch("/api/itr", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: taxCase.id,
-          status: "submitted",
-          acknowledgeNumber: cleanAck,
-          filingDate: today,
-          eVerified: true,
-        }),
-      });
-
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(json.error || "Failed to record e-filing");
-      }
-
-      toast.success(`Filing recorded with Acknowledgement ARN: ${cleanAck}`);
-      setAckInput("");
-      await loadWorkflowData();
-      setSelectedCase((prev) =>
-        prev ? { ...prev, status: "Submitted", ackNumber: cleanAck, filingDate: today } : null
-      );
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update e-filing status");
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleToggleChecklistItem = async (taxCase: TaxCase, idx: number) => {
     const nextStatusOrder: ("Requested" | "Received" | "Missing")[] = ["Requested", "Received", "Missing"];
     const updatedDocs = taxCase.documents.map((d, i) => {
@@ -249,15 +231,16 @@ export function UnifiedCATaxFilingWorkflow() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: taxCase.id,
+          updatedAt: taxCase.updatedAt,
           documents: updatedDocs,
         }),
       });
-      if (!res.ok) throw new Error("Failed to update checklist");
-      setSelectedCase({ ...taxCase, documents: updatedDocs });
-      setCases((prev) => prev.map((c) => (c.id === taxCase.id ? { ...c, documents: updatedDocs } : c)));
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Failed to update checklist.');
+      await loadWorkflowData();
       toast.success("Checklist item updated.");
-    } catch {
-      toast.error("Could not persist checklist change");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not update the checklist.');
     }
   };
 
@@ -349,7 +332,6 @@ export function UnifiedCATaxFilingWorkflow() {
                         <Button
                           size="sm"
                           onClick={() => {
-                            setAckInput(c.ackNumber || "");
                             setSelectedCase(c);
                           }}
                           className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg"
@@ -424,35 +406,15 @@ export function UnifiedCATaxFilingWorkflow() {
                   <Button
                     onClick={() => {
                       downloadItrVReceipt(selectedCase);
-                      toast.success("ITR-V receipt downloaded.");
+                      toast.success("Return summary downloaded.");
                     }}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 rounded-xl"
                   >
-                    <Download className="w-4 h-4 mr-1.5" /> Download ITR-V Receipt
+                    <Download className="w-4 h-4 mr-1.5" /> Download Return Summary
                   </Button>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <div className="text-xs text-gray-400">
-                    Enter the Income Tax Portal Acknowledgement Number (ARN) after submitting on e-Filing 2.0 to lock this return:
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={ackInput}
-                      onChange={(e) => setAckInput(e.target.value)}
-                      placeholder="Optional ARN (auto-generated if omitted)"
-                      className="flex-1 bg-[#18181b] border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
-                    />
-                    <Button
-                      disabled={saving}
-                      onClick={() => handleConfirmEFiling(selectedCase)}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 rounded-xl"
-                    >
-                      <Send className="w-4 h-4 mr-1.5" /> {saving ? "Saving..." : "Record E-Filing"}
-                    </Button>
-                  </div>
-                </div>
+                <PractitionerReturnActions filing={selectedCase} refresh={loadWorkflowData} />
               )}
             </div>
           </div>

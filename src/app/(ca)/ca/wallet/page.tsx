@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Wallet,
@@ -65,6 +66,8 @@ export default function CAWalletPage() {
       setLoading(false);
     }
   }, [selectedBankId]);
+
+  useWorkspaceRefresh(["payments"], loadWallet);
 
   useEffect(() => {
     loadWallet();

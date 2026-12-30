@@ -8,6 +8,11 @@ import { Resend } from 'resend';
 import * as otpauth from 'otpauth';
 import QRCode from 'qrcode';
 
+function escapeEmailText(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
 // Lazy Resend client getter
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -84,25 +89,18 @@ export async function sendVerificationEmail(
   verificationLink: string
 ): Promise<boolean> {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      console.log(`[Simulated Email] Verification link for ${email}: ${verificationLink}`);
-      return true;
-    }
-
     const resend = getResendClient();
-    if (!resend) {
-      console.log(`[Simulated Email] Verification link for ${email}: ${verificationLink}`);
-      return true;
-    }
+    const from = process.env.RESEND_FROM_EMAIL;
+    if (!resend || !from) return false;
     const response = await resend.emails.send({
-      from: 'Taxmate <noreply@taxmate.in>',
+      from,
       to: email,
       subject: 'Verify your email - Taxmate',
       html: `
-        <h2>Welcome to Taxmate, ${name}!</h2>
+        <h2>Welcome to Taxmate, ${escapeEmailText(name)}!</h2>
         <p>Please verify your email to activate your account.</p>
         <p>
-          <a href="${verificationLink}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="${escapeEmailText(verificationLink)}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Verify Email
           </a>
         </p>
@@ -110,9 +108,8 @@ export async function sendVerificationEmail(
       `,
     });
 
-    return response.error === null;
-  } catch (error) {
-    console.error('Failed to send verification email:', error);
+    return !response.error && !!response.data?.id;
+  } catch {
     return false;
   }
 }
@@ -126,26 +123,19 @@ export async function sendPasswordResetEmail(
   resetLink: string
 ): Promise<boolean> {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      console.log(`[Simulated Email] Password reset link for ${email}: ${resetLink}`);
-      return true;
-    }
-
     const resend = getResendClient();
-    if (!resend) {
-      console.log(`[Simulated Email] Password reset link for ${email}: ${resetLink}`);
-      return true;
-    }
+    const from = process.env.RESEND_FROM_EMAIL;
+    if (!resend || !from) return false;
     const response = await resend.emails.send({
-      from: 'Taxmate <noreply@taxmate.in>',
+      from,
       to: email,
       subject: 'Reset your password - Taxmate',
       html: `
         <h2>Reset your password</h2>
-        <p>Hi ${name},</p>
+        <p>Hi ${escapeEmailText(name)},</p>
         <p>We received a request to reset your password. Click the link below to create a new password.</p>
         <p>
-          <a href="${resetLink}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="${escapeEmailText(resetLink)}" style="background-color: #059669; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Reset Password
           </a>
         </p>
@@ -153,9 +143,8 @@ export async function sendPasswordResetEmail(
       `,
     });
 
-    return response.error === null;
-  } catch (error) {
-    console.error('Failed to send password reset email:', error);
+    return !response.error && !!response.data?.id;
+  } catch {
     return false;
   }
 }
@@ -169,32 +158,24 @@ export async function sendOTPEmail(
   otp: string
 ): Promise<boolean> {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      console.log(`[Simulated OTP Email] OTP for ${email}: ${otp}`);
-      return true;
-    }
-
     const resend = getResendClient();
-    if (!resend) {
-      console.log(`[Simulated OTP Email] OTP for ${email}: ${otp}`);
-      return true;
-    }
+    const from = process.env.RESEND_FROM_EMAIL;
+    if (!resend || !from) return false;
     const response = await resend.emails.send({
-      from: 'Taxmate <noreply@taxmate.in>',
+      from,
       to: email,
       subject: 'Your verification code - Taxmate',
       html: `
         <h2>Verification Code</h2>
-        <p>Hi ${name},</p>
+        <p>Hi ${escapeEmailText(name)},</p>
         <p>Your verification code is:</p>
-        <h3 style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #059669;">${otp}</h3>
+        <h3 style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #059669;">${escapeEmailText(otp)}</h3>
         <p style="color: #666; font-size: 12px;">This code expires in 10 minutes.</p>
       `,
     });
 
-    return response.error === null;
-  } catch (error) {
-    console.error('Failed to send OTP email:', error);
+    return !response.error && !!response.data?.id;
+  } catch {
     return false;
   }
 }

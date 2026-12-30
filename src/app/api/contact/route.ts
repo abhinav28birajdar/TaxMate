@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     const resendKey = process.env.RESEND_API_KEY;
     const supportEmail = process.env.SUPPORT_INBOX_EMAIL || process.env.RESEND_FROM_EMAIL;
     if (
-      resendKey &&
+      resendKey && process.env.RESEND_FROM_EMAIL &&
       supportEmail &&
       !resendKey.includes('placeholder') &&
       !resendKey.includes('mock')
@@ -76,14 +76,15 @@ export async function POST(request: NextRequest) {
       try {
         const { Resend } = await import('resend');
         const resend = new Resend(resendKey);
-        await resend.emails.send({
-          from: process.env.RESEND_FROM_EMAIL || 'TaxMate <noreply@taxmate.in>',
+        const result = await resend.emails.send({
+          from: process.env.RESEND_FROM_EMAIL,
           to: supportEmail,
           subject: `[TaxMate ${parsed.data.inquiryType.toUpperCase()}] ${parsed.data.subject || parsed.data.name}`,
           text: `From: ${parsed.data.name} (${parsed.data.email})\nPhone: ${parsed.data.phone || 'N/A'}\nCompany: ${parsed.data.company || 'N/A'}\nTeam Size: ${parsed.data.teamSize || 'N/A'}\n\n${parsed.data.message}`,
         });
-      } catch (emailErr) {
-        console.warn('Contact notification email skipped:', emailErr);
+        if (result.error) console.warn('Contact notification rejected by provider.');
+      } catch {
+        console.warn('Contact notification unavailable.');
       }
     }
 

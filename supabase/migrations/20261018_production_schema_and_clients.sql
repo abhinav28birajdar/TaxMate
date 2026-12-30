@@ -1,3 +1,5 @@
+BEGIN;
+
 -- ============================================================================
 -- TaxMate Production Migration: Unified Clients, Tags, Compliance & Profiles
 -- Migration: 20261018_production_schema_and_clients.sql
@@ -56,29 +58,15 @@ CREATE INDEX IF NOT EXISTS idx_clients_status ON public.clients(status);
 
 ALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;
 
--- Clients RLS Policies
+-- Client contact data is scoped to the client or assigned practitioner.
+-- Application mutations pass through authenticated server routes.
+REVOKE ALL ON public.clients FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON public.clients TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.clients TO service_role;
 DROP POLICY IF EXISTS clients_ca_access ON public.clients;
-CREATE POLICY clients_ca_access ON public.clients
-  FOR ALL
-  USING (
-    auth.uid() = assigned_ca_id
-    OR auth.uid() = portal_user_id
-    OR auth.role() = 'service_role'
-    OR public.is_admin_user()
-    OR EXISTS (
-      SELECT 1 FROM public.ca_firm_members
-      WHERE user_id = auth.uid() AND firm_id = clients.organization_id
-    )
-  )
-  WITH CHECK (
-    auth.uid() = assigned_ca_id
-    OR auth.role() = 'service_role'
-    OR public.is_admin_user()
-    OR EXISTS (
-      SELECT 1 FROM public.ca_firm_members
-      WHERE user_id = auth.uid() AND firm_id = clients.organization_id
-    )
-  );
+DROP POLICY IF EXISTS clients_owner_read ON public.clients;
+CREATE POLICY clients_owner_read ON public.clients FOR SELECT TO authenticated
+USING (assigned_ca_id = (SELECT auth.uid()) OR portal_user_id = (SELECT auth.uid()));
 
 -- 3. Tags Table
 CREATE TABLE IF NOT EXISTS public.tags (
@@ -96,11 +84,11 @@ CREATE INDEX IF NOT EXISTS idx_tags_type ON public.tags(type);
 
 ALTER TABLE public.tags ENABLE ROW LEVEL SECURITY;
 
+-- Tags are provisioned through the server. Legacy authenticated users cannot list
+-- or write tags belonging to other firms.
 DROP POLICY IF EXISTS tags_all_access ON public.tags;
-CREATE POLICY tags_all_access ON public.tags
-  FOR ALL
-  USING (auth.role() = 'authenticated' OR auth.role() = 'service_role')
-  WITH CHECK (auth.role() = 'authenticated' OR auth.role() = 'service_role');
+REVOKE ALL ON public.tags FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.tags TO service_role;
 
 -- 4. Compliance Deadlines Table
 CREATE TABLE IF NOT EXISTS public.compliance_deadlines (
@@ -120,16 +108,13 @@ CREATE INDEX IF NOT EXISTS idx_compliance_deadlines_active ON public.compliance_
 
 ALTER TABLE public.compliance_deadlines ENABLE ROW LEVEL SECURITY;
 
+-- The production-alignment migration adds tenant ownership columns and policies.
+-- Until then only the server accesses this prerequisite table.
 DROP POLICY IF EXISTS compliance_deadlines_read ON public.compliance_deadlines;
-CREATE POLICY compliance_deadlines_read ON public.compliance_deadlines
-  FOR SELECT
-  USING (TRUE);
-
 DROP POLICY IF EXISTS compliance_deadlines_write ON public.compliance_deadlines;
-CREATE POLICY compliance_deadlines_write ON public.compliance_deadlines
-  FOR ALL
-  USING (public.is_admin_user() OR auth.role() = 'service_role')
-  WITH CHECK (public.is_admin_user() OR auth.role() = 'service_role');
+REVOKE ALL ON public.compliance_deadlines FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.compliance_deadlines TO service_role;
+GRANT SELECT ON public.compliance_deadlines TO authenticated;
 
 -- 5. Add clients and tags to realtime publication
 DO $$
@@ -149,3 +134,5 @@ BEGIN
   END IF;
 END;
 $$;
+
+COMMIT;

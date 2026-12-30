@@ -190,7 +190,7 @@ BEGIN
   -- Strict role allowlist: never allow self-signup to claim SUPER_ADMIN/ADMIN via user_metadata
   IF raw_app_role IN ('SUPER_ADMIN', 'ADMIN') THEN
     extracted_role := 'SUPER_ADMIN'::user_role;
-  ELSIF raw_app_role = 'STAFF' OR (raw_user_role = 'STAFF' AND NEW.raw_user_meta_data->>'organization_id' IS NOT NULL) THEN
+  ELSIF raw_app_role = 'STAFF' THEN
     extracted_role := 'STAFF'::user_role;
   ELSIF raw_app_role = 'CA' OR raw_user_role = 'CA' THEN
     extracted_role := 'CA'::user_role;
@@ -199,8 +199,8 @@ BEGIN
   END IF;
 
   BEGIN
-    IF NULLIF(NEW.raw_user_meta_data->>'organization_id', '') IS NOT NULL THEN
-      extracted_org_id := (NEW.raw_user_meta_data->>'organization_id')::UUID;
+    IF NULLIF(NEW.raw_app_meta_data->>'organization_id', '') IS NOT NULL THEN
+      extracted_org_id := (NEW.raw_app_meta_data->>'organization_id')::UUID;
     ELSIF extracted_role = 'CA'::user_role THEN
       extracted_org_id := uuid_generate_v4();
     END IF;
@@ -296,10 +296,7 @@ SELECT
   p.organization_id,
   p.metadata
 FROM public.profiles p
-ON CONFLICT (id) DO UPDATE
-SET
-  organization_id = COALESCE(public.users.organization_id, EXCLUDED.organization_id),
-  name = COALESCE(NULLIF(public.users.name, ''), EXCLUDED.name);
+ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================================
 -- 4. DROP STRICT client_id -> users(id) FOREIGN KEYS

@@ -65,6 +65,7 @@ export function UnifiedSettingsWorkspace() {
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [managedSessions, setManagedSessions] = useState(false);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
 
   // Privacy / Notifications / Chat / Preferences fields
@@ -125,6 +126,7 @@ export function UnifiedSettingsWorkspace() {
 
         if (sessRes.ok) {
           const sessJson = await sessRes.json().catch(() => ({}));
+          setManagedSessions(sessJson.data?.provider === 'supabase');
           setSessions(sessJson.data?.sessions || []);
         }
 
@@ -223,11 +225,11 @@ export function UnifiedSettingsWorkspace() {
       const res = await fetch("/api/v1/auth/sessions", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId }),
+        body: JSON.stringify(managedSessions ? { scope: "others" } : { sessionId }),
       });
       if (!res.ok) throw new Error("Failed to revoke session");
       setSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      toast.success("Session revoked.");
+      toast.success(managedSessions ? "Signed out other devices." : "Session revoked.");
     } catch (err: any) {
       toast.error(err.message || "Could not revoke session");
     }
@@ -478,7 +480,13 @@ export function UnifiedSettingsWorkspace() {
               </label>
             </div>
 
-            <div className="space-y-3 text-xs">
+            {managedSessions ? (
+              <div className="space-y-3 rounded-xl border border-emerald-500/20 p-5">
+                <h3 className="font-semibold">Your devices</h3>
+                <p className="text-sm text-gray-400">Keep this browser signed in and revoke other sessions. Existing access tokens can work until they expire.</p>
+                <Button variant="outline" onClick={() => handleRevokeSession("others")}>Sign out other devices</Button>
+              </div>
+            ) : <div className="space-y-3 text-xs">
               <h3 className="text-sm font-semibold text-white">Active Login Sessions ({sessions.length})</h3>
               {sessions.length === 0 ? (
                 <p className="text-gray-400 text-[11px]">No secondary active sessions recorded.</p>
@@ -502,7 +510,7 @@ export function UnifiedSettingsWorkspace() {
                   </div>
                 ))
               )}
-            </div>
+            </div>}
           </div>
         )}
 

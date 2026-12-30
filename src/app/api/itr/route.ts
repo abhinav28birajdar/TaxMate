@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getServiceClient } from '@/lib/backend/supabase';
 import {
   canAccessClientRecord,
@@ -34,6 +35,15 @@ const STATUS_MAP: Record<string, string> = {
   'cancelled': 'CANCELLED',
 };
 
+const ITR_TYPES = ['ITR_1', 'ITR_2', 'ITR_3', 'ITR_4', 'OTHER'];
+const DRAFT_STATUSES = ['NOT_STARTED', 'DOCUMENT_COLLECTION', 'IN_PROGRESS', 'UNDER_REVIEW'];
+const MONEY_FIELDS = ['grossIncome', 'taxableIncome', 'taxAmount', 'refundAmount', 'prepaidTaxes'];
+
+function validAmounts(body: Record<string, unknown>) {
+  return MONEY_FIELDS.every((field) => body[field] === undefined ||
+    (typeof body[field] === 'number' && Number.isFinite(body[field]) && body[field] >= 0 && body[field] < 1e13));
+}
+
 function normalizeFilingType(input?: string): string {
   const normalized = String(input || 'ITR_2').toUpperCase().replace(/-/g, '_');
   return VALID_FILING_TYPES.has(normalized) ? normalized : 'OTHER';
@@ -62,10 +72,13 @@ function formatItrRecord(item: any) {
     taxpayerName: item.metadata?.taxpayer_name || '',
     caName: item.metadata?.ca_name || '',
     computation: item.metadata?.computation || null,
-    eVerified: Boolean(item.metadata?.e_verified || item.status === 'ACKNOWLEDGED' || item.status === 'COMPLETED' || item.status === 'SUBMITTED'),
+    eVerified: item.metadata?.e_verified === true,
     acknowledgeNumber: item.acknowledgment_number || item.metadata?.acknowledge_number || '',
     documents: item.metadata?.documents || item.documents_collected || [],
     updatedAt: item.updated_at,
+    reviewNote: item.review_note || null,
+    clientApprovedAt: item.client_approved_at || null,
+    selfFiled: item.metadata?.self_filed === true || item.ca_id === item.client_id,
   };
 }
 
@@ -81,12 +94,18 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const requestedCaId = searchParams.get('caId');
     const requestedClientId = searchParams.get('clientId');
+    const filingId = searchParams.get('id');
+    if (filingId && !z.string().uuid().safeParse(filingId).success) {
+      return NextResponse.json({ error: 'Invalid return ID' }, { status: 400 });
+    }
 
     let query = supabase
       .from('tax_filings')
       .select('*')
-      .in('filing_type', ['ITR_1', 'ITR_2', 'ITR_3', 'ITR_4', 'OTHER'])
+      .in('filing_type', ITR_TYPES)
       .order('created_at', { ascending: false });
+
+    if (filingId) query = query.eq('id', filingId);
 
     if (requestedClientId) {
       const allowed = await canAccessClientRecord(auth, requestedClientId);
@@ -108,8 +127,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const { data, error } = await query;
+    const { data, error } = await query.limit(100);
     if (error) throw error;
+    if (filingId && !data?.length) return NextResponse.json({ error: 'Return not found' }, { status: 404 });
 
     return NextResponse.json({ success: true, data: (data || []).map(formatItrRecord) });
   } catch (error) {
@@ -129,7 +149,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || !validAmounts(body) || body.filingDate || body.acknowledgeNumber || body.eVerified) {
+      return NextResponse.json({ error: 'Provide valid draft amounts and details' }, { status: 400 });
+    }
     const targetClientId = body.clientId || body.client_id || auth.userId;
     const allowed = await canAccessClientRecord(auth, targetClientId);
     if (!allowed) {
@@ -138,38 +161,16 @@ export async function POST(request: NextRequest) {
 
     const supabase = getServiceClient();
 
-    // Resolve non-null ca_id required by schema
-    let resolvedCaId: string = auth.isCAOrStaff
-      ? (auth.isAdmin && body.caId ? body.caId : auth.userId)
-      : (body.caId || '');
-
-    if (!resolvedCaId) {
-      const { data: rel } = await supabase
-        .from('ca_client_relationships')
-        .select('ca_id')
-        .eq('client_id', auth.userId)
-        .in('status', ['accepted', 'active'])
-        .limit(1)
-        .maybeSingle();
-
-      if (rel?.ca_id) {
-        resolvedCaId = rel.ca_id;
-      } else {
-        const { data: clientRow } = await supabase
-          .from('clients')
-          .select('assigned_ca_id')
-          .or(`id.eq.${targetClientId},portal_user_id.eq.${auth.userId}`)
-          .limit(1)
-          .maybeSingle();
-        resolvedCaId = clientRow?.assigned_ca_id || auth.userId;
-      }
-    }
+    const resolvedCaId = auth.isAdmin && body.caId ? body.caId : auth.userId;
 
     const dbStatus = body.status
-      ? STATUS_MAP[String(body.status).toLowerCase()] || 'IN_PROGRESS'
+      ? STATUS_MAP[String(body.status).toLowerCase()]
       : 'IN_PROGRESS';
 
     const filingTypeEnum = normalizeFilingType(body.itrType || body.filingType);
+    if (!DRAFT_STATUSES.includes(dbStatus) || !ITR_TYPES.includes(filingTypeEnum)) {
+      return NextResponse.json({ error: 'New ITR records must start as drafts' }, { status: 400 });
+    }
 
     const { data, error } = await supabase
       .from('tax_filings')
@@ -229,36 +230,53 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { id } = body;
-    if (!id) {
-      return NextResponse.json({ success: false, error: 'ITR filing ID is required' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    if (!body || !z.string().uuid().safeParse(body.id).success || !validAmounts(body)) {
+      return NextResponse.json({ success: false, error: 'Provide a valid ITR filing ID and amounts' }, { status: 400 });
     }
+    const { id } = body;
 
     const supabase = getServiceClient();
     const { data: existing, error: fetchError } = await supabase
       .from('tax_filings')
       .select('*')
       .eq('id', id)
+      .in('filing_type', ITR_TYPES)
       .maybeSingle();
 
     if (fetchError || !existing) {
       return NextResponse.json({ success: false, error: 'ITR filing not found' }, { status: 404 });
     }
 
-    const isOwner =
-      auth.isAdmin ||
-      existing.ca_id === auth.userId ||
-      (existing.client_id && (await canAccessClientRecord(auth, existing.client_id)));
+    const isPractitioner = auth.isAdmin || (auth.isCAOrStaff && existing.ca_id === auth.userId);
+    const isOwnDraft = auth.role === 'CLIENT' && existing.ca_id === auth.userId &&
+      await canAccessClientRecord(auth, existing.client_id);
 
-    if (!isOwner) {
+    if (!isPractitioner && !isOwnDraft) {
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
     const existingMeta = (existing.metadata && typeof existing.metadata === 'object') ? existing.metadata : {};
-    const dbStatus = body.status
-      ? STATUS_MAP[String(body.status).toLowerCase()] || String(body.status).toUpperCase().replace('-', '_')
-      : existing.status;
+    const dbStatus = body.status ? STATUS_MAP[String(body.status).toLowerCase()] : existing.status;
+    const filed = body.status !== undefined && dbStatus === 'SUBMITTED';
+    const editingDraft = DRAFT_STATUSES.includes(existing.status) || existing.status === 'CHANGES_REQUESTED';
+    if (body.updatedAt && body.updatedAt !== existing.updated_at) {
+      return NextResponse.json({ error: 'The return changed. Reload it before saving.' }, { status: 409 });
+    }
+    if (filed) {
+      if (!isPractitioner || existing.status !== 'CLIENT_APPROVED') {
+        return NextResponse.json({ error: 'Client approval is required before recording a filing.' }, { status: 409 });
+      }
+      if (!z.string().regex(/^\d{6,24}$/).safeParse(body.acknowledgeNumber).success || !z.string().date().safeParse(body.filingDate).success) {
+        return NextResponse.json({ error: 'Enter the acknowledgement number and filing date from the tax portal.' }, { status: 400 });
+      }
+      if (Object.keys(body).some((key) => !['id', 'updatedAt', 'status', 'filingDate', 'acknowledgeNumber'].includes(key))) {
+        return NextResponse.json({ error: 'Reopen review before changing an approved computation.' }, { status: 409 });
+      }
+    } else if (!editingDraft || (!DRAFT_STATUSES.includes(dbStatus) && dbStatus !== 'CHANGES_REQUESTED') ||
+      body.filingDate !== undefined || body.acknowledgeNumber !== undefined || body.eVerified !== undefined) {
+      return NextResponse.json({ error: 'Reopen the return before making changes, or use the review actions.' }, { status: 409 });
+    }
 
     const { data, error } = await supabase
       .from('tax_filings')
@@ -289,10 +307,12 @@ export async function PUT(request: NextRequest) {
         updated_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .eq('updated_at', existing.updated_at)
       .select()
-      .single();
+      .maybeSingle();
 
-    if (error || !data) throw error || new Error('Failed to update');
+    if (error) throw error;
+    if (!data) return NextResponse.json({ error: 'The return changed. Reload it before saving.' }, { status: 409 });
 
     return NextResponse.json({ success: true, data: formatItrRecord(data) });
   } catch (error) {

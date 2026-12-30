@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Star, ShieldCheck, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,8 @@ export default function CAReviewsPage() {
       setLoading(false);
     }
   }, []);
+
+  useWorkspaceRefresh(["reviews"], loadReviews);
 
   useEffect(() => {
     loadReviews();

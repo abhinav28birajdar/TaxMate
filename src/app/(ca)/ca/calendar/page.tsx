@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import { useMultipleRealtimeSubscriptions } from "@/hooks/use-realtime";
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -129,6 +130,8 @@ export default function CACalendarPage() {
   }, []);
 
   useMultipleRealtimeSubscriptions(["workspace_deadlines","appointments","tasks"].map(table => ({table, onInsert: () => void loadCalendar(), onUpdate: () => void loadCalendar(), onDelete: () => void loadCalendar()})));
+  useWorkspaceRefresh(["workspace_deadlines","appointments","tasks","clients"], loadCalendar);
+
   useEffect(() => {
     loadCalendar();
   }, [loadCalendar]);

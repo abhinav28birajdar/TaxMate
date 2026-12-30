@@ -1,5 +1,6 @@
 'use client';
 
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   CreditCard,
@@ -125,6 +126,8 @@ export default function CAPaymentsPage() {
       setLoading(false);
     }
   }, [selectedInvoiceId]);
+
+  useWorkspaceRefresh(["payments","invoices"], loadPayments);
 
   useEffect(() => {
     loadPayments();

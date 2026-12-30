@@ -48,6 +48,9 @@ const navigation = [
   { name: "Client Reviews", href: "/ca/reviews", icon: Star },
   { name: "Public CA Profile", href: "/ca/profile", icon: Star },
   { name: "Firm Settings", href: "/ca/settings", icon: Settings },
+  { name: "Accounting", href: "/ca/accounting", icon: BookOpen },
+  { name: "Tax Assistant", href: "/ca/ai-assistant", icon: Bot },
+  { name: "Notifications", href: "/ca/notifications", icon: Bell },
   { name: "Support Desk", href: "/ca/support", icon: HelpCircle },
 ];
 

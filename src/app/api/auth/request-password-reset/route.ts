@@ -18,6 +18,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!process.env.RESEND_FROM_EMAIL || !process.env.NEXT_PUBLIC_APP_URL ||
+      !process.env.RESEND_API_KEY || /mock|placeholder/i.test(process.env.RESEND_API_KEY)) {
+      return NextResponse.json({ success:false, error:'Password recovery email is unavailable.' }, {status:503});
+    }
     const normalizedEmail = validation.data.email.toLowerCase().trim();
     const supabase = getServiceClient();
 
@@ -32,7 +36,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: true,
-          message: 'If the email exists, a password reset link has been sent.',
+          message: 'If your account is eligible, check your inbox for recovery instructions.',
         },
         { status: 200 }
       );
@@ -69,14 +73,17 @@ export async function POST(request: NextRequest) {
     const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
     const emailSent = await sendPasswordResetEmail(user.email, user.name || 'User', resetLink);
 
-    if (emailSent) {
+    if (!emailSent) {
+      await supabase.from('verification_tokens').delete().eq('user_id', user.id).eq('token', tokenHash);
+      console.warn('Password recovery provider did not accept the message.');
+    } else {
       await createAuditLog(user.id, 'PASSWORD_RESET_REQUESTED', 'USER', user.id);
     }
 
     return NextResponse.json(
       {
         success: true,
-        message: 'If the email exists, a password reset link has been sent.',
+        message: 'If your account is eligible, check your inbox for recovery instructions.',
       },
       { status: 200 }
     );
