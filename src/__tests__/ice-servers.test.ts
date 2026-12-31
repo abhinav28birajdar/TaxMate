@@ -45,7 +45,7 @@ test('rotation reuses the exact active label and returns only TURN credentials',
     return Response.json({data:[
       {label:'different',expired:false,apiKey:'wrong'},
       {label,expired:true,apiKey:'expired'},
-      {label,expired:false,apiKey:'active'},
+      {label,apiKey:'active'},
     ]});
   }).mockResolvedValueOnce(Response.json([{urls:'turns:global.relay.metered.ca:443',username:'user',credential:'temporary'}]));
   const servers = await getIceServers(Date.now()+1000);
