@@ -165,7 +165,7 @@ export default function ClientCADetailPage() {
           <div>
             <span className="text-slate-400 text-xs block">Rating</span>
             <span className="font-bold text-emerald-400 flex items-center gap-1">
-              <Star className="w-4 h-4 fill-emerald-400" /> {ca.rating} ({ca.reviewsCount} reviews)
+              <Star className="w-4 h-4 fill-emerald-400" /> {ca.rating || 'New'} ({ca.reviewsCount} reviews)
             </span>
           </div>
           <div>
@@ -200,7 +200,7 @@ export default function ClientCADetailPage() {
                     <p className="text-sm font-medium text-slate-100">{srv.name}</p>
                     <p className="text-xs text-slate-500">Turnaround: {srv.tat}</p>
                   </div>
-                  <span className="text-sm font-bold text-emerald-400">{srv.price}</span>
+                  <span className="text-sm font-bold text-emerald-400">₹{Number(srv.price).toLocaleString('en-IN')}</span>
                 </div>
               ))}
             </div>

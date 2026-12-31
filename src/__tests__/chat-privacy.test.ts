@@ -16,8 +16,8 @@ test('keeps deadlines, workspace summaries and the API key out of model input', 
     for (const method of ['select','eq','order','limit','insert','single','maybeSingle']) query[method] = () => query;
     query.returns = jest.fn()
       .mockResolvedValueOnce({data:null})
-      .mockResolvedValueOnce({data:[]})
-      .mockResolvedValueOnce({data:{source:'gemini', reply:'Test reply'}});
+      .mockResolvedValueOnce({data:{source:'gemini', reply:'Test reply'}})
+      .mockResolvedValue({data:null});
     (getServiceClient as jest.Mock).mockReturnValue({ from: () => query });
     const send = jest.fn().mockResolvedValue({ ok: true, json: async () => ({
       candidates: [{ content: { parts: [{ text: 'Test reply' }] } }],
@@ -28,6 +28,13 @@ test('keeps deadlines, workspace summaries and the API key out of model input', 
         history: [{ role: 'assistant', content: 'private summary' }] }),
     }));
     expect((await response.json()).source).toBe('gemini');
+    for (const message of ['My PAN is ABCDE1234Z', 'Contact me at sample@example.org', 'Check 1234 5678 9123']) {
+      const denied = await POST(new NextRequest('https://taxmate.example/api/ai/chat', {
+        method: 'POST', body: JSON.stringify({ message }),
+      }));
+      expect(denied.status).toBe(400);
+    }
+    expect(send).toHaveBeenCalledTimes(1);
     const [url, options] = send.mock.calls[0];
     expect(url).not.toContain('synthetic-test-value');
     expect(options.body).toContain('Test question');

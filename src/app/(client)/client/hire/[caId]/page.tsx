@@ -31,6 +31,8 @@ export default function HireCAPage() {
 
   useEffect(() => {
     if (!caId) return;
+    const title = new URLSearchParams(window.location.search).get('service');
+    if (title) setFormData(current => ({...current,title:title.slice(0,150)}));
     (async () => {
       try {
         setLoadingCa(true);

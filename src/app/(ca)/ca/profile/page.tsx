@@ -40,7 +40,7 @@ interface CAProfileState {
   languages: string[];
   hourlyRate: number;
   consultationFee: number;
-  verified: boolean;
+  id: string; publicProfile: boolean; verified: boolean;
   recentReviews: Array<{
     id: string;
     client: string;
@@ -65,7 +65,7 @@ export default function CAProfilePage() {
       const p = json.profile;
       const locationParts = [p.city, p.state].filter(Boolean);
       setCaData({
-        name: p.name,
+        id:p.id, publicProfile:Boolean(p.publicProfile), name: p.name,
         membershipNo: p.membershipNo || 'Pending ICAI',
         designation: p.designation || 'CA',
         email: p.email,
@@ -74,7 +74,7 @@ export default function CAProfilePage() {
         experienceYears: Number(p.experienceYears || 0),
         firmName: p.firmName || 'Independent CA Practice',
         bio: p.bio || 'No biography added yet. Update your practice summary in Edit Profile.',
-        rating: Number(p.rating || 4.8),
+        rating: Number(p.rating || 0),
         reviewCount: Number(p.reviewCount || 0),
         clientsServed: Number(p.clientsServed || 0),
         specializations: p.specializations || [],
@@ -141,13 +141,14 @@ export default function CAProfilePage() {
                   Experience
                 </span>
                 <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <Star className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" /> {caData.rating} (
+                  <Star className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" /> {caData.rating || 'New'} (
                   {caData.reviewCount} reviews)
                 </span>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-3 self-end sm:self-auto">
+            {caData.publicProfile ? <Link className="text-sm font-semibold text-emerald-500" href={'/ca/'+caData.id}>View directory profile</Link> : <span className="text-sm text-muted-foreground">Private · Edit to list your practice</span>}
             <Link href="/ca/edit-profile">
               <Button className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold gap-2">
                 <Edit className="w-4 h-4" /> Edit Profile

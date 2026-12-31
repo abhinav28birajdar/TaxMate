@@ -4,6 +4,12 @@ A shared workspace for chartered accountants and clients. Manage practice work, 
 
 [Open TaxMate](https://taxmateone.vercel.app/) · [For chartered accountants](https://taxmateone.vercel.app/for-chartered-accountants) · [For individuals](https://taxmateone.vercel.app/for-individuals) · [Security](https://taxmateone.vercel.app/security)
 
+## Find a CA
+
+Search [published practices](https://taxmateone.vercel.app/find-ca) by name, firm, language, location or service. Try combining terms like **Pune GST**. Clients can open a profile, send a request and check its status in the client workspace. Only approved practices show an approval badge.
+
+CAs can open **Public CA Profile → Edit Profile**, check **List my practice in Find a CA** and save. Switch it off to remove the public listing. Linked clients retain access to their existing practice.
+
 ## Watch the looping walkthrough
 
 [![Watch the TaxMate screen recording, from a CA’s task board to the client invoice](docs/media/taxmate-tour.gif)](https://taxmateone.vercel.app/tour)
@@ -27,6 +33,10 @@ The recording uses two temporary accounts and sample records. On-screen captions
 [![Six TaxMate screenshots in browser frames showing the client directory, task board, fee editor, client tasks, return review and invoice details](docs/media/workspace-grid.png)](docs/media/workspace-grid.png)
 
 [Open the full-resolution grid](docs/media/workspace-grid.png)
+
+## Production and source mirror
+
+Vercel deploys production from `master`. The `main` branch is a source snapshot. Git deployments for `main` are disabled in [vercel.json](vercel.json). Copy only reviewed commits from master with a fast-forward push. Neither branch contains production data or environment secrets.
 
 ## Run locally
 
@@ -54,9 +64,10 @@ Check the project reference and existing history before using [the migration dir
 
 | Feature | Configuration |
 | --- | --- |
-| Video consultations | Both parties need a confirmed appointment, browser media permissions and a secure origin. For temporary relay credentials choose one of Metered (`METERED_APP`, `METERED_SECRET_KEY`), Cloudflare (`TURN_KEY_ID`, `TURN_KEY_API_TOKEN`) or coturn (`TURN_URLS`, `TURN_SHARED_SECRET`). |
+| Video consultations | Both parties need a confirmed appointment, browser media permissions and a secure origin. For temporary relay credentials choose one of Metered (`METERED_APP`, `METERED_SECRET_KEY`, `CRON_SECRET` for daily rotation), Cloudflare (`TURN_KEY_ID`, `TURN_KEY_API_TOKEN`) or coturn (`TURN_URLS`, `TURN_SHARED_SECRET`). |
 | Email | Verify a sender domain in Resend. Configure `RESEND_FROM_EMAIL` and `RESEND_API_KEY` for app mail. Set up custom SMTP separately in Supabase Auth. [The SMTP utility](scripts/configure-smtp.mjs) targets the existing hosted project and only writes with `--apply`. |
-| Document review | Set `GEMINI_API_KEY` on the server. Extraction requires explicit approval to process a document. Compare results with the original and review before filing. |
+| General questions | Set `GEMINI_API_KEY` on the server. Use only non-sensitive questions. Workspace summaries stay separate. |
+| Document review | Configure a separate `GEMINI_DOCUMENT_API_KEY` only with appropriate processing terms. Extraction requires explicit approval to process a document. Compare results with the original and review before filing. |
 | Payments | Test mode and a displayed payment method do not establish settlement. Confirm provider onboarding, signed webhook delivery and reconciliation before enabling real collections. |
 
 Keep server keys, tokens, backup files and tax records out of Git and browser bundles. Redeploy when changing production environment variables.

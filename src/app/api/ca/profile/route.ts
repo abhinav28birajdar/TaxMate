@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       await Promise.all([
         supabase
           .from('users')
-          .select('id, name, email, phone, avatar_url, role, verified')
+          .select('id, name, email, phone, avatar_url, role')
           .eq('id', auth.userId)
           .maybeSingle(),
         supabase
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
               reviews.length
             ).toFixed(1)
           )
-        : 4.8;
+        : 0;
 
     return NextResponse.json({
       success: true,
@@ -66,23 +66,24 @@ export async function GET(request: NextRequest) {
         email: user?.email || auth.email || '',
         phone: user?.phone || '',
         avatarUrl: user?.avatar_url || null,
-        verified: Boolean(user?.verified || caProfile?.status === 'APPROVED'),
+        verified: caProfile?.status === 'APPROVED',
+        publicProfile: Boolean(caProfile?.public_profile),
         membershipNo: caProfile?.icai_membership_number || '',
-        designation: caProfile?.designation || 'FCA',
+        designation: caProfile?.designation || 'Chartered Accountant',
         firmName: caProfile?.firm_name || '',
         bio: caProfile?.bio || '',
         city: caProfile?.city || '',
         state: caProfile?.state || '',
         officeAddress: caProfile?.office_address || '',
         experienceYears: Number(caProfile?.years_of_experience || 0),
-        consultationFee: Number(caProfile?.consultation_fee || 1500),
-        hourlyRate: Number(caProfile?.hourly_rate || 2500),
+        consultationFee: Number(caProfile?.consultation_fee ?? 1500),
+        hourlyRate: Number(caProfile?.hourly_rate ?? 2500),
         specializations: Array.isArray(caProfile?.specializations)
           ? caProfile.specializations
-          : ['Income Tax', 'GST Compliance'],
+          : [],
         languages: Array.isArray(caProfile?.languages)
           ? caProfile.languages
-          : ['English', 'Hindi'],
+          : [],
         clientsServed: clientsCount || 0,
         rating: avgRating,
         reviewCount: reviews?.length || 0,
@@ -116,7 +117,7 @@ export async function PATCH(request: NextRequest) {
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    if (!auth.isCAOrStaff) {
+    if (auth.role !== 'CA') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -131,7 +132,8 @@ export async function PATCH(request: NextRequest) {
       userUpdates.phone = body.phone.trim();
     }
     if (Object.keys(userUpdates).length > 1) {
-      await supabase.from('users').update(userUpdates).eq('id', auth.userId);
+      const update = await supabase.from('users').update(userUpdates).eq('id', auth.userId);
+      if (update.error) throw update.error;
       await supabase
         .from('profiles')
         .update({
@@ -161,7 +163,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data: existingProfile } = await supabase
       .from('ca_profiles')
-      .select('id')
+      .select('id, status, icai_membership_number')
       .eq('user_id', auth.userId)
       .maybeSingle();
 
@@ -169,8 +171,12 @@ export async function PATCH(request: NextRequest) {
       user_id: auth.userId,
       updated_at: new Date().toISOString(),
     };
+    if (typeof body.publicProfile === 'boolean') caPayload.public_profile = body.publicProfile;
     if (body.firmName !== undefined) caPayload.firm_name = String(body.firmName || '').trim();
-    if (body.membershipNo !== undefined) caPayload.icai_membership_number = String(body.membershipNo || '').trim();
+    if (body.membershipNo?.trim() && body.membershipNo.trim() !== existingProfile?.icai_membership_number) {
+      caPayload.icai_membership_number = body.membershipNo.trim();
+      if (existingProfile?.status === 'APPROVED') caPayload.status = 'PENDING';
+    }
     if (body.designation !== undefined) caPayload.designation = String(body.designation || '').trim();
     if (body.bio !== undefined) caPayload.bio = String(body.bio || '').trim();
     if (body.city !== undefined) caPayload.city = String(body.city || '').trim();
@@ -196,7 +202,7 @@ export async function PATCH(request: NextRequest) {
       if (error) throw error;
     } else {
       const { error } = await supabase.from('ca_profiles').insert({
-        icai_membership_number: body.membershipNo || `ICAI-${auth.userId.slice(0, 6).toUpperCase()}`,
+        public_profile: false,
         ...caPayload,
       });
       if (error) throw error;

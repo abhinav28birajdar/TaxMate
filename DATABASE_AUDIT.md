@@ -1,3 +1,11 @@
+## TaxMate 3.0 release
+
+Production runs from master. The main branch is a source snapshot with Git deployments disabled. The hosted migration history was checked after the previous release. The new directory uses existing profile visibility and approval fields. No schema change is required for this update.
+
+The free Metered trial passed a two-browser, relay-only consultation with synthetic media. Set CRON_SECRET for the daily relay rotation and monitor the trial traffic limit. General Gemini questions use a server key separate from document processing. Production email requires a verified Resend domain and separate Supabase SMTP setup. Live settlement and third-party filings remain unverified.
+
+## Historical notes
+
 ## Portal and database readiness
 
 Signed-out route tests cover CA, client and admin paths, plus legacy link redirects. Run `node scripts/test-routes.mjs https://taxmateone.vercel.app` against a released build. The script checks public HTML and refuses a successful response for signed-out dashboard routes or POSTs to the billing and AI endpoints.

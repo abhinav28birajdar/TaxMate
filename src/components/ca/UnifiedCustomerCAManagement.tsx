@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { matchesPractitioner } from "@/lib/directory";
 import {
   Users,
   Search,
@@ -28,7 +29,7 @@ export interface CAProfile {
   id: string;
   name: string;
   firm: string;
-  membershipNo: string;
+  verified: boolean; languages: string[]; membershipNo: string;
   experience: string;
   rating: number;
   reviewsCount: number;
@@ -131,9 +132,9 @@ export function UnifiedCustomerCAManagement({
   const [invitePhone, setInvitePhone] = useState("");
   const [inviteName, setInviteName] = useState("");
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const [casRes, reqsRes, propsRes, itrRes] = await Promise.all([
         fetch("/api/cas"),
         fetch("/api/ca-requests"),
@@ -142,15 +143,16 @@ export function UnifiedCustomerCAManagement({
       ]);
 
       let directory: CAProfile[] = [];
+      if (!casRes.ok) throw new Error("Unable to refresh the CA directory");
       if (casRes.ok) {
         const casJson = await casRes.json();
         directory = (casJson.cas || []).map((c: any) => ({
           id: c.id,
           name: c.name || "Chartered Accountant",
           firm: c.firm || "Independent Practice",
-          membershipNo: c.membershipNo || "ICAI Verified",
-          experience: c.experience || "Verified CA",
-          rating: Number(c.rating || 4.8),
+          verified: Boolean(c.verified), languages: c.languages || [], membershipNo: c.membershipNo || "Registered practice",
+          experience: c.experience || "Experience not listed",
+          rating: Number(c.rating || 0),
           reviewsCount: Number(c.reviewsCount || 0),
           location: c.location || "India",
           fee: c.fee || `₹${Number(c.consultationFee || 1500).toLocaleString("en-IN")} / session`,
@@ -158,7 +160,7 @@ export function UnifiedCustomerCAManagement({
           availability: c.availability || "Available Today",
           specializations: Array.isArray(c.specializations) ? c.specializations : ["ITR Filing", "GST"],
           qualifications: Array.isArray(c.qualifications) ? c.qualifications : ["Chartered Accountant"],
-          bio: c.bio || "Verified practicing Chartered Accountant on TaxMate.",
+          bio: c.bio || "No practice summary yet.",
           isAssigned: Boolean(c.isAssigned),
           services: Array.isArray(c.services) ? c.services : [],
           reviews: Array.isArray(c.reviews) ? c.reviews : [],
@@ -268,7 +270,10 @@ export function UnifiedCustomerCAManagement({
   }, []);
 
   useEffect(() => {
-    loadData();
+    void loadData();
+    const refresh = () => { if (!document.hidden) void loadData(true); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
   }, [loadData]);
 
   const availableCities = useMemo(() => {
@@ -290,15 +295,7 @@ export function UnifiedCustomerCAManagement({
     if (selectedCity !== "All" && !ca.location.toLowerCase().includes(selectedCity.toLowerCase())) {
       return false;
     }
-    if (searchQuery.trim() !== "") {
-      const q = searchQuery.toLowerCase();
-      return (
-        ca.name.toLowerCase().includes(q) ||
-        ca.firm.toLowerCase().includes(q) ||
-        ca.specializations.some((s) => s.toLowerCase().includes(q))
-      );
-    }
-    return true;
+    return matchesPractitioner(ca, searchQuery);
   });
 
   const handleSendHireProposal = async (e: React.FormEvent) => {
@@ -455,10 +452,10 @@ export function UnifiedCustomerCAManagement({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Users className="w-6 h-6 text-emerald-400" /> Chartered Accountant Management Hub
+            <Users className="w-6 h-6 text-emerald-400" /> Your CA directory
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Manage your dedicated CA engagement, browse ICAI-verified practitioners, request proposals, and track relationship history.
+            Find a practice, send a request and track your engagements.
           </p>
         </div>
 
@@ -521,7 +518,7 @@ export function UnifiedCustomerCAManagement({
                   <div className="space-y-1 max-w-md mx-auto">
                     <h2 className="text-lg font-bold text-white">No Chartered Accountant Assigned Yet</h2>
                     <p className="text-xs text-gray-400">
-                      Browse verified CAs in our directory to send a hiring proposal, or invite your existing personal CA to manage your documents and filings.
+                      Browse listed CAs in our directory to send a hiring proposal, or invite your existing personal CA to manage your documents and filings.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -555,7 +552,7 @@ export function UnifiedCustomerCAManagement({
                           <span className="text-xs text-gray-400 font-mono">{myCA.membershipNo}</span>
                         </div>
                         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                          {myCA.name} <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                          {myCA.name} {myCA.verified && <ShieldCheck className="w-5 h-5 text-emerald-400" />}
                         </h2>
                         <p className="text-xs text-gray-300">
                           {myCA.firm} • {myCA.location}
@@ -595,7 +592,7 @@ export function UnifiedCustomerCAManagement({
                     <div className="p-3 bg-[#18181b] rounded-xl border border-white/5">
                       <span className="text-gray-400">Rating</span>
                       <p className="font-bold text-amber-400 mt-0.5 flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-amber-400" /> {myCA.rating} ({myCA.reviewsCount} reviews)
+                        <Star className="w-3.5 h-3.5 fill-amber-400" /> {myCA.rating || "New"} ({myCA.reviewsCount} reviews)
                       </p>
                     </div>
                     <div className="p-3 bg-[#18181b] rounded-xl border border-white/5">
@@ -654,7 +651,7 @@ export function UnifiedCustomerCAManagement({
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                     <input
                       type="text"
-                      placeholder="Search by CA name, firm, practice area (GST, ITR, NRI, Audit)..."
+                      placeholder="Search by CA name, firm, city, practice area (GST, ITR, NRI, Audit)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full bg-[#18181b] border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"
@@ -693,7 +690,7 @@ export function UnifiedCustomerCAManagement({
 
               {filteredCAs.length === 0 ? (
                 <div className="p-12 text-center bg-[#111111] rounded-2xl border border-white/10 text-xs text-gray-400">
-                  No verified Chartered Accountants match your current filters.
+                  No listed CAs match your current filters.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -708,13 +705,13 @@ export function UnifiedCustomerCAManagement({
                             {ca.name.slice(0, 2).toUpperCase()}
                           </div>
                           <div className="flex items-center gap-1 text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                            <Star className="w-3.5 h-3.5 fill-amber-400" /> {ca.rating} ({ca.reviewsCount})
+                            <Star className="w-3.5 h-3.5 fill-amber-400" /> {ca.reviewsCount ? ca.rating + " (" + ca.reviewsCount + ")" : "New"}
                           </div>
                         </div>
 
                         <div>
                           <h3 className="font-bold text-white text-base flex items-center gap-1.5">
-                            {ca.name} <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                            {ca.name} {ca.verified && <ShieldCheck className="w-4 h-4 text-emerald-400" />}
                           </h3>
                           <p className="text-xs text-gray-400">{ca.firm}</p>
                           <span className="text-[10px] text-gray-500 font-mono">{ca.membershipNo}</span>
@@ -759,7 +756,7 @@ export function UnifiedCustomerCAManagement({
                             size="sm"
                             onClick={() => {
                               setHireCA(ca);
-                              setHireBudget(String(ca.consultationFee || 2500));
+                              setHireBudget(String(ca.consultationFee ?? 0));
                               setShowHireModal(true);
                             }}
                             className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20"
@@ -969,7 +966,7 @@ export function UnifiedCustomerCAManagement({
               <div>
                 <span className="text-xs font-mono font-bold text-emerald-400 uppercase">{selectedCA.membershipNo}</span>
                 <h3 className="text-xl font-bold text-white flex items-center gap-2 mt-0.5">
-                  {selectedCA.name} <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                  {selectedCA.name} {selectedCA.verified && <ShieldCheck className="w-5 h-5 text-emerald-400" />}
                 </h3>
                 <p className="text-xs text-gray-400">
                   {selectedCA.firm} • {selectedCA.location} • {selectedCA.experience}
@@ -1014,7 +1011,7 @@ export function UnifiedCustomerCAManagement({
                           <span className="font-semibold text-white">{srv.name}</span>
                           <p className="text-[10px] text-gray-400 mt-0.5">Turnaround: {srv.tat}</p>
                         </div>
-                        <span className="font-mono font-bold text-emerald-400">{srv.price}</span>
+                        <span className="font-mono font-bold text-emerald-400">₹{Number(srv.price).toLocaleString("en-IN")}</span>
                       </div>
                     ))}
                   </div>

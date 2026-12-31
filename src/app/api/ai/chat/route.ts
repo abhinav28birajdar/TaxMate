@@ -71,8 +71,8 @@ async function workspaceSummary(auth: ServerAuthContext, db: Database) {
   ].join('\n');
 }
 
-async function geminiReply(apiKey: string, prompt: string, history: Turn[]) {
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+async function geminiReply(apiKey: string, prompt: string) {
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite';
   if (!/^[a-z0-9][a-z0-9.-]{0,79}$/.test(model)) throw new Error('Invalid Gemini model configuration');
   const turn = (role: 'model' | 'user', text: string) => ({ role, parts: [{ text }] });
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -87,7 +87,6 @@ async function geminiReply(apiKey: string, prompt: string, history: Turn[]) {
         'You have no access to financial records or filing systems. Do not claim to have read a document or completed a filing.',
       ].join(' ') }] },
       contents: [
-        ...history.flatMap(item => [turn('user', item.prompt), turn('model', item.reply.slice(0, 3000))]),
         turn('user', prompt),
       ],
       generationConfig: { temperature: 0.25, maxOutputTokens: 2048 },
@@ -145,9 +144,12 @@ export async function POST(request: NextRequest) {
     } else {
       const apiKey = process.env.GEMINI_API_KEY?.trim();
       if (!apiKey) return fail('Gemini is unavailable. Workspace summaries are available here.', 503);
-      const history = await recentTurns(db, auth.userId, 5, 'gemini');
+      // Free-tier prompts must not include client identifiers or document content.
+      if (/\b[A-Z]{5}\d{4}[A-Z]\b|\b\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]\b|(?:\d[ -]?){9,}|[^\s@]+@[^\s@]+\.[^\s@]+|\b[A-Z]{4}0[A-Z0-9]{6}\b/i.test(prompt)) {
+        return fail('Remove personal, bank or tax identifiers. Ask a general question instead.', 400);
+      }
       try {
-        reply = await geminiReply(apiKey, prompt, history);
+        reply = await geminiReply(apiKey, prompt);
       } catch {
         return fail('Gemini is temporarily unavailable. Try again shortly.', 503);
       }

@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       const [{ data: users }, { data: caProfs }] = await Promise.all([
         supabase
           .from('users')
-          .select('id, name, email, avatar_url, phone')
+          .select('id, name, avatar_url')
           .in('id', userIds),
         supabase
           .from('ca_profiles')
@@ -116,6 +116,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
+    if (auth.role !== 'CLIENT') return NextResponse.json({error:'Only clients can request a CA.'},{status:403});
     const caId = body.caId || body.ca_id;
     const title = String(body.title || 'CA Engagement Request').trim();
     const requestType = ['hire', 'change_ca', 'consultation', 'audit'].includes(
@@ -131,7 +132,7 @@ export async function POST(request: NextRequest) {
     const supabase = getServiceClient();
 
     const [{ data: caUser }, { data: existingClientRow }] = await Promise.all([
-      supabase.from('users').select('id, role').eq('id', caId).maybeSingle(),
+      supabase.from('users').select('id').eq('id', caId).eq('role','CA').eq('status','ACTIVE').eq('email_verified',true).is('deleted_at',null).maybeSingle(),
       supabase
         .from('clients')
         .select('id')
@@ -139,7 +140,9 @@ export async function POST(request: NextRequest) {
         .maybeSingle(),
     ]);
 
-    if (!caUser) {
+    const {data:listing} = await supabase.from('ca_profiles').select('id').eq('user_id',caId)
+      .eq('public_profile',true).in('status',['PENDING','APPROVED']).maybeSingle();
+    if (!caUser || !listing) {
       return NextResponse.json({ error: 'Selected CA was not found' }, { status: 404 });
     }
 
@@ -225,6 +228,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    if (existing.status !== 'pending') return NextResponse.json({error:'Request already resolved.'},{status:409});
     const now = new Date().toISOString();
     const { data: updated, error } = await supabase
       .from('ca_engagement_requests')
@@ -234,7 +238,7 @@ export async function PATCH(request: NextRequest) {
         responded_at: now,
         updated_at: now,
       })
-      .eq('id', id)
+      .eq('id', id).eq('status','pending')
       .select()
       .single();
 

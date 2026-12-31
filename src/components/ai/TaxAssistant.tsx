@@ -145,7 +145,7 @@ export function TaxAssistant({ variant }: { variant: 'ca' | 'client' }) {
           </div>
           {!waitingForHistory && !historyError && <p className="text-xs text-muted-foreground">
             {geminiConfigured
-              ? 'Questions are shared with Gemini. Omit PANs, bank details and confidential client information.'
+              ? 'Google may review free-tier prompts. Ask general questions only. Leave out personal, financial and confidential information.'
               : 'Gemini is currently unavailable. You can still request a workspace summary.'}
           </p>}
           {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}

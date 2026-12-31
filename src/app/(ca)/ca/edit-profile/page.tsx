@@ -17,8 +17,9 @@ export default function EditCAProfilePage() {
 
   const [formData, setFormData] = useState({
     name: '',
+    publicProfile: false,
     membershipNo: '',
-    designation: 'FCA',
+    designation: 'Chartered Accountant',
     email: '',
     phone: '',
     city: '',
@@ -42,8 +43,9 @@ export default function EditCAProfilePage() {
           const p = json.profile;
           setFormData({
             name: p.name || '',
+            publicProfile: Boolean(p.publicProfile),
             membershipNo: p.membershipNo || '',
-            designation: p.designation || 'FCA',
+            designation: p.designation || 'Chartered Accountant',
             email: p.email || '',
             phone: p.phone || '',
             city: p.city || '',
@@ -75,6 +77,7 @@ export default function EditCAProfilePage() {
         credentials: 'include',
         body: JSON.stringify({
           name: formData.name,
+          publicProfile: formData.publicProfile,
           firmName: formData.firmName,
           membershipNo: formData.membershipNo,
           designation: formData.designation,
@@ -131,6 +134,12 @@ export default function EditCAProfilePage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <label className="flex gap-3 rounded-2xl border border-emerald-600/30 bg-emerald-500/10 p-5">
+          <input type="checkbox" className="mt-1 size-4 shrink-0 accent-emerald-600" checked={formData.publicProfile}
+            onChange={e => setFormData({...formData,publicProfile:e.target.checked})}/>
+          <span><strong>List my practice in Find a CA</strong>
+          <span className="mt-1 block text-sm text-muted-foreground">Publish your name, practice, city, bio, services and fees so clients can find you. Approved profiles also show a badge and membership number. Your phone and email stay private in the directory.</span></span>
+        </label>
         <Card className="bg-slate-900 border-slate-800 p-6 space-y-4">
           <h2 className="text-lg font-semibold text-slate-100 border-b border-slate-800 pb-2">
             Basic & Firm Details

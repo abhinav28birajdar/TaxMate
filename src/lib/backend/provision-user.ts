@@ -163,7 +163,7 @@ export async function ensureUserProvisioned(authUser: User) {
         designation: 'Chartered Accountant',
         consultation_fee: 1500,
         hourly_rate: 2500,
-        public_profile: true,
+        public_profile: false,
         slug: slugifyName(displayName, userId),
         status: 'PENDING',
       });

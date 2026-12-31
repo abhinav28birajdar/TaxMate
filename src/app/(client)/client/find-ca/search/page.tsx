@@ -109,7 +109,7 @@ export default function FindCASearchPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-            <Search className="w-6 h-6 text-emerald-500" /> Search Verified Chartered Accountants
+            <Search className="w-6 h-6 text-emerald-500" /> Search Chartered Accountants
           </h1>
           <p className="text-sm text-slate-400">
             Filter by specialization, location, ratings, and consultation fee
@@ -203,7 +203,7 @@ export default function FindCASearchPage() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-emerald-400" /> {ca.rating}
+                        <Star className="w-3 h-3 fill-emerald-400" /> {ca.rating || 'New'}
                       </Badge>
                       <Button
                         variant="ghost"

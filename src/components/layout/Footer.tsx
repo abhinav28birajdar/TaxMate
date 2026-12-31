@@ -5,7 +5,7 @@ import { Brand } from "./Brand";
 const sections = [
   { title: "Platform Navigation", links: [
     ["/for-individuals", "For Individuals"], ["/for-chartered-accountants", "For Chartered Accountants"],
-    ["/tour", "Product tour"], ["/about", "About Us"], ["/pricing", "Pricing & Plans"],
+    ["/find-ca","Find a CA"], ["/tour", "Product tour"], ["/about", "About Us"], ["/pricing", "Pricing & Plans"],
     ["/faq", "Frequently Asked Questions"], ["/talk-sales", "Talk to Sales"],
   ] },
   { title: "Legal & Compliance", links: [
@@ -16,7 +16,7 @@ const sections = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#0A0A0A] text-sm text-gray-400">
+    <footer className="border-t border-border bg-card text-sm text-muted-foreground">
       <div className="container mx-auto px-5 sm:px-6">
         <div className="grid gap-9 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>

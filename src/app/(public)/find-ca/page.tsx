@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesPractitioner } from "@/lib/directory";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -68,6 +69,9 @@ export default function FindCAPage() {
 
   useEffect(() => {
     loadCAs();
+    const refresh = () => { if (!document.hidden) void loadCAs(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
   }, []);
 
   const cities = useMemo(() => {
@@ -92,12 +96,7 @@ export default function FindCAPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return cas.filter((c) => {
-      const matchesSearch =
-        !q ||
-        c.name.toLowerCase().includes(q) ||
-        c.firm.toLowerCase().includes(q) ||
-        c.location.toLowerCase().includes(q) ||
-        (c.specializations || []).some((s) => s.toLowerCase().includes(q));
+      const matchesSearch = matchesPractitioner(c,q);
       const matchesCity =
         selectedCity === "all" ||
         (c.city || "").toLowerCase() === selectedCity.toLowerCase() ||
@@ -117,13 +116,13 @@ export default function FindCAPage() {
       <div className="max-w-6xl mx-auto space-y-12 relative z-10">
         <div className="text-center space-y-4 max-w-2xl mx-auto">
           <div className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-400">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> ICAI Verified Practitioners
+            <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> TaxMate directory
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
             Find &amp; Hire a Chartered Accountant.
           </h1>
           <p className="text-base text-gray-400 font-light">
-            Search verified tax practitioners across India by city, specialization, and live client ratings.
+            Search tax practitioners across India by city, specialization, and live client ratings.
           </p>
         </div>
 
@@ -173,7 +172,7 @@ export default function FindCAPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
-            <p className="text-xs">Loading verified Chartered Accountants...</p>
+            <p className="text-xs">Loading Chartered Accountants...</p>
           </div>
         ) : error ? (
           <div className="bg-[#111111] border border-red-500/30 rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto">
@@ -187,7 +186,7 @@ export default function FindCAPage() {
             <Users className="w-10 h-10 text-emerald-400 mx-auto opacity-80" />
             <h2 className="text-lg font-bold text-white">No matching Chartered Accountants found</h2>
             <p className="text-xs text-gray-400 max-w-md mx-auto">
-              Try clearing your filters or sign up as a practicing CA to appear in the verified TaxMate directory.
+              Try a different city or service. CAs can list their practice from Edit Profile.
             </p>
             {(search || selectedCity !== "all" || selectedSpec !== "all") && (
               <Button

@@ -178,7 +178,7 @@ export default function PublicCAProfilePage() {
                 {caData.verified && (
                   <span
                     className="absolute -bottom-2 -right-2 bg-emerald-600 text-white p-1 rounded-full border-2 border-[#111111] shadow-sm"
-                    title="ICAI Verified"
+                    title="Approved"
                   >
                     <ShieldCheck className="w-4 h-4" />
                   </span>
@@ -190,7 +190,7 @@ export default function PublicCAProfilePage() {
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{caData.name}</h1>
                   {caData.verified && (
                     <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                      ICAI Verified CA
+                      Approved CA
                     </span>
                   )}
                 </div>
@@ -223,7 +223,7 @@ export default function PublicCAProfilePage() {
                 </Button>
               </Link>
               <div className="flex gap-2">
-                <Link href={bookingUrl} className="flex-1">
+                {caData.verified && <Link href={bookingUrl} className="flex-1">
                   <Button
                     variant="outline"
                     size="sm"
@@ -232,7 +232,7 @@ export default function PublicCAProfilePage() {
                     <Calendar className="w-3.5 h-3.5 mr-1 text-emerald-400" /> Book Call (₹
                     {Number(caData.consultationFee || 0).toLocaleString("en-IN")})
                   </Button>
-                </Link>
+                </Link>}
                 <Button
                   variant="outline"
                   size="sm"
@@ -280,7 +280,7 @@ export default function PublicCAProfilePage() {
                 <FileText className="w-5 h-5 text-emerald-400" /> About Practice &amp; Experience
               </h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                {caData.bio || "Verified Chartered Accountant offering direct tax, GST, and statutory compliance advisory on TaxMate."}
+                {caData.bio || "No practice summary yet."}
               </p>
 
               {(caData.specializations || []).length > 0 && (
@@ -344,7 +344,7 @@ export default function PublicCAProfilePage() {
 
             <div className="bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Star className="w-5 h-5 text-emerald-400" /> Verified Client Reviews ({caData.reviewsCount})
+                <Star className="w-5 h-5 text-emerald-400" /> Client Reviews ({caData.reviewsCount})
               </h2>
 
               {caData.reviews && caData.reviews.length > 0 ? (
@@ -395,11 +395,11 @@ export default function PublicCAProfilePage() {
                   </div>
                 </div>
 
-                <Link href={bookingUrl} className="block">
+                {caData.verified && <Link href={bookingUrl} className="block">
                   <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.4)]">
                     Schedule Slot Now
                   </Button>
-                </Link>
+                </Link>}
               </div>
             </div>
 

@@ -41,10 +41,6 @@ export default function LoginPage() {
           </Link>
         </p>
         <div className="pt-3 border-t border-white/10 flex items-center justify-center gap-4 text-[11px] text-gray-500">
-          <Link href="/admin-login" className="hover:text-gray-300 transition-colors">
-            Admin Console Login
-          </Link>
-          <span>•</span>
           <Link href="/help" className="hover:text-gray-300 transition-colors">
             Need Help?
           </Link>

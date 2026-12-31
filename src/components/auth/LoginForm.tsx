@@ -133,7 +133,7 @@ export function LoginForm() {
                       placeholder="name@company.com"
                       {...field}
                       disabled={isLoading}
-                      className="h-11 pl-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm focus:border-emerald-500 focus-visible:ring-emerald-500/30"
+                      className="h-11 pl-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm focus:border-emerald-500 focus-visible:ring-emerald-500/30"
                     />
                   </div>
                 </FormControl>
@@ -165,7 +165,7 @@ export function LoginForm() {
                       placeholder="Enter your password"
                       {...field}
                       disabled={isLoading}
-                      className="h-11 pl-10 pr-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm focus:border-emerald-500 focus-visible:ring-emerald-500/30"
+                      className="h-11 pl-10 pr-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm focus:border-emerald-500 focus-visible:ring-emerald-500/30"
                     />
                     <button
                       type="button"

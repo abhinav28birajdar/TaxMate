@@ -113,7 +113,7 @@ export function RegisterForm({
 
   return (
     <div className="grid gap-5">
-      <div className="flex p-1 bg-black/60 rounded-xl border border-white/10">
+      <div className="flex p-1 bg-muted rounded-xl border border-white/10">
         {[
           { id: 'client', label: 'Client', icon: User },
           { id: 'ca', label: 'CA / Tax Pro', icon: ShieldCheck },
@@ -177,7 +177,7 @@ export function RegisterForm({
                     placeholder="Enter your full name"
                     {...field}
                     disabled={isLoading}
-                    className="h-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm"
+                    className="h-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm"
                   />
                 </FormControl>
                 <FormMessage className="text-xs text-rose-400" />
@@ -200,7 +200,7 @@ export function RegisterForm({
                       placeholder="name@company.com"
                       {...field}
                       disabled={isLoading}
-                      className="h-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm"
+                      className="h-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm"
                     />
                   </FormControl>
                   <FormMessage className="text-xs text-rose-400" />
@@ -221,7 +221,7 @@ export function RegisterForm({
                       placeholder="+91 98765 43210"
                       {...field}
                       disabled={isLoading}
-                      className="h-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm"
+                      className="h-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm"
                     />
                   </FormControl>
                   <FormMessage className="text-xs text-rose-400" />
@@ -245,7 +245,7 @@ export function RegisterForm({
                         placeholder="ICAI-123456"
                         {...field}
                         disabled={isLoading}
-                        className="h-10 text-xs font-mono uppercase bg-black/50 border-white/15 text-white rounded-xl"
+                        className="h-10 text-xs font-mono uppercase bg-background border-input text-foreground rounded-xl"
                       />
                     </FormControl>
                     <FormMessage className="text-xs text-rose-400" />
@@ -266,7 +266,7 @@ export function RegisterForm({
                         placeholder="ABCDE1234F"
                         {...field}
                         disabled={isLoading}
-                        className="h-10 text-xs font-mono uppercase bg-black/50 border-white/15 text-white rounded-xl"
+                        className="h-10 text-xs font-mono uppercase bg-background border-input text-foreground rounded-xl"
                       />
                     </FormControl>
                     <FormMessage className="text-xs text-rose-400" />
@@ -290,7 +290,7 @@ export function RegisterForm({
                       placeholder="Registered CA Firm Name"
                       {...field}
                       disabled={isLoading}
-                      className="h-10 bg-black/50 border-white/15 text-white rounded-xl text-sm"
+                      className="h-10 bg-background border-input text-foreground rounded-xl text-sm"
                     />
                   </FormControl>
                   <FormMessage className="text-xs text-rose-400" />
@@ -313,7 +313,7 @@ export function RegisterForm({
                         placeholder="Min 6 chars"
                         {...field}
                         disabled={isLoading}
-                        className="h-10 pr-9 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm"
+                        className="h-10 pr-9 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm"
                       />
                       <button
                         type="button"
@@ -343,7 +343,7 @@ export function RegisterForm({
                       placeholder="Repeat password"
                       {...field}
                       disabled={isLoading}
-                      className="h-10 bg-black/50 border-white/15 text-white placeholder:text-gray-500 rounded-xl text-sm"
+                      className="h-10 bg-background border-input text-foreground placeholder:text-gray-500 rounded-xl text-sm"
                     />
                   </FormControl>
                   <FormMessage className="text-xs text-rose-400" />

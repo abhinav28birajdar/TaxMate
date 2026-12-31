@@ -4,10 +4,11 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./globals.css";
+import "./landing.css";
 
 export const metadata: Metadata = {
   title: "TaxMate - Professional Tax & Accounting Management Platform",
-  description: "Connect with verified Chartered Accountants for professional financial services, tax planning, GST, and compliance solutions.",
+  description: "Connect with chartered accountants for professional financial services, tax planning, GST, and compliance solutions.",
   icons: { icon: "/taxmate-icon.png", apple: "/taxmate-icon.png" },
   keywords: ["chartered accountant", "tax consultation", "GST filing", "ITR filing", "financial services", "CA marketplace"],
   authors: [{ name: "TaxMate" }],
@@ -24,7 +25,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground">
         <ErrorBoundary>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             <AuthProvider>
               <div className="flex flex-col min-h-screen">
                 {children}

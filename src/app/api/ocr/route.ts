@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ extraction: { text: doc.ocr_text, summary: doc.ai_summary, fields: doc.extracted_data?.fields || [] } });
     }
 
-    const key = process.env.GEMINI_API_KEY;
+    // Never route private documents through the free general-question API key.
+    const key = process.env.GEMINI_DOCUMENT_API_KEY;
     if (!key || /placeholder|mock/i.test(key)) {
       return NextResponse.json({ error: 'Document extraction is unavailable' }, { status: 503 });
     }

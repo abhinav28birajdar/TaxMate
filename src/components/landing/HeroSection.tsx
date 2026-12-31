@@ -1,87 +1,45 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Check, CirclePlay, FileText, MessageCircle, Paperclip, PieChart, Search, Video } from "lucide-react";
 import { useAuth } from "@/hooks/UnifiedAuthContext";
 import { getDashboardPathForRole } from "@/lib/auth-routing";
-import Link from "next/link";
+import { Portrait } from "./Portraits";
 
 export function HeroSection() {
   const { role, session } = useAuth();
+  const dashboard = getDashboardPathForRole(role);
+  const find = session ? "/client/find-ca" : "/find-ca";
+  const practice = session && role !== "CLIENT";
   return (
-    <section className="relative overflow-hidden pt-24 md:pt-32 pb-16 md:pb-24 bg-[#0A0A0A] min-h-screen text-white">
-      {/* Background Subtleties: Dark Grid pattern + Soft glowing orbs */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] -z-20"></div>
-      
-      <div className="absolute top-0 left-0 w-[600px] h-[400px] bg-emerald-600/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none -z-10" />
-      <div className="absolute top-1/4 right-0 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[100px] animate-pulse mix-blend-screen pointer-events-none -z-10" />
-      
-      <div className="container mx-auto px-6 lg:px-12">
-        <div className="flex flex-col items-start text-left max-w-5xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
-          
-          {/* Enhanced Badge */}
-          <div>
-            <Link href="/features" className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-400 backdrop-blur-sm transition-all hover:bg-emerald-500/20 hover:border-emerald-500/30">
-              <span className="relative flex h-2 w-2 mr-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              Explore TaxMate for Indian CAs
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </Link>
-          </div>
-          
-          {/* Typography */}
-          <h1 className="font-sans text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.1] md:leading-[1.1]">
-            The Operating System for <br className="hidden sm:block" />
-            <span className="text-emerald-500 pb-2 block mt-2">your CA Practice.</span>
-          </h1>
-          
-          <p className="text-xl text-gray-400 max-w-2xl leading-relaxed font-light">
-            Everything you need to manage clients, automate GST/ITR filings, securely store documents, and scale your firm effortlessly in one unified dashboard.
-          </p>
-          
-          {/* Call to Actions */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 pt-4 w-full sm:w-auto">
-            <Link href="/features" className="w-full sm:w-auto">
-              <button className="group w-full sm:w-auto h-14 flex items-center justify-center px-8 text-base font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.3)] transition-all hover:shadow-[0_0_30px_rgba(5,150,105,0.5)] hover:-translate-y-0.5 border-0">
-                Explore Platform Features
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 transition-transform group-hover:translate-x-1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </button>
-            </Link>
-            {!session && <Link href="/register" className="w-full sm:w-auto">
-              <button className="w-full sm:w-auto h-14 flex items-center justify-center px-8 text-base font-semibold bg-[#18181b] hover:bg-[#27272a] text-white border border-white/10 rounded-xl transition-all hover:-translate-y-0.5">
-                Start Free Trial
-              </button>
-            </Link>}
-            <Link href={session ? getDashboardPathForRole(role) : "/client/dashboard"} className="w-full sm:w-auto">
-              <button className="w-full sm:w-auto h-14 flex items-center justify-center px-6 text-sm font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl transition-all hover:-translate-y-0.5">
-                {session ? "Open my dashboard" : "Open Customer Portal"}
-              </button>
-            </Link>
-          </div>
-
-          {/* Social Proof */}
-          <div className="pt-8 flex flex-col items-start gap-6 w-full">
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-medium text-gray-400">
-              <div className="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500 mr-2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>14-day free trial</span>
-              </div>
-              <div className="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500 mr-2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>No credit card required</span>
-              </div>
-              <div className="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500 mr-2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>Cancel anytime</span>
-              </div>
-            </div>
-
-
-          </div>
-
-          <img src="/hero-dashboard.png" alt="TaxMate dashboard preview" width={1024} height={1024} className="w-full max-h-[520px] object-cover rounded-2xl border border-white/10 shadow-2xl" />
+    <section className="tm-hero">
+      <div className="tm-intro">
+        <div className="tm-face tm-left" aria-hidden><Portrait/><span><FileText size={18}/> Draft ready</span></div>
+        <div className="tm-face tm-right" aria-hidden><Portrait client/><span><Check size={19}/> Looks good!</span></div>
+        <div className="tm-eyebrow"><span/> TaxMate 3.0 <b>·</b> For CAs and clients</div>
+        <h1>Tax work, <br/>sorted <em>together.<svg viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden><path d="M4 14 Q180 -5 356 10" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round"/></svg></em></h1>
+        <p>Find a chartered accountant, share documents and review tax returns in one place.</p>
+        <div className="tm-actions">
+          <Link className="tm-main" href={session ? dashboard : "/register"}>{session ? "Open workspace" : "Get started free"}<ArrowRight size={18}/></Link>
+          <Link href={practice ? "/ca/profile" : find}><Search size={17}/>{practice ? "My practice" : "Find a CA"}</Link>
         </div>
+        {!session && <small>14-day free trial <i/> No credit card required <i/> Cancel anytime</small>}
       </div>
+      <Link href="/tour" className="tm-panels" aria-label="Watch the 50-second TaxMate product tour">
+        <article><strong><FileText/> Documents <ArrowUpRight/></strong>
+          {["Form 16.pdf", "Bank statement.pdf", "Rent receipts.pdf"].map((file,i)=><div className="tm-file" key={file}><b>PDF</b><span>{file}<small>{["Income tax","Banking","Deductions"][i]}</small></span><Check/></div>)}
+        </article>
+        <article><strong><PieChart/> Filing progress <ArrowUpRight/></strong>
+          <div className="tm-chart"><div><b>75%</b><small>Complete</small></div></div>
+          <div className="tm-key"><span>3 steps done</span><span>1 in review</span></div>
+        </article>
+        <article><strong><MessageCircle/> Messages <Video/></strong>
+          <div className="tm-chat"><Portrait/><span>Your draft is ready to review.</span></div>
+          <div className="tm-chat"><Portrait client/><span>Thanks! I’ll check it today.</span></div>
+          <div className="tm-message"><Paperclip size={15}/> Write a message <ArrowRight size={17}/></div>
+        </article>
+      </Link>
+      <Link className="tm-play" href="/tour"><CirclePlay size={20}/> Watch the 50-second tour</Link>
     </section>
   );
 }

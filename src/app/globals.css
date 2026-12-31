@@ -2,54 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 158 64% 45%; /* emerald-600 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 158 64% 45%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 158 64% 45%;
-    --radius-lg: 14px;
-    --radius-md: 10px;
-    --radius-sm: 8px;
-  }
-
-  .dark {
-    --background: 0 0% 4%; /* #0A0A0A */
-    --foreground: 0 0% 100%; /* #FFFFFF */
-    --card: 0 0% 7%; /* #111111 */
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 8%; /* #141414 */
-    --popover-foreground: 0 0% 98%;
-    --primary: 158 64% 52%; /* emerald-500 #10b981 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 10%; /* #1A1A1A */
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 10%; /* #1A1A1A */
-    --muted-foreground: 240 5% 65%; /* #a1a1aa */
-    --accent: 158 64% 52%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 100% / 0.1; /* border-white/10 */
-    --input: 0 0% 100% / 0.12;
-    --ring: 158 64% 52%;
-  }
+@font-face {
+  font-family: 'DM Sans'; font-weight: 100 1000; font-style: normal; font-display: swap;
+  src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
 }
+:root {
+  --font-dm-sans:'DM Sans'; --font-inter:'DM Sans';
+  --ink:#122d24; --subtle:#54655e; --line:#dce5df; --sheet:#fff; --green:#087958;
+  --lavender:#efedfc; --mint:#dff6ea; --peach:#fff0df;
+  --background: 135 20% 98%; --foreground:155 43% 12%;
+  --card:0 0% 100%; --card-foreground:var(--foreground);
+  --popover:var(--card); --popover-foreground:var(--foreground);
+  --primary:162 88% 25%; --primary-foreground:0 0% 100%;
+  --secondary:145 24% 94%; --secondary-foreground:var(--foreground);
+  --muted:145 22% 95%; --muted-foreground:153 10% 37%;
+  --accent:var(--primary); --accent-foreground:var(--primary-foreground);
+  --destructive:0 74% 46%; --destructive-foreground:0 0% 100%;
+  --border:147 15% 87%; --input:147 15% 83%; --ring:158 71% 38%;
+  --radius-lg:18px; --radius-md:12px; --radius-sm:8px;
+}
+.dark {
+  --ink:#ecf7f0; --subtle:#afc4ba; --line:#30453b; --sheet:#14271f; --green:#62dfaf;
+  --lavender:#292840; --mint:#173e32; --peach:#403126;
+  --background:157 31% 7%; --foreground:146 40% 95%;
+  --card:154 32% 12%; --popover:155 28% 14%; --primary:156 66% 61%; --primary-foreground:157 47% 8%;
+  --muted:154 23% 16%; --muted-foreground:151 20% 72%; --secondary:155 24% 16%;
+  --border:151 17% 22%; --input:150 18% 28%; --destructive:0 70% 58%;
+}
+
+/* Match the original workspace surface utilities to the theme, including dialogs and menus. */
+:is(.light,.dark) :is(.bg-\[\#0A0A0A\],.bg-\[\#0a0a0a\],.bg-\[\#0E0E0E\],.bg-\[\#0F0F0F\],.bg-slate-950,.bg-gray-950,.bg-zinc-950) {background-color:hsl(var(--background))}
+:is(.light,.dark) :is(.bg-\[\#111111\],.bg-\[\#18181b\],.bg-\[\#181818\],.bg-\[\#1A1A1A\],.bg-\[\#141414\],.bg-\[\#161616\],.bg-\[\#171717\],.bg-slate-900,.bg-gray-900,.bg-zinc-900) {background-color:var(--sheet)}
+:is(.light,.dark) :is(.bg-slate-800,.bg-gray-800,.bg-zinc-800,.bg-\[\#222222\],.bg-\[\#1F1F1F\],.bg-\[\#202024\]) {background-color:hsl(var(--muted))}
+.light :is([class*="bg-[#111111]/"],[class*="bg-[#0A0A0A]/"],[class*="bg-[#18181b]/"],[class*="bg-slate-900/"],[class*="bg-slate-950/"]) {background-color:hsl(var(--card)/.96)}
+.light :is(.bg-white\/5,.bg-white\/10,.bg-slate-800\/40,.bg-black\/10,.bg-black\/20,.bg-black\/30,.bg-slate-800\/50) {background-color:hsl(var(--muted))}
+.light :is(.border-white\/10,.border-white\/5,.border-white\/20,.border-slate-700,.border-slate-800,.border-slate-900,.border-gray-800,.border-zinc-800,.border-slate-800\/50,.divide-white\/10>*+*) {border-color:var(--line)}
+.light :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-50,.text-gray-100,.text-gray-200,.text-zinc-100,.text-zinc-200) {color:var(--ink)}
+.light :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-gray-300,.text-gray-400,.text-gray-500,.text-zinc-300,.text-zinc-400,.text-zinc-500) {color:var(--subtle)}
+.light :is(.text-emerald-300,.text-emerald-400,.text-emerald-500,.text-green-400,.text-green-500) {color:var(--green)}
+.light :is(.text-red-400,.text-rose-400) {color:#b33232}
+.light :is(.text-amber-400,.text-yellow-400,.text-orange-400) {color:#955510}
+.light :is(.text-blue-400,.text-sky-400,.text-indigo-400) {color:#285fa6}
+.dark :is(.text-gray-950,.text-slate-950,.text-gray-900,.text-slate-900,.text-gray-800,.text-slate-800) {color:var(--ink)}
+.dark :is(.text-gray-500,.text-slate-500,.text-gray-600,.text-slate-600,.text-gray-700,.text-slate-700) {color:var(--subtle)}
+.dark :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-slate-100,.bg-gray-100) {background-color:var(--sheet)}
+.dark :is(.border-slate-200,.border-gray-200,.border-slate-100,.border-gray-100) {border-color:var(--line)}
+.dark :is(.text-emerald-600,.text-emerald-700,.text-emerald-800) {color:var(--green)}
+:is(.light,.dark) :is(button,a):is(.bg-black,.bg-gray-900,.bg-slate-900,.bg-zinc-900,.bg-emerald-600,.bg-emerald-500) {color:white;background-color:#087958}
+:is(.light,.dark) :is(button,a):is(.bg-black,.bg-gray-900,.bg-slate-900,.bg-zinc-900,.bg-emerald-600,.bg-emerald-500):hover {background-color:#05664b}
+:is(.light,.dark) :is(.bg-emerald-600,.bg-emerald-700,.bg-emerald-500,.bg-green-600,.bg-red-600,.bg-blue-600,.bg-indigo-600,.bg-rose-600,.bg-black).text-white {color:#fff}
+.light :is(.hover\:bg-white\/5,.hover\:bg-white\/10,.hover\:bg-slate-800,.hover\:bg-slate-700,.hover\:bg-\[\#1A1A1A\]):hover {background-color:#e4f1e9}
+.light :is(.hover\:text-white,.hover\:text-emerald-400):hover {color:var(--green)}
+.light :is(.from-emerald-900\/40,.from-slate-900,.from-\[\#111111\]) {background-image:linear-gradient(120deg,var(--mint),var(--sheet))}
+:is(.light,.dark) :focus-visible {outline-color:var(--green)}
+.light :is(.shadow-xl,.shadow-2xl) {box-shadow:0 12px 36px -19px #18372636}
+.light input::placeholder,.light textarea::placeholder {color:#687c72}
 
 @layer base {
   * {
