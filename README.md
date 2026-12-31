@@ -28,6 +28,12 @@ The recording uses two temporary accounts and sample records. On-screen captions
 | 0:40 | Client | Review the tax return draft and assessment year. |
 | 0:45 | Client | Check the invoice total and due date. |
 
+## Light and dark modes
+
+[![TaxMate in light and dark mode with illustrated CA and client portraits](docs/media/themes.png)](https://taxmateone.vercel.app/)
+
+Use the sun or moon in the top navigation to select light, dark or system mode.
+
 ## Inside the two workspaces
 
 [![Six TaxMate screenshots in browser frames showing the client directory, task board, fee editor, client tasks, return review and invoice details](docs/media/workspace-grid.png)](docs/media/workspace-grid.png)

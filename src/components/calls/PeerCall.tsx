@@ -21,12 +21,16 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
     let stopped = false;
     let channel: ReturnType<typeof db.channel> | undefined;
     let timer: number, expiry: number;
+    let signalingTimeout: number | undefined;
+    let disconnectTimeout: number | undefined;
     const send = (kind:string, value?:unknown) => channel?.send({type:'broadcast',event:'signal',payload:{kind,value}});
     function stop(reason?:string) {
       if(stopped) return;
       stopped = true;
       clearInterval(timer);
       clearTimeout(expiry);
+      clearTimeout(signalingTimeout);
+      clearTimeout(disconnectTimeout);
       peer.current?.close();
       peer.current = null;
       for(const ref of [media,display]) {
@@ -59,14 +63,26 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
       pc.onconnectionstatechange=()=>{
         if(stopped) return;
         if(pc.connectionState==='failed') stop('Connection failed. Try another network and rejoin.');
-        else if(pc.connectionState==='connected') {clearInterval(timer); setMessage('Connected');}
-        else if(pc.connectionState==='disconnected') setMessage('Connection interrupted');
+        else if(pc.connectionState==='connected') {
+          clearInterval(timer);
+          clearTimeout(disconnectTimeout);
+          disconnectTimeout = undefined;
+          setMessage('Connected');
+        } else if(pc.connectionState==='disconnected') {
+          setMessage('Connection interrupted. Reconnecting…');
+          disconnectTimeout ??= window.setTimeout(() => {
+            if (pc.connectionState !== 'connected') stop('Connection lost. Please rejoin.');
+          }, 30000);
+        }
       };
       let offering=false;
       async function receive({kind,value}:{kind:string;value:any}){
         if(stopped) return;
         if(kind==='leave') return stop('The other participant left.');
-        if(kind==='ready' && host && !offering){
+        if(kind==='ready' && host && offering && !pc.remoteDescription && pc.localDescription) {
+          // Resend the offer, including candidates gathered while offline.
+          await send('offer',pc.localDescription);
+        } else if(kind==='ready' && host && !offering){
           offering=true;
           await pc.setLocalDescription(await pc.createOffer());
           await send('offer',pc.localDescription);
@@ -74,6 +90,7 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
           if(pc.remoteDescription) await pc.addIceCandidate(value);
           else waiting.push(value);
         } else if((kind==='offer' && !host) || (kind==='answer' && host)){
+          if (pc.remoteDescription || pc.signalingState === 'have-remote-offer') return;
           await pc.setRemoteDescription(value);
           for(const candidate of waiting.splice(0)) await pc.addIceCandidate(candidate);
           if(!host) {
@@ -90,12 +107,26 @@ export function PeerCall({id,leave}:{id:string;leave:()=>void}) {
         void receive(payload).catch(()=>stop('Connection interrupted. Leave and rejoin.'));
       }).subscribe(status=>{
         if(stopped) return;
-        if(status==='SUBSCRIBED' && !host){
-          clearInterval(timer);
-          void send('ready');
-          timer=window.setInterval(()=>{if(!pc.remoteDescription) void send('ready');},2000);
+        if(status==='SUBSCRIBED'){
+          clearTimeout(signalingTimeout);
+          signalingTimeout = undefined;
+          if (pc.connectionState === 'connected') return;
+          if (!host && pc.localDescription?.type === 'answer') {
+            void send('answer',pc.localDescription);
+          } else if (!host && !pc.remoteDescription) {
+            clearInterval(timer);
+            void send('ready');
+            timer=window.setInterval(()=>{if(!pc.remoteDescription) void send('ready');},3000);
+          }
         }
-        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT') stop('Unable to reach the calling service. Try again.');
+        // Realtime automatically rejoins its signaling channel. Media already
+        // flows over WebRTC, so losing the socket need not end a healthy call.
+        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+          signalingTimeout ??= window.setTimeout(() => {
+            signalingTimeout = undefined;
+            if (pc.connectionState !== 'connected') stop('Unable to reach the calling service. Try again.');
+          }, 30000);
+        }
       });
     }
     void start().catch(e=>stop(e.name==='NotAllowedError'?'Allow camera and microphone access in your browser and rejoin.':'Unable to start. Check your camera, microphone and network.'));
