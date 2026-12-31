@@ -27,6 +27,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({error:'Too many attempts. Try again in a minute.'},{status:429});
   }
   const expires = Date.parse(row.end_time) + 1800000;
-  const iceServers = await getIceServers(expires,room);
+  const iceServers = await getIceServers(expires);
   return NextResponse.json({room,host,expires,iceServers},{headers:{'Cache-Control':'no-store'}});
 }

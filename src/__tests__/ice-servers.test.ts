@@ -36,32 +36,38 @@ test('provider outage still permits a direct call', async () => {
   expect(await getIceServers(Date.now())).toHaveLength(1);
 });
 
-test('metered exposes only temporary credentials and supports TURN over TLS', async () => {
-  process.env.METERED_APP = 'taxmate-test';
-  process.env.METERED_SECRET_KEY = 'private-key';
-  global.fetch = jest.fn().mockResolvedValueOnce(Response.json({apiKey:'other-key'}))
-    .mockResolvedValueOnce(Response.json([{urls:'turns:standard.relay.metered.ca:443?transport=tcp',username:'session',credential:'temporary'}]));
-  const servers = await getIceServers(Date.now()+1000);
-  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('taxmate-test.metered.live/'),expect.objectContaining({body:'{"expiryInSeconds":60}'}));
-  expect(servers[1].credential).toBe('temporary');
-  expect(servers[1].urls).toContain('turns:standard.relay.metered.ca:443?transport=tcp');
-  expect(JSON.stringify(servers)).not.toMatch(/private-key|other-key/);
-});
-
-test('a rejoin uses only an active credential for the same appointment', async () => {
+test('rotation reuses the exact active label and returns only TURN credentials', async () => {
   process.env.METERED_APP = 'taxmate-test';
   process.env.METERED_SECRET_KEY = 'private-key';
   global.fetch = jest.fn().mockImplementationOnce(async (url: string) => {
     const label = new URL(url).searchParams.get('label');
-    expect(label).toMatch(/^tm-[0-9a-f]{32}$/);
+    expect(label).toMatch(/^taxmate-[0-9a-f]{24}$/);
     return Response.json({data:[
-      {label:'different',expired:false,apiKey:'wrong-room'},
+      {label:'different',expired:false,apiKey:'wrong'},
       {label,expired:true,apiKey:'expired'},
       {label,expired:false,apiKey:'active'},
     ]});
-  }).mockResolvedValueOnce(Response.json([{urls:'turn:global.relay.metered.ca:80',username:'session',credential:'temporary'}]));
-  const servers = await getIceServers(Date.now()+1000,'private-room');
+  }).mockResolvedValueOnce(Response.json([{urls:'turns:global.relay.metered.ca:443',username:'user',credential:'temporary'}]));
+  const servers = await getIceServers(Date.now()+1000);
   expect(global.fetch).toHaveBeenCalledTimes(2);
   expect(global.fetch).toHaveBeenLastCalledWith(expect.stringContaining('apiKey=active'),expect.anything());
   expect(servers[1].credential).toBe('temporary');
+  expect(JSON.stringify(servers)).not.toMatch(/private-key|active/);
+});
+
+test('cron rejects anonymous use and coalesces concurrent rotations', async () => {
+  process.env.CRON_SECRET = 'cron';
+  process.env.METERED_APP = 'taxmate-test';
+  process.env.METERED_SECRET_KEY = 'private-key';
+  const {GET} = await import('@/app/api/cron/relay/route');
+  global.fetch = jest.fn().mockResolvedValueOnce(Response.json({data:[]}))
+    .mockResolvedValueOnce(Response.json({apiKey:'private'}));
+  const url = 'https://example.org/api/cron/relay';
+  expect((await GET(new Request(url))).status).toBe(401);
+  const run = () => GET(new Request(url,{headers:{Authorization:'Bearer cron'}}));
+  expect((await Promise.all([run(),run()])).map(r=>r.status)).toEqual([204,204]);
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(global.fetch).toHaveBeenLastCalledWith(expect.anything(),expect.objectContaining({
+    body:expect.stringContaining('"expiryInSeconds":172800')
+  }));
 });

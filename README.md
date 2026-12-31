@@ -4,9 +4,9 @@ A shared workspace for chartered accountants and clients. Manage practice work, 
 
 [Open TaxMate](https://taxmateone.vercel.app/) · [For chartered accountants](https://taxmateone.vercel.app/for-chartered-accountants) · [For individuals](https://taxmateone.vercel.app/for-individuals) · [Security](https://taxmateone.vercel.app/security)
 
-## Watch the walkthrough
+## Watch the looping walkthrough
 
-[![Watch the TaxMate screen recording, from a CA’s task board to the client invoice](docs/media/tour-cover.png)](https://taxmateone.vercel.app/tour)
+[![Watch the TaxMate screen recording, from a CA’s task board to the client invoice](docs/media/taxmate-tour.gif)](https://taxmateone.vercel.app/tour)
 
 **[Play the 50-second tour](https://taxmateone.vercel.app/tour)** · [Download the MP4](https://raw.githubusercontent.com/abhinav28birajdar/TaxMate/master/public/media/taxmate-tour.mp4) · [Video file](public/media/taxmate-tour.mp4)
 

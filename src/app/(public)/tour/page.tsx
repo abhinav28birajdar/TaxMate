@@ -15,7 +15,7 @@ export default function ProductTour() {
       </div>
       <Link href="/register" className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">Get started <ArrowRight size={17}/></Link>
     </div>
-    <video className="mt-7 aspect-[40/27] w-full overflow-hidden rounded-2xl border bg-black shadow-xl" width={1600} height={1080} controls playsInline preload="metadata" aria-label="TaxMate walkthrough with on-screen captions" aria-describedby="tour-description">
+    <video className="mt-7 aspect-[40/27] w-full overflow-hidden rounded-2xl border bg-black shadow-xl" width={1600} height={1080} controls autoPlay muted loop playsInline preload="metadata" aria-label="TaxMate walkthrough with on-screen captions" aria-describedby="tour-description">
       <source src="/media/taxmate-tour.mp4" type="video/mp4"/>
       <a href="/media/taxmate-tour.mp4">Download the video</a>
     </video>
