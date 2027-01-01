@@ -67,7 +67,7 @@ function HelpPanel({ role, path }: { role?: string | null; path: string }) {
     setTurns(previous => [...previous.slice(0, -1), { question, topic }]);
   }
 
-  return <div className="tm-help" onKeyDown={event => { if (event.key === 'Escape' && open) close(); }}>
+  return <div className="tm-assistance" onKeyDown={event => { if (event.key === 'Escape' && open) close(); }}>
     <button className="tm-launch" aria-label={open ? 'Close TaxMate help' : 'Open TaxMate help'} ref={trigger}
       type="button" aria-expanded={open} aria-controls={open ? 'tm-help-panel' : undefined}
       onClick={() => open ? close() : setOpen(true)}>

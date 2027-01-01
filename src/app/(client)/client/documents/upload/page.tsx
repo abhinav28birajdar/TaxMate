@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, FileText, ArrowLeft, LockKeyhole } from 'lucide-react';
+import { Upload, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/UnifiedAuthContext';
@@ -15,7 +15,7 @@ export default function DocumentUploadPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
-  const supabase = createClient();
+  const [errorText, setErrorText] = useState("");
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +23,7 @@ export default function DocumentUploadPage() {
       toast.error('Please sign in before uploading a document.');
       return;
     }
-    if (!selectedFile) {
+    if (!selectedFile || !selectedFile.size || !['application/pdf','image/jpeg','image/png'].includes(selectedFile.type)) {
       toast.error('Choose a PDF, JPG, or PNG file first.');
       return;
     }
@@ -33,32 +33,38 @@ export default function DocumentUploadPage() {
     }
 
     setUploading(true);
+    setErrorText('');
     try {
-      const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '-');
-      const storagePath = `${user.id}/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage
-        .from('documents')
-        .upload(storagePath, selectedFile, { contentType: selectedFile.type, upsert: false });
-
-      if (uploadError) throw uploadError;
-
-      const record = await fetch('/api/documents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fileKey: storagePath, fileName: selectedFile.name, mimeType: selectedFile.type,
-          fileSize: selectedFile.size, documentType: docCategory, isSharedWithCa: false,
-        }),
-      });
-      if (!record.ok) {
-        await supabase.storage.from('documents').remove([storagePath]);
-        throw Error('Could not save the document. Please try again.');
+      if (selectedFile.size <= 4 * 1024 * 1024) {
+        const form = new FormData();
+        form.append('file', selectedFile);
+        form.append('category', docCategory);
+        form.append('isSharedWithCa', 'false');
+        const result = await fetch('/api/documents/upload', { method: 'POST', body: form });
+        if (!result.ok) throw Error('Could not save the document. Please try again.');
+      } else {
+        const headers = { 'Content-Type': 'application/json' };
+        const response = await fetch('/api/documents/upload-ticket', {
+          method: 'POST', headers, body: JSON.stringify({ size: selectedFile.size, type: selectedFile.type }),
+        });
+        if (!response.ok) throw Error('Could not prepare the upload. Please try again.');
+        const { path, token } = await response.json();
+        const { error } = await createClient().storage.from('documents')
+          .uploadToSignedUrl(path, token, selectedFile, { contentType: selectedFile.type });
+        if (error) throw Error('Could not upload the document. Please try again.');
+        const record = await fetch('/api/documents', {
+          method: 'POST', headers, body: JSON.stringify({
+            fileKey: path, fileName: selectedFile.name, mimeType: selectedFile.type,
+            fileSize: selectedFile.size, documentType: docCategory, isSharedWithCa: false,
+          }),
+        });
+        if (!record.ok) throw Error('Could not register the upload. Please check your vault.');
       }
 
       toast.success('Document saved to your vault.');
       router.push('/client/documents');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Document upload failed.');
+      setErrorText(error instanceof Error ? error.message : 'Document upload failed.');
     } finally {
       setUploading(false);
     }
@@ -98,7 +104,8 @@ export default function DocumentUploadPage() {
           type="file"
           accept="application/pdf,image/jpeg,image/png"
           className="sr-only"
-          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+          disabled={uploading}
+          onChange={(event) => { setSelectedFile(event.target.files?.[0] ?? null); setErrorText(""); }}
         />
         <button
           type="button"
@@ -117,11 +124,12 @@ export default function DocumentUploadPage() {
           </div>
         </button>
 
+        {errorText && <p role="alert" className="text-sm text-destructive">{errorText}</p>}
         <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
           <Button type="button" variant="outline" onClick={() => router.back()}>
             Cancel
           </Button>
-          <Button type="submit" disabled={uploading || !selectedFile} className="font-semibold shadow-md shadow-primary/20">
+          <Button type="submit" disabled={uploading || !selectedFile || !user?.id} className="font-semibold shadow-md shadow-primary/20">
             {uploading ? 'Uploading...' : 'Upload File to Vault'}
           </Button>
         </div>

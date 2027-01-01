@@ -33,6 +33,9 @@ for (const path of paths) {
       assert.doesNotMatch(html, /Admin Panel/);
       assert.match(html, /Built by Abhinav/);
       assert.match(html, /Open navigation/);
+      assert.match(html, /class="tm-section tm-help"/);
+      assert.match(html, /class="tm-assistance"/);
+      assert.match(html, /Open TaxMate help/);
     }
     console.log('PASS', path, res.status, target || '');
   } catch (error) {

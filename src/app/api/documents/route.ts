@@ -123,6 +123,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Upload the file to your document vault first' }, { status: 400 });
     }
 
+    if (filePath.startsWith(auth.userId + '/vault/')) {
+      const { data: object, error } = await serviceClient.storage.from('documents').info(filePath);
+      if (error || !object || Number(object.metadata?.size ?? object.size) !== body.fileSize ||
+          body.fileSize > 10 * 1024 * 1024 || !['application/pdf','image/jpeg','image/png'].includes(body.mimeType) ||
+          (object.metadata?.mimetype ?? object.contentType) !== body.mimeType) {
+        return NextResponse.json({ error: 'Could not verify the uploaded document.' }, { status: 400 });
+      }
+    }
+
     const { data: document, error } = await serviceClient
       .from('documents')
       .insert({
@@ -132,6 +141,9 @@ export async function POST(request: NextRequest) {
         client_id: targetClientId,
         case_id: body.caseId || body.case_id || null,
         name: fileName,
+        original_name: fileName,
+        category: body.documentType || body.document_type || "general",
+        mime_type: body.mimeType || null,
         file_name: fileName,
         is_shared_with_ca: auth.isCAOrStaff || body.isSharedWithCa === true,
         file_type: body.type || body.fileType || body.mimeType || 'other',

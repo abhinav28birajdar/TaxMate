@@ -63,7 +63,7 @@ try {
         await page.waitForLoadState('networkidle',{timeout:12000}).catch(()=>{})
         const finalPath=new URL(page.url()).pathname
         if(!finalPath.startsWith(prefix) && !(role==='CLIENT'&&finalPath.startsWith('/portal/'))) errors.add('redirect='+finalPath)
-        if(!await page.locator('.workspace .ws-nav [aria-current="page"]').count()) errors.add('missing active navigation')
+        await page.locator('.workspace .ws-nav [aria-current="page"]').first().waitFor({state:'attached',timeout:20000})
         if(path.endsWith('/dashboard')){
           await page.locator('.ws-dashboard').waitFor({timeout:25000})
           if(await page.locator('.ws-tiles a').count()!==4)errors.add('missing dashboard cards')
