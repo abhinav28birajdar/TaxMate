@@ -114,14 +114,10 @@ export default function CAWalletPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-emerald-600" /> CA Digital Wallet & Payouts
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage collected client payments, gateway settlements, and bank payouts.
-          </p>
+          <h1><Wallet className="w-6 h-6 text-emerald-600" />Firm wallet</h1>
+          <p>Review collections, settlement records and payout requests.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={loadWallet} className="text-xs">
@@ -136,7 +132,7 @@ export default function CAWalletPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="ws-metrics grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-6 bg-gradient-to-r from-emerald-900/40 via-slate-900 to-slate-900 text-white rounded-2xl border border-emerald-500/30">
           <span className="text-xs font-semibold text-emerald-400">Available Wallet Balance</span>
           <div className="text-3xl font-extrabold text-white mt-2">

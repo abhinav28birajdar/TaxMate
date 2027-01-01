@@ -10,6 +10,14 @@ Search [published practices](https://taxmateone.vercel.app/find-ca) by name, fir
 
 CAs can open **Public CA Profile → Edit Profile**, check **List my practice in Find a CA** and save. Switch it off to remove the public listing. Linked clients retain access to their existing practice.
 
+## In your workspace
+
+CAs can start a return, add a client and review the practice’s filing pipeline from the dashboard. Clients can upload files, track their latest return and check what is due next. Both dashboards show tasks, upcoming appointments and recent activity. Select a card to open its records. The views refresh on database events, reconnect and periodic checks.
+
+Select the illustrated **TaxMate help** button in the bottom right to ask how to use the app. Suggested questions open the built-in guide directly. For typed questions, Gemini matches the question to a guide entry. The guide works locally if the provider is unavailable. The help panel keeps the last ten exchanges in memory and sends no workspace records or previous turns to Gemini. Keep financial details and identifiers out of questions.
+
+For general tax questions, open **Tax Assistant** after signing in. Check tax advice and filing status with a qualified professional.
+
 ## Watch the looping walkthrough
 
 [![Watch the TaxMate screen recording, from a CA’s task board to the client invoice](docs/media/taxmate-tour.gif)](https://taxmateone.vercel.app/tour)
@@ -33,6 +41,14 @@ The recording uses two temporary accounts and sample records. On-screen captions
 [![TaxMate in light and dark mode with illustrated CA and client portraits](docs/media/themes.png)](https://taxmateone.vercel.app/)
 
 Use the sun or moon in the top navigation to select light, dark or system mode.
+
+## Dashboard previews
+
+| CA practice · light | Client workspace · dark |
+| --- | --- |
+| [![CA dashboard with a filing pipeline, open task and deadline](docs/media/practice.png)](docs/media/practice.png) | [![Client dashboard showing the same linked return and deadline](docs/media/client.png)](docs/media/client.png) |
+
+These examples use temporary test accounts. The figures and dates are sample records.
 
 ## Inside the two workspaces
 
@@ -72,7 +88,7 @@ Check the project reference and existing history before using [the migration dir
 | --- | --- |
 | Video consultations | Both parties need a confirmed appointment, browser media permissions and a secure origin. For temporary relay credentials choose one of Metered (`METERED_APP`, `METERED_SECRET_KEY`, `CRON_SECRET` for daily rotation), Cloudflare (`TURN_KEY_ID`, `TURN_KEY_API_TOKEN`) or coturn (`TURN_URLS`, `TURN_SHARED_SECRET`). |
 | Email | Verify a sender domain in Resend. Configure `RESEND_FROM_EMAIL` and `RESEND_API_KEY` for app mail. Set up custom SMTP separately in Supabase Auth. [The SMTP utility](scripts/configure-smtp.mjs) targets the existing hosted project and only writes with `--apply`. |
-| General questions | Set `GEMINI_API_KEY` on the server. Use only non-sensitive questions. Workspace summaries stay separate. |
+| FAQ and general questions | Set `GEMINI_API_KEY` on the server. Use only non-sensitive questions. Workspace summaries stay separate. |
 | Document review | Configure a separate `GEMINI_DOCUMENT_API_KEY` only with appropriate processing terms. Extraction requires explicit approval to process a document. Compare results with the original and review before filing. |
 | Payments | Test mode and a displayed payment method do not establish settlement. Confirm provider onboarding, signed webhook delivery and reconciliation before enabling real collections. |
 

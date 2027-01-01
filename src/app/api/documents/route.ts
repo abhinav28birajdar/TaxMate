@@ -38,7 +38,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
       query = query.eq('client_id', requestedClientId);
-    } else if (!auth.isAdmin) {
+    }
+    if (!auth.isAdmin) {
       if (auth.role === 'CLIENT') {
         const clientIds = await getResolvedClientIdsForUser(auth.userId);
         const orParts = [`user_id.eq.${auth.userId}`, `uploaded_by.eq.${auth.userId}`];
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
         }
         query = query.or(orParts.join(','));
       } else {
-        query = query.or(`ca_id.eq.${auth.userId},user_id.eq.${auth.userId},uploaded_by.eq.${auth.userId}`);
+        query = query.or(`and(ca_id.eq.${auth.userId},is_shared_with_ca.not.is.false),user_id.eq.${auth.userId},uploaded_by.eq.${auth.userId}`);
       }
     }
 
@@ -130,7 +131,9 @@ export async function POST(request: NextRequest) {
         ca_id: auth.isCAOrStaff ? auth.userId : null,
         client_id: targetClientId,
         case_id: body.caseId || body.case_id || null,
+        name: fileName,
         file_name: fileName,
+        is_shared_with_ca: auth.isCAOrStaff || body.isSharedWithCa === true,
         file_type: body.type || body.fileType || body.mimeType || 'other',
         file_size: Number(body.fileSize || body.file_size || 0),
         file_path: filePath,

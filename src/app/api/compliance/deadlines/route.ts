@@ -8,6 +8,16 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+// Realtime policies identify a portal user by their auth ID. Keep roster IDs
+// for unlinked clients and continue reading existing roster-based deadlines.
+async function deadlineOwner(clientId: string, actorId: string) {
+  if (clientId === actorId) return actorId;
+  const { data, error } = await getServiceClient().from('clients')
+    .select('portal_user_id,portal_access').eq('id', clientId).maybeSingle();
+  if (error) throw error;
+  return data?.portal_access && data.portal_user_id ? data.portal_user_id : clientId;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const auth = await getSessionUser(req);
@@ -30,7 +40,7 @@ export async function GET(req: NextRequest) {
       if (!allowed) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
-      query = query.eq('client_id', clientId);
+      query = query.in('client_id', [clientId, await deadlineOwner(clientId, auth.userId)]);
     }
     if (!auth.isAdmin) {
       if (auth.role === 'CLIENT') {
@@ -94,7 +104,7 @@ export async function POST(req: NextRequest) {
           deadline_type: deadlineType,
           compliance_type: deadlineType,
           due_date: dueDate,
-          client_id: targetClientId,
+          client_id: await deadlineOwner(targetClientId, auth.userId),
           ca_id: auth.isCAOrStaff ? auth.userId : null,
           case_id: caseId || null,
           status: 'pending',

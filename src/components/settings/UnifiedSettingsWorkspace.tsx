@@ -298,17 +298,10 @@ export function UnifiedSettingsWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Settings className="w-4 h-4" /> Platform Settings & Preferences
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-            Account, Security & Privacy Settings
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            Manage your credentials, 2FA, active sessions, notifications, and stored preferences.
-          </p>
+          <h1>Account settings</h1>
+          <p>Manage sign-in, notifications and workspace preferences.</p>
         </div>
 
         <Button

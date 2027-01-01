@@ -86,6 +86,10 @@ export function UnifiedCATaxFilingWorkflow() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("action") === "new") setShowNewCaseModal(true);
+  }, []);
+
   const [selectedCase, setSelectedCase] = useState<TaxCase | null>(null);
   const [showNewCaseModal, setShowNewCaseModal] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState("");
@@ -246,14 +250,10 @@ export function UnifiedCATaxFilingWorkflow() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-6 h-6 text-emerald-400" /> CA Tax Filing Workflow & Case Management
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Complete lifecycle: Document Checklist → Income Verification → Draft Approval → E-Filing & Ack Receipt.
-          </p>
+          <h1><FileSpreadsheet className="w-6 h-6 text-emerald-400" />Tax work</h1>
+          <p>Organise return preparation, from document collection to client approval.</p>
         </div>
 
         <div className="flex items-center gap-2">

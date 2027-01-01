@@ -424,15 +424,10 @@ export function UnifiedTaxReturnManager() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-6 h-6 text-emerald-400" /> Income Tax Returns &amp;
-            Computation Engine
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Compare tax regimes, save drafts, and review returns prepared by your CA.
-          </p>
+          <h1><FileSpreadsheet className="w-6 h-6 text-emerald-400" />My tax returns</h1>
+          <p>Review drafts and share feedback with your CA.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

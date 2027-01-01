@@ -48,10 +48,11 @@ export default function CAServicesPage() {
   }
 
   return <div className="mx-auto max-w-5xl space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <div><h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Briefcase className="text-emerald-600"/>Services & fees</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Set your fee and turnaround for each service. Only active services appear in the directory.</p>
-      </div>
+    <header className="ws-page-heading flex flex-wrap items-center justify-between gap-4">
+      <div>
+          <h1><Briefcase className="text-emerald-600"/>Services & fees</h1>
+          <p>Set prices and turnaround times for your public directory listing.</p>
+        </div>
       <Button disabled={!!draft||pending} className="gap-2 bg-emerald-700 text-white hover:bg-emerald-800" onClick={()=>setDraft(empty)}><Plus size={16}/>Add service</Button>
     </header>
     {draft && <form onSubmit={e=>{e.preventDefault();void save(draft);}} className="grid gap-4 rounded-2xl border bg-card p-6 sm:grid-cols-2">

@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false });
 
     if (unreadOnly) {
-      query = query.or('is_read.eq.false,read.eq.false');
+      query = query.not('read','is',true).not('is_read','is',true);
     }
 
     const from = (page - 1) * pageSize;
@@ -64,8 +64,8 @@ export async function GET(request: NextRequest) {
 
     const notifications = (data || []).map((n: any) => ({
       ...n,
-      read: Boolean(n.read ?? n.is_read),
-      is_read: Boolean(n.is_read ?? n.read),
+      read: Boolean(n.read || n.is_read),
+      is_read: Boolean(n.read || n.is_read),
     }));
 
     return ok(

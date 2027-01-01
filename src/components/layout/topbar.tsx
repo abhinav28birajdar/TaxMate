@@ -32,7 +32,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { GlobalSearchDialog } from '@/components/shared/GlobalSearchDialog';
 import { useAuth } from '@/hooks/UnifiedAuthContext';
-import { useRealtimeNotifications } from '@/hooks/use-realtime';
+import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
 import Link from 'next/link';
 
 interface RecentNotification {
@@ -65,8 +65,8 @@ export function TopBar() {
       const json = await res.json();
       const rows: RecentNotification[] = Array.isArray(json.data) ? json.data : [];
       setRecentNotifications(rows.slice(0, 5));
-      const unread = rows.filter((n) => !(n.is_read ?? n.read)).length;
-      setUnreadCount(json.data?.unreadCount ?? unread);
+      const unread = rows.filter((n) => !(n.read || n.is_read)).length;
+      setUnreadCount(json.unreadCount ?? unread);
     } catch {
       // Silently preserve empty feed
     } finally {
@@ -78,9 +78,7 @@ export function TopBar() {
     loadNotifications();
   }, [loadNotifications, pathname]);
 
-  useRealtimeNotifications(user?.id || '', () => {
-    void loadNotifications();
-  });
+  useWorkspaceRefresh(['notifications'], loadNotifications, !!user?.id, 60000, 'user_id=eq.'+user?.id);
 
   useEffect(() => {
     const handleShortcut = (e: KeyboardEvent) => {
@@ -95,11 +93,11 @@ export function TopBar() {
 
   const handleNotificationClick = async (notifId?: string) => {
     if (notifId) {
-      fetch('/api/notifications', {
+      await fetch('/api/notifications', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notificationId: notifId }),
-      }).catch(() => null);
+      }).then(()=>loadNotifications()).catch(() => null);
     }
     if ((pathname.startsWith('/client') || pathname.startsWith('/portal'))) {
       router.push('/client/notifications');
@@ -126,7 +124,7 @@ export function TopBar() {
     user?.name ||
     user?.email?.split('@')[0] ||
     (role === 'CLIENT' ? 'Client' : role === 'SUPER_ADMIN' ? 'Super Admin' : 'CA Partner');
-  const userInitials = userName.slice(0, 2).toUpperCase();
+  const userInitials = userName.trim().split(/\s+/).slice(0,2).map((part:string)=>part.charAt(0)).join('').toUpperCase();
   const accountLabel =
     role === 'SUPER_ADMIN'
       ? 'Super Admin Console'
@@ -153,7 +151,7 @@ export function TopBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur-md px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 text-white">
+      <header className="ws-header sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur-md px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 text-white">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="-m-2.5 p-2.5 text-gray-400 hover:text-white lg:hidden">
@@ -161,7 +159,7 @@ export function TopBar() {
               <Menu className="h-6 w-6" aria-hidden="true" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="p-0 w-64 bg-[#0A0A0A] border-r border-white/10 text-white">
+          <SheetContent side="left" aria-label="Navigation" className="ws-drawer p-0 w-72 bg-[#0A0A0A] border-r border-white/10 text-white">
             {pathname.startsWith('/admin') ? (
               <AdminSidebar />
             ) : (pathname.startsWith('/client') || pathname.startsWith('/portal')) ? (
@@ -175,21 +173,21 @@ export function TopBar() {
         {/* Separator for mobile */}
         <div className="h-6 w-px bg-white/10 lg:hidden" aria-hidden="true" />
 
-        <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 items-center">
+        <div className="ws-actions-bar min-w-0 flex flex-1 gap-x-4 self-stretch lg:gap-x-6 items-center">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex flex-1 items-center max-w-lg h-9 px-3 text-xs text-gray-400 bg-[#141414] hover:bg-[#1A1A1A] border border-white/10 rounded-xl transition-all shadow-inner group"
+            aria-label="Search workspace" className="ws-search flex flex-1 items-center max-w-lg h-9 px-3 text-xs text-gray-400 bg-[#141414] hover:bg-[#1A1A1A] border border-white/10 rounded-xl transition-all shadow-inner group"
           >
             <Search className="h-4 w-4 mr-2.5 text-gray-400 group-hover:text-emerald-400 transition-colors" />
-            <span className="flex-1 text-left">{role === 'CLIENT' ? 'Search your documents and messages' : 'Search clients, documents and returns'}</span>
+            <span className="hidden sm:block flex-1 text-left">{role === 'CLIENT' ? 'Search your documents and messages' : 'Search clients, documents and returns'}</span>
             <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-white/10 rounded font-mono text-gray-400">
               ⌘K
             </kbd>
           </button>
 
           <div className="flex items-center gap-x-3 lg:gap-x-4 ml-auto">
-            {pathname.startsWith('/ca') && <WorkspaceSwitcher />}
+            {pathname.startsWith('/ca') && <div className="hidden md:block"><WorkspaceSwitcher /></div>}
             <ThemeToggle />
 
             {/* Interactive Notifications Bell Dropdown */}
@@ -241,7 +239,7 @@ export function TopBar() {
                             </div>
                           )}
                         </div>
-                        {!(item.is_read ?? item.read) && (
+                        {!(item.read || item.is_read) && (
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
                         )}
                       </DropdownMenuItem>
@@ -272,7 +270,7 @@ export function TopBar() {
                     <AvatarFallback className="text-emerald-400 font-bold text-xs">{userInitials}</AvatarFallback>
                   </Avatar>
                   <span className="hidden lg:flex lg:items-center">
-                    <span className="ml-3 text-xs font-bold text-white" aria-hidden="true">
+                    <span className="ml-2 text-sm font-semibold max-w-32 truncate text-foreground" aria-hidden="true">
                       {userName}
                     </span>
                   </span>

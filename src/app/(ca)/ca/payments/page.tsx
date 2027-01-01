@@ -181,17 +181,10 @@ export default function CAPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <CreditCard className="w-4 h-4" /> Practice Financials & Billing
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Payments Received & Gateway Settlements
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Track online Razorpay collections and offline NEFT/bank settlements across client invoices.
-          </p>
+          <h1>Payments received</h1>
+          <p>Review recorded payments and outstanding invoices.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -213,7 +206,7 @@ export default function CAPaymentsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="ws-metrics grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 bg-[#111111] border border-emerald-500/20 rounded-2xl">
           <span className="text-xs font-semibold text-emerald-400">Total Collections Recorded</span>
           <div className="text-3xl font-extrabold text-white mt-1">

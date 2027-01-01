@@ -1,7 +1,7 @@
+import { canAccessDocument } from '@/lib/api/document-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/backend/supabase';
 import {
-  canAccessClientRecord,
   createSignedStorageUrl,
   getSessionUser,
 } from '@/lib/api/server-auth';
@@ -36,12 +36,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Document not found' }, { status: 404 });
       }
 
-      const authorized =
-        auth.isAdmin ||
-        doc.user_id === auth.userId ||
-        doc.uploaded_by === auth.userId ||
-        doc.ca_id === auth.userId ||
-        (doc.client_id ? await canAccessClientRecord(auth, doc.client_id) : false);
+      const authorized = await canAccessDocument(auth, doc);
 
       if (!authorized) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

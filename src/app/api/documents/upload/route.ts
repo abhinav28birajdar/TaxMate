@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     const financialYear = ((formData.get('financialYear') as string) || '').trim() || null;
     const lifecycleStatus = ((formData.get('lifecycleStatus') as string) || 'Under Review').trim();
     const isSharedWithCaRaw = formData.get('isSharedWithCa');
-    const isSharedWithCa = isSharedWithCaRaw === null ? true : String(isSharedWithCaRaw) !== 'false';
+    const isSharedWithCa = auth.isCAOrStaff || isSharedWithCaRaw === 'true';
     const description = (formData.get('description') as string) || '';
 
     if (!file || typeof file === 'string' || file.size === 0) {
@@ -103,6 +103,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Resolve the one active portal link only when the client chose to share.
+    if (auth.role === 'CLIENT' && isSharedWithCa && !resolvedCaId && !caseId) {
+      const { data: links, error } = await serviceClient.from('clients')
+        .select('assigned_ca_id').eq('portal_user_id', auth.userId).eq('portal_access', true);
+      if (error) throw error;
+      const practices = [...new Set((links || []).map(link => link.assigned_ca_id).filter(Boolean))];
+      if (practices.length === 1) resolvedCaId = practices[0];
+    }
+
     const rawExt = file.name.split('.').pop() || 'bin';
     const safeExt = rawExt.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) || 'bin';
     const folder = caseId || resolvedClientId;
@@ -145,7 +154,7 @@ export async function POST(req: NextRequest) {
           financial_year: financialYear,
           description,
           status: 'active',
-          is_shared_with_ca: isSharedWithCa,
+          is_shared_with_ca: isSharedWithCa && Boolean(resolvedCaId),
           metadata: {
             path: uploadData.path,
             original_name: file.name,
@@ -242,8 +251,11 @@ export async function GET(req: NextRequest) {
 
     if (error) throw error;
 
+    const visible = (documents || []).filter(doc => auth.isAdmin || !auth.isCAOrStaff ||
+      doc.uploaded_by === auth.userId || doc.user_id === auth.userId ||
+      (doc.ca_id === auth.userId && doc.is_shared_with_ca !== false));
     const withUrls = await Promise.all(
-      (documents || []).map(async (doc: any) => {
+      visible.map(async (doc: any) => {
         const pathOrUrl = doc.file_path || doc.file_url;
         const signedUrl = pathOrUrl ? await createSignedStorageUrl('documents', pathOrUrl, 3600) : null;
         return {

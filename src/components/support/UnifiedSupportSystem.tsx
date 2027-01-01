@@ -247,17 +247,10 @@ export function UnifiedSupportSystem() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <LifeBuoy className="w-4 h-4" /> Support & Help Center
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-            Help Center, FAQs & Support Desk
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            Get instant assistance for tax filing issues, billing inquiries, or submit verified support tickets.
-          </p>
+          <h1>Support desk</h1>
+          <p>Find answers or track a support request.</p>
         </div>
 
         <Button

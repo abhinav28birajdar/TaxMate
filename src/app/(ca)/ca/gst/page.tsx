@@ -102,14 +102,10 @@ export default function GSTCompliancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-emerald-600" /> GST Management Suite
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            GSTR-1, GSTR-3B, GSTR-9 returns tracking and GST compliance / notice items.
-          </p>
+          <h1><ShieldCheck className="w-6 h-6 text-emerald-600" />GST compliance & ITC</h1>
+          <p>Check return status, reconcile input tax credit and review notices.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={loadGstData} className="text-xs">

@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/UnifiedAuthContext";
-import { useRealtimeTasks } from "@/hooks/use-realtime";
+import { useWorkspaceRefresh } from "@/hooks/use-workspace-refresh";
 
 export type TaskStatus =
   | "pending"
@@ -137,9 +137,9 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
 
   const actorName = user?.name || user?.email?.split("@")[0] || "You";
 
-  const fetchTasksAndClients = useCallback(async () => {
+  const fetchTasksAndClients = useCallback(async (quiet = false) => {
     if (!user) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     try {
       const requests: Promise<Response>[] = [fetch("/api/tasks?limit=100")];
       if (portal === "ca") {
@@ -160,7 +160,7 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
             title: row.title,
             client: row.client_name || meta.clientName || "Client Workspace",
             clientId: row.client_id || null,
-            isMyTask: row.assigned_to === user.id || row.ca_id === user.id || row.client_id === user.id,
+            isMyTask: portal !== "ca" || row.assigned_to === user.id || row.ca_id === user.id || row.client_id === user.id,
             priority: formatPriorityLabel(row.priority),
             status,
             due: row.due_date
@@ -189,6 +189,7 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
           };
         });
         setTasks(mapped);
+        setSelectedTask(current => current ? mapped.find(row => row.id === current.id) ?? null : null);
       }
 
       if (clientsRes?.ok) {
@@ -198,9 +199,7 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
           name: c.display_name || c.full_name || c.email || "Client",
         }));
         setClientsList(cRows);
-        if (!newClientId && cRows.length > 0) {
-          setNewClientId(cRows[0].id);
-        }
+        setNewClientId(current => current || cRows[0]?.id || "");
       }
     } catch (err) {
       console.error("Failed loading tasks:", err);
@@ -208,14 +207,9 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
     } finally {
       setLoading(false);
     }
-  }, [user, portal, newClientId]);
+  }, [user, portal]);
 
-  useRealtimeTasks(
-    user?.id || "",
-    () => { void fetchTasksAndClients(); },
-    () => { void fetchTasksAndClients(); },
-    () => { void fetchTasksAndClients(); }
-  );
+  useWorkspaceRefresh(["tasks", "clients"], () => fetchTasksAndClients(true), Boolean(user), 45000);
 
   useEffect(() => {
     if (user) {
@@ -492,20 +486,15 @@ export function UnifiedTasksWorkflow({ portal = "client" }: { portal: "ca" | "cl
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <CheckSquare className="w-6 h-6 text-emerald-400" />{" "}
-            {portal === "ca" ? "Practice Tasks & Compliance Board" : "Tasks & Compliance Workflow"}
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Track filings, document submissions, approvals, and milestone tasks across tax engagements.
-          </p>
+          <h1><CheckSquare className="w-6 h-6 text-emerald-400" />{portal === "ca" ? "Tasks & workflow" : "My tasks"}</h1>
+          <p>Track due dates, priorities and work waiting for review.</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
-            onClick={fetchTasksAndClients}
+            onClick={() => void fetchTasksAndClients()}
             variant="outline"
             disabled={loading}
             className="border-white/10 text-gray-300 hover:bg-white/5 text-xs rounded-xl"

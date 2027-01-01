@@ -29,7 +29,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/client";
+import { useWorkspaceRefresh } from "@/hooks/use-workspace-refresh";
 import { useAuth } from "@/hooks/UnifiedAuthContext";
 
 interface MessageAttachment {
@@ -121,8 +121,8 @@ export function UnifiedChatWorkspace({
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
-  const [showEventTicker, setShowEventTicker] = useState(true);
-  const [latestEvent, setLatestEvent] = useState("Encrypted Supabase Realtime messaging active");
+  const activeRoom = useRef(selectedRoomId);
+  activeRoom.current = selectedRoomId;
   const [showNewChatModal, setShowNewChatModal] = useState(false);
   const [creatingChat, setCreatingChat] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
@@ -132,17 +132,9 @@ export function UnifiedChatWorkspace({
   const imageInputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  const supabase = useMemo(() => {
+  const fetchConversations = useCallback(async (quiet = false) => {
     try {
-      return createClient();
-    } catch {
-      return null;
-    }
-  }, []);
-
-  const fetchConversations = useCallback(async () => {
-    try {
-      setLoadingRooms(true);
+      if (!quiet) setLoadingRooms(true);
       const res = await fetch("/api/conversations", { credentials: "include" });
       const json = await res.json();
       if (!res.ok) {
@@ -162,15 +154,13 @@ export function UnifiedChatWorkspace({
 
       setRooms(mappedRooms);
       setContacts(json.contacts || []);
-      if (mappedRooms.length > 0 && !selectedRoomId) {
-        setSelectedRoomId(mappedRooms[0].id);
-      }
+      setSelectedRoomId(current => mappedRooms.some(room => room.id === current) ? current : mappedRooms[0]?.id || "");
     } catch (err: any) {
       toast.error(err.message || "Could not load conversations");
     } finally {
       setLoadingRooms(false);
     }
-  }, [selectedRoomId]);
+  }, []);
 
   const mapRawMessage = useCallback(
     (raw: any, currentRoomName?: string): ChatMessage => {
@@ -198,10 +188,10 @@ export function UnifiedChatWorkspace({
   );
 
   const fetchMessagesForRoom = useCallback(
-    async (roomId: string, roomName?: string) => {
+    async (roomId: string, roomName?: string, quiet = false) => {
       if (!roomId) return;
       try {
-        setLoadingMessages(true);
+        if (!quiet) setLoadingMessages(true);
         const res = await fetch(
           `/api/messages?conversationId=${encodeURIComponent(roomId)}&limit=100`,
           { credentials: "include" }
@@ -231,6 +221,7 @@ export function UnifiedChatWorkspace({
             : m;
         });
 
+        if (roomId !== activeRoom.current) return;
         setMessages(hydrated);
         // Clear local unread count for opened room
         setRooms((prev) =>
@@ -239,7 +230,7 @@ export function UnifiedChatWorkspace({
       } catch (err: any) {
         toast.error(err.message || "Could not load messages");
       } finally {
-        setLoadingMessages(false);
+        if (roomId === activeRoom.current) setLoadingMessages(false);
       }
     },
     [mapRawMessage]
@@ -260,46 +251,20 @@ export function UnifiedChatWorkspace({
     }
   }, [selectedRoomId, currentRoom?.name, fetchMessagesForRoom]);
 
-  // Supabase Realtime subscription for selected conversation
-  useEffect(() => {
-    if (!supabase || !selectedRoomId) return;
-    const channel = supabase
-      .channel(`chat:${selectedRoomId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "messages",
-          filter: `conversation_id=eq.${selectedRoomId}`,
-        },
-        (payload: any) => {
-          if (payload.eventType === "INSERT" && payload.new) {
-            const incoming = mapRawMessage(payload.new, currentRoom?.name);
-            setMessages((prev) =>
-              prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
-            );
-            setLatestEvent(
-              `${incoming.senderName}: ${incoming.text.slice(0, 80) || "Attachment"}`
-            );
-          } else if (payload.eventType === "UPDATE" && payload.new) {
-            if (payload.new.deleted_at) {
-              setMessages((prev) => prev.filter((m) => m.id !== payload.new.id));
-            } else {
-              const updated = mapRawMessage(payload.new, currentRoom?.name);
-              setMessages((prev) =>
-                prev.map((m) => (m.id === updated.id ? { ...m, ...updated } : m))
-              );
-            }
-          }
-        }
-      )
-      .subscribe();
+  // Reload through the authorized endpoints for new rooms, edits, deletes and read receipts.
+  const connected = useWorkspaceRefresh(["conversations", "messages"], async () => {
+    await Promise.all([
+      fetchConversations(true),
+      fetchMessagesForRoom(selectedRoomId, currentRoom?.name, true),
+    ]);
+  }, Boolean(user?.id), 30000);
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [supabase, selectedRoomId, currentRoom?.name, mapRawMessage]);
+  useEffect(() => {
+    setMessages([]);
+    setInputMessage("");
+    setEditingMessage(null);
+    setReplyingTo(null);
+  }, [selectedRoomId]);
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -361,7 +326,7 @@ export function UnifiedChatWorkspace({
       }
 
       const saved = json.data?.message;
-      if (saved) {
+      if (saved && activeRoom.current === selectedRoomId) {
         const mapped = mapRawMessage(saved, currentRoom?.name);
         if (replyingTo) {
           mapped.replyTo = {
@@ -375,8 +340,10 @@ export function UnifiedChatWorkspace({
         );
       }
 
-      setInputMessage("");
-      setReplyingTo(null);
+      if (activeRoom.current === selectedRoomId) {
+        setInputMessage("");
+        setReplyingTo(null);
+      }
       setRooms((prev) =>
         prev.map((r) =>
           r.id === selectedRoomId
@@ -440,7 +407,7 @@ export function UnifiedChatWorkspace({
         throw new Error(msgJson.message || msgJson.error || "Failed to send attachment");
       }
 
-      if (msgJson.data?.message) {
+      if (msgJson.data?.message && activeRoom.current === selectedRoomId) {
         const mapped = mapRawMessage(msgJson.data.message, currentRoom?.name);
         setMessages((prev) =>
           prev.some((m) => m.id === mapped.id) ? prev : [...prev, mapped]
@@ -629,6 +596,7 @@ export function UnifiedChatWorkspace({
   });
 
   const filteredMessages = messages.filter((m) => {
+    if (m.conversationId !== selectedRoomId) return false;
     if (!messageSearchQuery.trim()) return true;
     return m.text?.toLowerCase().includes(messageSearchQuery.toLowerCase());
   });
@@ -658,35 +626,22 @@ export function UnifiedChatWorkspace({
         }}
       />
 
-      {showEventTicker && (
-        <div className="p-3 bg-[#111111] border border-emerald-500/20 rounded-2xl flex items-center justify-between text-xs text-white shadow-lg">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-2.5 w-2.5 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="font-bold text-emerald-400 uppercase tracking-wider text-[11px] shrink-0">
-              Realtime Stream:
-            </span>
-            <div className="truncate text-gray-300">{latestEvent}</div>
-          </div>
-          <button
-            onClick={() => setShowEventTicker(false)}
-            className="text-gray-400 hover:text-white ml-4"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      <div className="ws-page-heading">
+        <div>
+          <h1><MessageSquare />Messages</h1>
+          <p>{portal === "ca" ? "Conversations with your clients." : "Conversations with your CA."}</p>
         </div>
-      )}
+        <span className="text-sm font-medium" role="status">{connected ? "Live updates" : "Checking for updates"}</span>
+      </div>
 
-      <div className="min-h-[600px] lg:h-[calc(100vh-170px)] flex flex-col md:flex-row bg-[#0A0A0A] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+      <div className="min-h-[600px] lg:h-[calc(100dvh-248px)] flex flex-col md:flex-row bg-[#0A0A0A] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
         {/* Left Sidebar */}
         <div className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-white/10 flex flex-col bg-[#0F0F0F] shrink-0 max-h-72 md:max-h-none">
           <div className="p-4 border-b border-white/10 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-emerald-500" />
-                <h2 className="font-bold text-white text-base">Messages</h2>
+                <h2 className="font-bold text-white text-base">Conversations</h2>
               </div>
               <Button
                 onClick={() => setShowNewChatModal(true)}

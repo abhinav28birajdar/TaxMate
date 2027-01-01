@@ -63,6 +63,16 @@ try {
         await page.waitForLoadState('networkidle',{timeout:12000}).catch(()=>{})
         const finalPath=new URL(page.url()).pathname
         if(!finalPath.startsWith(prefix) && !(role==='CLIENT'&&finalPath.startsWith('/portal/'))) errors.add('redirect='+finalPath)
+        if(!await page.locator('.workspace .ws-nav [aria-current="page"]').count()) errors.add('missing active navigation')
+        if(path.endsWith('/dashboard')){
+          await page.locator('.ws-dashboard').waitFor({timeout:25000})
+          if(await page.locator('.ws-tiles a').count()!==4)errors.add('missing dashboard cards')
+          await page.getByRole('button',{name:'Open TaxMate help'}).click()
+          await page.getByRole('button',{name:caRole?'How do I add a client?':'How do I find a CA?'}).click()
+          const href=await page.locator('.tm-thread a').first().getAttribute('href')
+          if(!href?.startsWith(prefix))errors.add('wrong help destination')
+          await page.keyboard.press('Escape')
+        }
         const content=await page.locator('body').innerText({timeout:4000})
         if(/application error|something went wrong|404:|page not found|unexpected error|failed to load|could not load/i.test(content)) errors.add('visible error')
         if(!await page.locator('h1,h2,h3,[role="heading"]').count()) errors.add('missing heading')

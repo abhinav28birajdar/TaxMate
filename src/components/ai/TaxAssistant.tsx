@@ -92,12 +92,10 @@ export function TaxAssistant({ variant }: { variant: 'ca' | 'client' }) {
 
   return (
     <div className={cn('mx-auto space-y-4', variant === 'client' ? 'max-w-5xl p-6' : 'max-w-7xl')}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="ws-page-heading flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <Bot className="h-6 w-6 text-emerald-600 dark:text-emerald-400" /> AI Tax Assistant
-          </h1>
-          <p className="text-sm text-muted-foreground">Ask general tax questions or see a summary of your TaxMate workspace.</p>
+          <h1><Bot className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />Tax assistant</h1>
+          <p>Ask a general question or review your workspace summary.</p>
         </div>
         <Button variant="outline" onClick={() => send('workspace')} disabled={!ready}>
           <ListChecks className="mr-2 h-4 w-4" /> Workspace summary

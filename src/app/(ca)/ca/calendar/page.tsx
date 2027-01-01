@@ -1,7 +1,6 @@
 'use client';
 
 import { useWorkspaceRefresh } from '@/hooks/use-workspace-refresh';
-import { useMultipleRealtimeSubscriptions } from "@/hooks/use-realtime";
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar as CalendarIcon,
@@ -38,9 +37,9 @@ export default function CACalendarPage() {
   const [newDate, setNewDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [newDescription, setNewDescription] = useState('');
 
-  const loadCalendar = useCallback(async () => {
+  const loadCalendar = useCallback(async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const [deadRes, apptRes, taskRes, clientRes] = await Promise.all([
         fetch('/api/compliance/deadlines', { credentials: 'include' }),
         fetch('/api/appointments?limit=50', { credentials: 'include' }),
@@ -53,7 +52,9 @@ export default function CACalendarPage() {
 
       const clientNameMap = new Map<string, string>();
       for (const c of clientList) {
-        clientNameMap.set(c.id, c.display_name || c.full_name || 'Client');
+        const name = c.display_name || c.full_name || 'Client';
+        clientNameMap.set(c.id, name);
+        if (c.portal_user_id) clientNameMap.set(c.portal_user_id, name);
       }
 
       const items: CalendarEvent[] = [];
@@ -129,8 +130,7 @@ export default function CACalendarPage() {
     }
   }, []);
 
-  useMultipleRealtimeSubscriptions(["workspace_deadlines","appointments","tasks"].map(table => ({table, onInsert: () => void loadCalendar(), onUpdate: () => void loadCalendar(), onDelete: () => void loadCalendar()})));
-  useWorkspaceRefresh(["workspace_deadlines","appointments","tasks","clients"], loadCalendar);
+  useWorkspaceRefresh(["workspace_deadlines","appointments","tasks","clients"], () => loadCalendar(true), true, 60000);
 
   useEffect(() => {
     loadCalendar();
@@ -178,23 +178,16 @@ export default function CACalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <CalendarIcon className="w-4 h-4" /> Tax & Statutory Calendar
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-            Tax Calendar & Filing Deadlines
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            Unified schedule of compliance deadlines, client consultations, and task due dates.
-          </p>
+          <h1>Tax calendar</h1>
+          <p>See deadlines, tasks and appointments together.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={loadCalendar}
+            onClick={() => void loadCalendar()}
             className="border-white/10 text-gray-300 text-xs rounded-xl"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />

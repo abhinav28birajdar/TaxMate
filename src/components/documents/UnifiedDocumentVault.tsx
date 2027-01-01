@@ -220,6 +220,10 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
   const [editDocAY, setEditDocAY] = useState("2026-27");
   const [savingEdit, setSavingEdit] = useState(false);
 
+  type Recipient = { id: string; clientId?: string; name: string; email?: string };
+  const [recipients, setRecipients] = useState<Recipient[]>([]);
+  const [recipientId, setRecipientId] = useState("");
+  const shareRequest = useRef(0);
   const [shareDoc, setShareDoc] = useState<VaultDocument | null>(null);
   const [shareLink, setShareLink] = useState("");
   const [loadingShare, setLoadingShare] = useState(false);
@@ -303,7 +307,7 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
         fd.append("category", uploadCategory);
         fd.append("financialYear", uploadAY);
         fd.append("lifecycleStatus", portal === "ca" ? "Verified" : "Submitted");
-        fd.append("isSharedWithCa", "true");
+        fd.append("isSharedWithCa", String(portal === "ca"));
         if (portal === "ca" && uploadClientId) {
           fd.append("clientId", uploadClientId);
         }
@@ -437,53 +441,43 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
   };
 
   const handleOpenShare = async (doc: VaultDocument) => {
+    const request = ++shareRequest.current;
     setShareDoc(doc);
-    setShareLink(doc.signedUrl || "");
+    setShareLink("");
+    setRecipientId("");
+    setRecipients([]);
     setLoadingShare(true);
     try {
-      const res = await fetch(`/api/documents/download?id=${encodeURIComponent(doc.id)}`, {
-        credentials: "include",
-      });
-      const json = await res.json();
-      if (res.ok && json.signedUrl) {
-        setShareLink(json.signedUrl);
-      }
+      const [link, directory] = await Promise.all([
+        fetch("/api/documents/download?id=" + encodeURIComponent(doc.id)).then(r => r.ok ? r.json() : null),
+        fetch("/api/conversations").then(r => r.ok ? r.json() : null).catch(() => null),
+      ]);
+      if (shareRequest.current !== request) return;
+      if (!link?.signedUrl) throw Error();
+      setShareLink(link.signedUrl);
+      const contacts: Recipient[] = directory?.contacts || [];
+      setRecipients(contacts.filter(contact => portal === "client" || !doc.clientId ||
+        doc.clientId === contact.id || doc.clientId === contact.clientId));
     } catch {
-      // Keep fallback signedUrl if present
+      toast.error("Could not create the document link. Try again.");
     } finally {
-      setLoadingShare(false);
+      if (request === shareRequest.current) setLoadingShare(false);
     }
   };
 
   const handleSendShareInChat = async () => {
-    if (!shareDoc) return;
+    const recipient = recipients.find(contact => contact.id === recipientId);
+    if (!shareDoc || !recipient || !shareLink || sendingToPeer) return;
     try {
       setSendingToPeer(true);
-      const convRes = await fetch("/api/conversations", { credentials: "include" });
-      const convJson = await convRes.json();
-      if (!convRes.ok) {
-        throw new Error(convJson.error || "Could not access chat channels");
-      }
-
-      let targetConvId: string | undefined = convJson.conversations?.[0]?.id;
-      if (!targetConvId && convJson.contacts?.[0]?.id) {
-        const createRes = await fetch("/api/conversations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            participantId: convJson.contacts[0].id,
-            title: convJson.contacts[0].name,
-          }),
-        });
-        const createJson = await createRes.json();
-        targetConvId = createJson.conversation?.id;
-      }
-
-      if (!targetConvId) {
-        toast.info("No active conversation found. Copy the signed link instead.");
-        return;
-      }
+      const createRes = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ participantId: recipient.id, title: recipient.name }),
+      });
+      const createJson = await createRes.json();
+      const targetConvId = createJson.conversation?.id;
+      if (!createRes.ok || !targetConvId) throw Error("Unable to open the selected conversation.");
 
       const msgRes = await fetch("/api/messages", {
         method: "POST",
@@ -560,14 +554,10 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
       />
 
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <FolderLock className="w-6 h-6 text-emerald-400" /> Customer Documents Vault
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Private encrypted Supabase Storage repository across all 15 tax document categories.
-          </p>
+          <h1><FolderLock className="w-6 h-6 text-emerald-400" />Document vault</h1>
+          <p>Upload, organise and review your tax documents.</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -858,7 +848,7 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
                   <Upload className="w-5 h-5 text-emerald-400" /> Upload Tax Documents
                 </h3>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Files are stored directly inside your private encrypted bucket.
+                  {portal === "client" ? "Use Share after upload to send a link to a specific contact." : "Check the selected client before uploading."}
                 </p>
               </div>
               <button
@@ -1335,7 +1325,7 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
 
             <div className="space-y-3 text-xs">
               <p className="text-gray-300">
-                Short-lived (15 min) signed access link for <strong>{shareDoc.name}</strong>.
+                Anyone with this link can access <strong>{shareDoc.name}</strong> for 15 minutes.
               </p>
 
               <div>
@@ -1362,11 +1352,20 @@ export function UnifiedDocumentVault({ portal = "client" }: { portal: "client" |
               </div>
             </div>
 
+            <label className="block text-sm">Chat recipient
+              <select className="block mt-2 w-full border p-3" value={recipientId}
+                disabled={loadingShare || sendingToPeer || !recipients.length} onChange={e => setRecipientId(e.target.value)}>
+                <option value="">{loadingShare ? "Loading…" : recipients.length ? "Choose a contact" : "No linked contact for this document"}</option>
+                {recipients.map(contact => <option key={contact.id} value={contact.id}>
+                  {contact.name}{contact.email ? " · " + contact.email : ""}
+                </option>)}
+              </select>
+            </label>
             <div className="flex justify-between items-center pt-3 border-t border-white/10">
               <Button
                 size="sm"
                 variant="outline"
-                disabled={sendingToPeer}
+                disabled={sendingToPeer || loadingShare || !recipientId || !shareLink}
                 onClick={handleSendShareInChat}
                 className="text-xs border-emerald-500/30 text-emerald-400"
               >

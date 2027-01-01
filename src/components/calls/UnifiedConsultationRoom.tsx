@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkspaceRefresh } from "@/hooks/use-workspace-refresh";
 import { PeerCall } from "./PeerCall";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -308,13 +309,9 @@ export function UnifiedConsultationRoom({
     if (screenVideoRef.current) screenVideoRef.current.srcObject = screenStreamRef.current;
   }, [isCallActive, videoOn, isScreenSharing, activeTab]);
 
-  useEffect(() => {
-    if (joined || isCallActive) return;
-    const refresh = () => { if (!document.hidden) void loadConsultationData(); };
-    const timer = window.setInterval(refresh, 30000);
-    window.addEventListener('focus', refresh);
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
-  }, [joined, isCallActive, loadConsultationData]);
+  useWorkspaceRefresh(["appointments"], loadConsultationData, !joined && !isCallActive, 30000);
+
+
 
   if (joined) return <PeerCall id={joined} leave={() => setJoined(null)} />;
   const currentAppointment =
@@ -323,15 +320,10 @@ export function UnifiedConsultationRoom({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Video className="w-6 h-6 text-emerald-400" /> Consultation &amp; Document Review Room
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Join a confirmed video appointment or review your Vault
-            documents.
-          </p>
+          <h1><Video className="w-6 h-6 text-emerald-400" />Video consultations</h1>
+          <p>Join a confirmed appointment or review documents before the call.</p>
         </div>
 
         <div className="flex items-center gap-2">

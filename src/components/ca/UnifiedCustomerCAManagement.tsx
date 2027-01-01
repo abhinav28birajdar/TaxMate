@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkspaceRefresh } from "@/hooks/use-workspace-refresh";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { matchesPractitioner } from "@/lib/directory";
 import {
@@ -269,6 +270,8 @@ export function UnifiedCustomerCAManagement({
     }
   }, []);
 
+  useWorkspaceRefresh(["ca_profiles", "ca_engagement_requests", "ca_client_relationships", "ca_services", "reviews"], () => loadData(true), true, 45000);
+
   useEffect(() => {
     void loadData();
     const refresh = () => { if (!document.hidden) void loadData(true); };
@@ -449,14 +452,10 @@ export function UnifiedCustomerCAManagement({
   return (
     <div className="space-y-6 max-w-7xl mx-auto text-white">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Users className="w-6 h-6 text-emerald-400" /> Your CA directory
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Find a practice, send a request and track your engagements.
-          </p>
+          <h1><Users className="w-6 h-6 text-emerald-400" />Your CA directory</h1>
+          <p>Search practices, send requests and review your engagements.</p>
         </div>
 
         <div className="flex items-center gap-2">

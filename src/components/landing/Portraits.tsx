@@ -1,8 +1,11 @@
+import { useId } from 'react';
+
 // Original practice portraits. Keep the flat colours consistent in both themes.
 export function Portrait({ client = false }: { client?: boolean }) {
+  const clip = useId().replace(/[^A-Za-z0-9_-]/g, "");
   return <svg viewBox="0 0 180 180" fill="none" aria-hidden="true">
-    <defs><clipPath id={client ? 'client-bust' : 'ca-bust'}><circle cx="90" cy="90" r="89"/></clipPath></defs>
-    <g clipPath={client ? 'url(#client-bust)' : 'url(#ca-bust)'} stroke="#142d29" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
+    <defs><clipPath id={clip}><circle cx="90" cy="90" r="89"/></clipPath></defs>
+    <g clipPath={'url(#'+clip+')'} stroke="#142d29" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="90" cy="90" r="90" fill={client ? '#ffdbab' : '#d7d4ff'} stroke="none"/>
       {client ? <g>
         <path fill="#18362e" d="M50 93Q30 77 40 51C28 34 51 18 66 27Q81 4 100 22Q116 12 124 31Q147 29 144 54Q160 66 142 83L120 106Z"/>

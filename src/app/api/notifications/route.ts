@@ -52,14 +52,18 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from('notifications')
       .select('*', { count: 'exact' })
-      .eq('user_id', targetUserId)
+      .eq('user_id', targetUserId).eq('is_deleted',false)
       .order('created_at', { ascending: false });
 
     if (unreadOnly) {
-      query = query.eq('read', false);
+      query = query.not('read','is',true).not('is_read','is',true);
     }
 
-    const { data, count, error } = await query.range(from, from + limit - 1);
+    const [{data,count,error},unread] = await Promise.all([
+      query.range(from, from + limit - 1),
+      supabase.from('notifications').select('id',{head:true,count:'exact'})
+        .eq('user_id',targetUserId).eq('is_deleted',false).not('read','is',true).not('is_read','is',true)
+    ]);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
@@ -68,6 +72,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       data: data || [],
       total: count || 0,
+      unreadCount:unread.count ?? undefined,
       page,
       limit,
       pages: Math.ceil((count || 0) / limit),
@@ -90,6 +95,7 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const { notificationId, id, all = false } = body;
     const targetId = notificationId || id;
+    if (all !== true && !targetId) return NextResponse.json({error:'Choose a notification.'},{status:400});
     const now = new Date().toISOString();
 
     const supabase = getServiceClient();
@@ -97,11 +103,12 @@ export async function PATCH(request: NextRequest) {
       .from('notifications')
       .update({
         read: true,
+        is_read:true,
         read_at: now,
       })
       .eq('user_id', auth.userId);
 
-    if (!all && targetId) {
+    if (all !== true && targetId) {
       query = query.eq('id', targetId);
     }
 

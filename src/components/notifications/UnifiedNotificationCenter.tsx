@@ -284,17 +284,10 @@ export function UnifiedNotificationCenter() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Bell className="w-4 h-4" /> Module 13: Notification Center
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-            Notification Center & Alerts
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            Real-time compliance alerts, CA document requests, and statutory deadlines.
-          </p>
+          <h1>Notifications</h1>
+          <p>Review recent updates and manage alerts.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

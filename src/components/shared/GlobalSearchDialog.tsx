@@ -17,7 +17,8 @@ import {
   Layers,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ALL_47_SECTIONS } from "@/lib/directory/all-modules-data";
+import { caNavigation } from "@/components/layout/CASidebar";
+import { clientNavigation } from "@/components/layout/ClientSidebar";
 import { useAuth } from "@/hooks/UnifiedAuthContext";
 
 interface SearchItem {
@@ -35,25 +36,6 @@ interface SearchItem {
   url: string;
   badge?: string;
 }
-
-const moduleSearchItems: SearchItem[] = ALL_47_SECTIONS.flatMap((sec) => [
-  {
-    id: `sec-${sec.id}`,
-    category: "Modules & Pages" as const,
-    title: sec.title,
-    subtitle: sec.tagline,
-    url: sec.primaryHref,
-    badge: sec.badge,
-  },
-  ...sec.items.map((sub, sIdx) => ({
-    id: `sec-${sec.id}-sub-${sIdx}`,
-    category: "Modules & Pages" as const,
-    title: sub.name,
-    subtitle: `Part of ${sec.title}`,
-    url: sub.href,
-    badge: sec.badge,
-  })),
-]);
 
 export function GlobalSearchDialog({
   isOpen,
@@ -79,7 +61,8 @@ export function GlobalSearchDialog({
     : "/client";
 
   useEffect(() => {
-    if (!isOpen || !user) return;
+    if (!isOpen || !user) { setLiveItems([]); return; }
+    setLiveItems([]);
 
     let cancelled = false;
     const loadLiveRecords = async () => {
@@ -89,7 +72,7 @@ export function GlobalSearchDialog({
 
         if (isCaContext || role === "SUPER_ADMIN") {
           requests.push(
-            fetch("/api/clients?take=25")
+            fetch("/api/clients?take=100")
               .then((r) => (r.ok ? r.json() : { clients: [] }))
               .then((res) =>
                 (res.clients || []).map((c: any) => ({
@@ -146,7 +129,7 @@ export function GlobalSearchDialog({
                 category: "Tasks" as const,
                 title: t.title,
                 subtitle: `${t.client_name ? `${t.client_name} • ` : ""}Assigned: ${t.assigned_to_name || "Team"}`,
-                url: isCaContext ? "/ca/tasks/kanban" : "/client/compliance",
+                url: isCaContext ? "/ca/tasks/kanban" : "/client/tasks",
                 badge: t.status || "TODO",
               }))
             )
@@ -178,7 +161,7 @@ export function GlobalSearchDialog({
                 id: `msg-${conv.id}`,
                 category: "Messages" as const,
                 title: conv.displayTitle || conv.title || "Consultation Chat",
-                subtitle: conv.lastMessageText || conv.subject || "Direct encrypted channel",
+                subtitle: conv.lastMessageText || conv.subject || "Conversation",
                 url: isCaContext ? "/ca/chat" : "/client/chat",
                 badge: conv.unreadCount > 0 ? `${conv.unreadCount} unread` : "Chat",
               }))
@@ -206,7 +189,7 @@ export function GlobalSearchDialog({
   const categories = [
     "All",
     "Modules & Pages",
-    "Clients",
+    ...(isCaContext ? ["Clients"] : []),
     "Documents",
     "Tax Returns",
     "Messages",
@@ -214,7 +197,13 @@ export function GlobalSearchDialog({
     "Tasks",
   ];
 
-  const allItems = useMemo(() => [...liveItems, ...moduleSearchItems], [liveItems]);
+  const allItems = useMemo(() => {
+    const links = prefix === "/ca" ? caNavigation : prefix === "/client" ? clientNavigation : [];
+    return [...liveItems, ...links.map(({name,href}):SearchItem=>({
+      id:href, title:name, url:href, category:"Modules & Pages",
+      subtitle:prefix === "/ca" ? "CA workspace" : "Client workspace"
+    }))];
+  }, [liveItems,prefix]);
 
   const filteredResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -277,7 +266,7 @@ export function GlobalSearchDialog({
               <input
                 type="text"
                 autoFocus
-                placeholder="Search live clients, documents, ITR returns, messages, payments, tasks..."
+                placeholder={isCaContext ? "Search clients, documents and returns…" : "Search documents, messages and returns…"}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-white placeholder-gray-500 focus:outline-none"

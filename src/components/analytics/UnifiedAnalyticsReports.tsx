@@ -31,10 +31,11 @@ export function UnifiedAnalyticsReports({portal}:{portal:'ca'|'customer'}){
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
   return <section className="mx-auto max-w-6xl space-y-7">
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <div><h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><BarChart3 className="text-emerald-500"/>{portal==='ca'?'Practice reports':'My tax reports'}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">All recorded activity grouped by status. Each count represents one record.</p>
-      </div>
+    <header className="ws-page-heading flex flex-wrap items-center justify-between gap-4">
+      <div>
+          <h1><BarChart3 className="text-emerald-500"/>{portal==='ca'?'Practice reports':'My tax reports'}</h1>
+          <p>Explore the status of your records or export a report.</p>
+        </div>
       <Button disabled={!report||failed} onClick={exportReport} className="gap-2 bg-emerald-700 text-white"><Download size={16}/>Export JSON</Button>
     </header>
     {failed?<p role="alert">Reports could not be loaded. <button onClick={load} className="underline">Retry</button></p>:!report?<p>Loading reports…</p>:<div className="grid gap-5 md:grid-cols-2">

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, FileText, ArrowLeft, Sparkles } from 'lucide-react';
+import { Upload, FileText, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/UnifiedAuthContext';
@@ -42,23 +42,20 @@ export default function DocumentUploadPage() {
 
       if (uploadError) throw uploadError;
 
-      const { error: documentError } = await supabase.from('documents').insert({
-        user_id: user.id,
-        client_id: user.id,
-        file_name: selectedFile.name,
-        file_type: selectedFile.type,
-        file_size: selectedFile.size,
-        file_url: storagePath,
-        document_type: docCategory,
-        metadata: { storage_path: storagePath, extraction_status: 'pending' },
+      const record = await fetch('/api/documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileKey: storagePath, fileName: selectedFile.name, mimeType: selectedFile.type,
+          fileSize: selectedFile.size, documentType: docCategory, isSharedWithCa: false,
+        }),
       });
-
-      if (documentError) {
+      if (!record.ok) {
         await supabase.storage.from('documents').remove([storagePath]);
-        throw documentError;
+        throw Error('Could not save the document. Please try again.');
       }
 
-      toast.success('Document uploaded. Processing will continue in the background.');
+      toast.success('Document saved to your vault.');
       router.push('/client/documents');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Document upload failed.');
@@ -69,13 +66,13 @@ export default function DocumentUploadPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
+      <div className="ws-page-heading flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.back()}>
           <ArrowLeft className="w-4 h-4 mr-1" /> Back
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Upload Tax Document</h1>
-          <p className="text-xs text-slate-500">Supported Formats: PDF, JPG, PNG (Auto OCR Enabled)</p>
+          <h1>Upload document</h1>
+          <p>Choose a PDF, JPG or PNG file up to 10 MB.</p>
         </div>
       </div>
 
@@ -89,7 +86,7 @@ export default function DocumentUploadPage() {
           >
             <option value="Form 16">Form 16 / Salary Certificate</option>
             <option value="Form 26AS">Form 26AS / AIS / TIS</option>
-            <option value="Bank Statement">Bank Statement (PDF / Excel)</option>
+            <option value="Bank Statement">Bank Statement</option>
             <option value="Investment Proof">80C / 80D Investment Proof</option>
             <option value="GST Sales Invoice">GST Sales & Purchase Invoices</option>
             <option value="PAN / Aadhaar">PAN Card / Aadhaar Verification</option>
@@ -116,7 +113,7 @@ export default function DocumentUploadPage() {
             <p className="text-[11px] text-slate-400 mt-0.5">PDF, JPG, or PNG up to 10 MB</p>
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 rounded-full text-[10px] font-bold">
-            <Sparkles className="w-3 h-3" /> Automatic Tesseract OCR Enabled
+            <LockKeyhole className="w-3 h-3" /> Share a link from your vault when ready
           </div>
         </button>
 

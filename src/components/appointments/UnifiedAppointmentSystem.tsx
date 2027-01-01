@@ -367,17 +367,10 @@ export function UnifiedAppointmentSystem() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <CalendarIcon className="w-4 h-4" /> Module 10: CA Appointment System
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-            Booked Consultations & CA Sessions
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            Schedule 1-on-1 video consultations, screen-sharing tax reviews, and advisory appointments.
-          </p>
+          <h1>Appointments</h1>
+          <p>Schedule consultations and manage upcoming meetings.</p>
         </div>
 
         <div className="flex items-center gap-2">

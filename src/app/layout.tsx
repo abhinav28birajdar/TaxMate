@@ -5,6 +5,9 @@ import { ThemeProvider } from "@/theme/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./globals.css";
 import "./landing.css";
+import "./workspace.css";
+import "./help-widget.css";
+import { HelpWidget } from "@/components/help/HelpWidget";
 
 export const metadata: Metadata = {
   title: "TaxMate - Professional Tax & Accounting Management Platform",
@@ -30,6 +33,7 @@ export default function RootLayout({
               <div className="flex flex-col min-h-screen">
                 {children}
               </div>
+              <HelpWidget />
               <Toaster position="top-right" richColors />
             </AuthProvider>
           </ThemeProvider>

@@ -131,14 +131,10 @@ export default function CAInvoicesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-emerald-600" /> Invoices & GST Billing
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Generate compliant GST invoices, collect online via Razorpay, and track outstanding balances.
-          </p>
+          <h1><Receipt className="w-6 h-6 text-emerald-600" />Invoices & billing</h1>
+          <p>Create invoices and see what is due.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={loadInvoices} className="text-xs">
@@ -153,7 +149,7 @@ export default function CAInvoicesPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="ws-metrics grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
           <span className="text-xs font-medium text-slate-500">Total Billed</span>
           <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">

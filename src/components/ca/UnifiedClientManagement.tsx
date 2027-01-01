@@ -64,6 +64,10 @@ export function UnifiedClientManagement() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("action") === "new") setShowAddClientModal(true);
+  }, []);
+
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [clientDetails, setClientDetails] = useState<ClientDetailsPayload>({
@@ -340,17 +344,10 @@ export function UnifiedClientManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Users className="w-4 h-4" /> Module 5: Client Management & CRM
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            Practice Client Management
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Manage client profiles, KYC records, tax returns, communications, and retainers.
-          </p>
+          <h1>Client management</h1>
+          <p>Manage client records, documents and tax work.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">

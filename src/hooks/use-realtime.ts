@@ -158,7 +158,7 @@ export function useRealtimeNotifications(
     userId ? `user_id=eq.${userId}` : undefined,
     onNotification,
     onNotification,
-    undefined,
+    onNotification,
     [userId],
     Boolean(userId)
   );
@@ -433,9 +433,10 @@ export function useMultipleRealtimeSubscriptions(
     const supabase = getSafeSupabaseClient();
     if (!supabase) return;
 
-    const channels = currentSubs
-      .filter((sub) => sub.table && !isInvalidFilter(sub.filter))
-      .map((sub, index) => {
+    let mounted = true;
+    const joined = new Set<number>();
+    const valid = currentSubs.map((sub,index)=>({sub,index})).filter(({sub})=>sub.table && !isInvalidFilter(sub.filter));
+    const channels = valid.map(({sub,index}) => {
         return supabase
           .channel(`multi-${sub.table}-${sub.filter || 'all'}-${instanceId}-${index}`)
           .on(
@@ -469,12 +470,16 @@ export function useMultipleRealtimeSubscriptions(
             (payload) => subsRef.current[index]?.onDelete?.(payload.old)
           )
           .subscribe((status) => {
-            if (status === 'SUBSCRIBED') setIsSubscribed(true);
+            if (!mounted) return;
+            if (status === 'SUBSCRIBED') joined.add(index);
+            else joined.delete(index);
+            setIsSubscribed(joined.size === valid.length);
           });
       });
 
     return () => {
       setIsSubscribed(false);
+      mounted=false;
       channels.forEach((ch) => {
         void supabase.removeChannel(ch);
       });

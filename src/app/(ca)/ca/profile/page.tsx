@@ -158,7 +158,7 @@ export default function CAProfilePage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="ws-metrics grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="p-4 bg-slate-900/50 border-slate-800">
           <div className="flex items-center justify-between">
             <div>

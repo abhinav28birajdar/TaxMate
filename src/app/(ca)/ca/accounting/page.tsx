@@ -11,9 +11,7 @@ const pages = [
 export default function CAAccountingPage() {
   return (
     <div className="space-y-6">
-      <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        <BookOpen className="h-6 w-6 text-emerald-600" /> Double-Entry Ledger Accounting
-      </h1>
+      <header className="ws-page-heading"><div><h1><BookOpen />Accounting</h1><p>Manage accounts, journal entries and financial statements.</p></div></header>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map(({ href, title, detail, icon: Icon }) => (
           <Link href={href} key={href}>

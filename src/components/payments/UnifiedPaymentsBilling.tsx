@@ -335,22 +335,15 @@ export function UnifiedPaymentsBilling() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <CreditCard className="w-4 h-4" /> Payments &amp; Billing Hub
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Payments, Invoices &amp; Subscriptions
-          </h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Review invoices, payment history and subscription plans.
-          </p>
+          <h1>Payments & billing</h1>
+          <p>Review invoices, payment history and plans.</p>
         </div>
       </div>
       <PaymentMethods />
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="ws-metrics grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 shadow-sm">
           <span className="text-xs text-gray-400 font-medium">Settled in recent transactions</span>
           <div className="text-2xl font-bold text-white mt-1">

@@ -51,22 +51,17 @@ export default function CAReviewsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Star className="w-6 h-6 text-emerald-600 fill-emerald-600" /> Client Reviews & Reputation
-            Ratings
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Verified client feedback and marketplace practice ratings.
-          </p>
+          <h1><Star className="w-6 h-6 text-emerald-600 fill-emerald-600" />Client reviews</h1>
+          <p>Read feedback from your clients.</p>
         </div>
         <Button variant="outline" size="sm" onClick={loadReviews} className="text-xs">
           <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="ws-metrics grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="p-4 bg-emerald-600/10 border border-emerald-600/20 rounded-2xl flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xl shadow-md shadow-emerald-600/30">
             {avgRating > 0 ? avgRating : '—'}

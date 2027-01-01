@@ -152,14 +152,10 @@ export default function ClientInvoicesPage() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ws-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-slate-100 flex items-center gap-2">
-            Invoices & Payments
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Review invoices from your CA firm and download receipts.
-          </p>
+          <h1>Invoices & receipts</h1>
+          <p>Check charges from your CA and download receipts.</p>
         </div>
         <Button
           variant="outline"
